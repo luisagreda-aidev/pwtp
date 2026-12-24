@@ -1,0 +1,107 @@
+{
+  "bench5a_wikitext2_wallclock": {
+    "arch": "CausalTransformer(2L, d=96, H=4, d_ff=256, T=32, V=65)",
+    "wall_budget_s": 12.0,
+    "n_seeds": 3,
+    "models": {
+      "PWTP-Transformer": {
+        "final_ppl": 7.689,
+        "final_ppl_std": 0.082,
+        "final_acc": 0.426,
+        "ck_ppl": {
+          "2s": 10.416,
+          "4s": 9.201,
+          "8s": 8.145,
+          "12s": 7.689
+        },
+        "steps": 338,
+        "ms_per_step": 35.56,
+        "params": 188353
+      },
+      "AdamW-1e3": {
+        "final_ppl": 7.781,
+        "final_ppl_std": 0.187,
+        "final_acc": 0.4217,
+        "ck_ppl": {
+          "2s": 11.539,
+          "4s": 10.263,
+          "8s": 8.647,
+          "12s": 7.781
+        },
+        "steps": 435.3,
+        "ms_per_step": 27.64,
+        "params": 188353
+      },
+      "AdamW-3e3": {
+        "final_ppl": 7.752,
+        "final_ppl_std": 0.047,
+        "final_acc": 0.4221,
+        "ck_ppl": {
+          "2s": 11.116,
+          "4s": 9.478,
+          "8s": 8.356,
+          "12s": 7.752
+        },
+        "steps": 446.7,
+        "ms_per_step": 26.9,
+        "params": 188353
+      },
+      "SGD-Mom": {
+        "final_ppl": 8.413,
+        "final_ppl_std": 0.081,
+        "final_acc": 0.3962,
+        "ck_ppl": {
+          "2s": 12.919,
+          "4s": 10.823,
+          "8s": 9.147,
+          "12s": 8.413
+        },
+        "steps": 448.3,
+        "ms_per_step": 26.88,
+        "params": 188353
+      }
+    }
+  },
+  "bench5b_continual_lm": {
+    "steps_per_domain": 160,
+    "n_seeds": 3,
+    "models": {
+      "PWTP-Transformer": {
+        "ppl_A_before": 8.93,
+        "ppl_A_after": 20.27,
+        "forgetting_ratio_A": 2.27,
+        "ppl_B_after": 18.75,
+        "geo_ppl": 19.49,
+        "avg_acc": 0.2966,
+        "wall_s": 11.94
+      },
+      "AdamW+EWC": {
+        "ppl_A_before": 9.5,
+        "ppl_A_after": 20.28,
+        "forgetting_ratio_A": 2.14,
+        "ppl_B_after": 16.16,
+        "geo_ppl": 18.1,
+        "avg_acc": 0.2926,
+        "wall_s": 9.7
+      },
+      "AdamW": {
+        "ppl_A_before": 9.5,
+        "ppl_A_after": 21.48,
+        "forgetting_ratio_A": 2.26,
+        "ppl_B_after": 16.39,
+        "geo_ppl": 18.76,
+        "avg_acc": 0.2896,
+        "wall_s": 8.78
+      },
+      "SGD-Mom": {
+        "ppl_A_before": 10.77,
+        "ppl_A_after": 25.21,
+        "forgetting_ratio_A": 2.35,
+        "ppl_B_after": 18.71,
+        "geo_ppl": 21.71,
+        "avg_acc": 0.2452,
+        "wall_s": 8.19
+      }
+    }
+  }
+}

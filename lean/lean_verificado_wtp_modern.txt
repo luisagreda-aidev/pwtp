@@ -1,0 +1,17 @@
+=== Lean 4.36.0 Verification: lean/WTP_Modern.lean ===
+'WTPModern.wtp_residual_polar_never_vanishes' depends on axioms: [propext, Quot.sound]
+'WTPModern.wtp_residual_polar_step_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WTPModern.sumList_softmaxJacScaled_aux' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WTPModern.wtp_attention_softmax_zero_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WTPModern.dot_constVec' depends on axioms: [propext, Quot.sound]
+'WTPModern.wtp_attention_constant_shift_annihilated' depends on axioms: [propext, Quot.sound]
+'WTPModern.dot_scaleVec_left' depends on axioms: [propext]
+'WTPModern.scaleVec_length' depends on axioms: [propext]
+'WTPModern.dot_vecAdd_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WTPModern.conv_filter_update_preserves_patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WTPModern.wtp_conv2d_orthogonal_zero_forgetting' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+=== Negative Controls (all 3 MUST fail with non-zero exit code) ===
+[REJECTED exit=1] NegControlModern1.lean
+[REJECTED exit=1] NegControlModern2.lean
+[REJECTED exit=1] NegControlModern3.lean

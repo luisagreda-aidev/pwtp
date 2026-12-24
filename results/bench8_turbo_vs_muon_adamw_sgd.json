@@ -1,0 +1,115 @@
+{
+  "bench8a_transformer_wikitext2": {
+    "wall_budget_s": 12.0,
+    "n_seeds": 3,
+    "models": {
+      "Turbo-PWTP": {
+        "ppl": 7.429,
+        "ppl_std": 0.106,
+        "acc": 0.4392,
+        "steps": 404.3,
+        "ms_per_step": 29.73
+      },
+      "Muon-5NS": {
+        "ppl": 7.054,
+        "ppl_std": 0.023,
+        "acc": 0.4497,
+        "steps": 329,
+        "ms_per_step": 36.59
+      },
+      "AdamW-3e3": {
+        "ppl": 7.677,
+        "ppl_std": 0.083,
+        "acc": 0.423,
+        "steps": 460,
+        "ms_per_step": 26.13
+      },
+      "AdamW-1e3": {
+        "ppl": 7.745,
+        "ppl_std": 0.188,
+        "acc": 0.4215,
+        "steps": 461.7,
+        "ms_per_step": 26.03
+      },
+      "SGD-Mom": {
+        "ppl": 8.283,
+        "ppl_std": 0.33,
+        "acc": 0.4009,
+        "steps": 488,
+        "ms_per_step": 24.63
+      }
+    }
+  },
+  "bench8b_cnn_cifar10": {
+    "wall_budget_s": 20.0,
+    "n_seeds": 3,
+    "models": {
+      "Turbo-PWTP": {
+        "acc": 0.6827,
+        "acc_std": 0.0153,
+        "steps": 680.3,
+        "ms_per_step": 29.65
+      },
+      "Muon-5NS": {
+        "acc": 0.6623,
+        "acc_std": 0.0108,
+        "steps": 654.3,
+        "ms_per_step": 31.1
+      },
+      "AdamW-3e3": {
+        "acc": 0.6434,
+        "acc_std": 0.0241,
+        "steps": 777.3,
+        "ms_per_step": 26.81
+      },
+      "AdamW-1e3": {
+        "acc": 0.6464,
+        "acc_std": 0.008,
+        "steps": 811.3,
+        "ms_per_step": 24.73
+      },
+      "SGD-Mom": {
+        "acc": 0.6451,
+        "acc_std": 0.0097,
+        "steps": 871.3,
+        "ms_per_step": 23.01
+      }
+    }
+  },
+  "bench8c_mlp_fashion_mnist": {
+    "wall_budget_s": 6.0,
+    "n_seeds": 3,
+    "models": {
+      "Turbo-PWTP": {
+        "acc": 0.8823,
+        "acc_std": 0.0023,
+        "steps": 1568.3,
+        "ms_per_step": 3.83
+      },
+      "Muon-5NS": {
+        "acc": 0.8701,
+        "acc_std": 0.0049,
+        "steps": 472.7,
+        "ms_per_step": 12.7
+      },
+      "AdamW-1e3": {
+        "acc": 0.8733,
+        "acc_std": 0.005,
+        "steps": 1814.3,
+        "ms_per_step": 3.31
+      },
+      "AdamW-3e3": {
+        "acc": 0.8645,
+        "acc_std": 0.0023,
+        "steps": 1814,
+        "ms_per_step": 3.31
+      },
+      "SGD-Mom": {
+        "acc": 0.8736,
+        "acc_std": 0.0009,
+        "steps": 2342.3,
+        "ms_per_step": 2.57
+      }
+    }
+  }
+}

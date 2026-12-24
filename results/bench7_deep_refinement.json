@@ -1,0 +1,114 @@
+{
+  "bench7a_mnist_10layers": {
+    "dims": [
+      784,
+      192,
+      192,
+      192,
+      192,
+      192,
+      192,
+      192,
+      192,
+      192,
+      10
+    ],
+    "wall_budget_s": 8.0,
+    "models": {
+      "PWTP-DepthBal": {
+        "acc": 0.9609,
+        "acc_std": 0.0013,
+        "steps": 730,
+        "ms_per_step": 10.98
+      },
+      "PWTP-v0.1": {
+        "acc": 0.9219,
+        "acc_std": 0.0067,
+        "steps": 632.3,
+        "ms_per_step": 13.29
+      },
+      "AdamW-1e3": {
+        "acc": 0.9629,
+        "acc_std": 0.0036,
+        "steps": 993.3,
+        "ms_per_step": 8.43
+      },
+      "SGD-Mom": {
+        "acc": 0.97,
+        "acc_std": 0.0032,
+        "steps": 1473.7,
+        "ms_per_step": 5.45
+      }
+    }
+  },
+  "bench7b_depth_12": {
+    "depth": 12,
+    "models": {
+      "PWTP-RegBal": {
+        "ep5": 0.34174,
+        "final": 0.29041,
+        "final_std": 0.02875,
+        "wall_s": 6.44
+      },
+      "PWTP-v0.1": {
+        "ep5": 0.3164,
+        "final": 0.37117,
+        "final_std": 0.04412,
+        "wall_s": 6.67
+      },
+      "AdamW-1e3": {
+        "ep5": 0.32141,
+        "final": 0.31818,
+        "final_std": 0.03395,
+        "wall_s": 3.29
+      },
+      "AdamW-3e3": {
+        "ep5": 0.31267,
+        "final": 0.29004,
+        "final_std": 0.03511,
+        "wall_s": 2.93
+      },
+      "SGD-Mom": {
+        "ep5": 0.36933,
+        "final": 0.31351,
+        "final_std": 0.03001,
+        "wall_s": 2.12
+      }
+    }
+  },
+  "bench7b_depth_16": {
+    "depth": 16,
+    "models": {
+      "PWTP-RegBal": {
+        "ep5": 0.34883,
+        "final": 0.31253,
+        "final_std": 0.02835,
+        "wall_s": 8.66
+      },
+      "PWTP-v0.1": {
+        "ep5": 0.33417,
+        "final": 0.4373,
+        "final_std": 0.04706,
+        "wall_s": 7.71
+      },
+      "AdamW-1e3": {
+        "ep5": 0.33205,
+        "final": 0.32866,
+        "final_std": 0.03092,
+        "wall_s": 4.48
+      },
+      "AdamW-3e3": {
+        "ep5": 0.32892,
+        "final": 0.3018,
+        "final_std": 0.03264,
+        "wall_s": 4.55
+      },
+      "SGD-Mom": {
+        "ep5": 0.37887,
+        "final": 0.32707,
+        "final_std": 0.02668,
+        "wall_s": 3.52
+      }
+    }
+  }
+}

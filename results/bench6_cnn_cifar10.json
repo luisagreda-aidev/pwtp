@@ -1,0 +1,115 @@
+{
+  "bench6a_cifar10_wallclock": {
+    "arch": "Conv2d(3->24->48->64, 3x3) + FC(1024->128->10)",
+    "wall_budget_s": 20.0,
+    "n_seeds": 3,
+    "models": {
+      "PWTP-CNN": {
+        "final_acc": 0.6391,
+        "final_acc_std": 0.0514,
+        "ck_acc": {
+          "5s": 0.5369,
+          "10s": 0.5849,
+          "15s": 0.6156,
+          "20s": 0.6496
+        },
+        "steps": 410,
+        "ms_per_step": 58.52,
+        "params": 171290
+      },
+      "AdamW-1e3": {
+        "final_acc": 0.5896,
+        "final_acc_std": 0.0586,
+        "ck_acc": {
+          "5s": 0.4615,
+          "10s": 0.5216,
+          "15s": 0.5624,
+          "20s": 0.592
+        },
+        "steps": 537.3,
+        "ms_per_step": 45.88,
+        "params": 171290
+      },
+      "AdamW-3e3": {
+        "final_acc": 0.6406,
+        "final_acc_std": 0.0361,
+        "ck_acc": {
+          "5s": 0.5196,
+          "10s": 0.5795,
+          "15s": 0.6099,
+          "20s": 0.6431
+        },
+        "steps": 705,
+        "ms_per_step": 32.57,
+        "params": 171290
+      },
+      "SGD-Mom": {
+        "final_acc": 0.6219,
+        "final_acc_std": 0.0431,
+        "ck_acc": {
+          "5s": 0.5048,
+          "10s": 0.5619,
+          "15s": 0.5993,
+          "20s": 0.6293
+        },
+        "steps": 748,
+        "ms_per_step": 30.89,
+        "params": 171290
+      }
+    }
+  },
+  "bench6b_split_cifar10": {
+    "n_seeds": 3,
+    "models": {
+      "PWTP-CNN": {
+        "acc_avg": 0.1787,
+        "acc_std": 0.0007,
+        "bwt": -0.8617,
+        "t1_ret": 0.0,
+        "t5_acc": 0.891,
+        "wall_s": 26.92
+      },
+      "AdamW+EWC": {
+        "acc_avg": 0.1726,
+        "acc_std": 0.0122,
+        "bwt": -0.8377,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8397,
+        "wall_s": 18.92
+      },
+      "AdamW": {
+        "acc_avg": 0.1792,
+        "acc_std": 0.0013,
+        "bwt": -0.8535,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8915,
+        "wall_s": 21.51
+      },
+      "SGD-Mom": {
+        "acc_avg": 0.1757,
+        "acc_std": 0.0031,
+        "bwt": -0.8391,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8787,
+        "wall_s": 17.67
+      }
+    },
+    "paired_lcb95": {
+      "PWTP_CNN_minus_AdamW+EWC": {
+        "mean_diff": 0.0061,
+        "lcb95": -0.0013,
+        "ucb95": 0.0135
+      },
+      "PWTP_CNN_minus_AdamW": {
+        "mean_diff": -0.0005,
+        "lcb95": -0.0009,
+        "ucb95": -0.0001
+      },
+      "PWTP_CNN_minus_SGD-Mom": {
+        "mean_diff": 0.0029,
+        "lcb95": 0.0013,
+        "ucb95": 0.0046
+      }
+    }
+  }
+}
