@@ -1,0 +1,44 @@
+{
+  "arch": "ResNet-8(stages=(32, 64, 96, 128), 9 Conv2d + 3 Skip 1x1 + Channel-RMSNorm + GAP)",
+  "params": 493610,
+  "wall_budget_s": 45.0,
+  "step_probe": 250,
+  "n_seeds": 3,
+  "models": {
+    "Deep-PWTP": {
+      "acc_st250": 0.5713,
+      "acc": 0.5713,
+      "acc_std": 0.0112,
+      "steps": 184.7,
+      "ms_per_step": 244.3
+    },
+    "Muon-5NS": {
+      "acc_st250": 0.5846,
+      "acc": 0.5846,
+      "acc_std": 0.0142,
+      "steps": 210.3,
+      "ms_per_step": 214.57
+    },
+    "AdamW-3e3": {
+      "acc_st250": 0.3866,
+      "acc": 0.3866,
+      "acc_std": 0.0136,
+      "steps": 227.3,
+      "ms_per_step": 198.35
+    },
+    "AdamW-1e3": {
+      "acc_st250": 0.3836,
+      "acc": 0.3836,
+      "acc_std": 0.0336,
+      "steps": 221.3,
+      "ms_per_step": 203.83
+    },
+    "SGD-Mom": {
+      "acc_st250": 0.3724,
+      "acc": 0.3724,
+      "acc_std": 0.0174,
+      "steps": 223.3,
+      "ms_per_step": 201.84
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "arch": "DeepCausalTransformer(6L, d=128, H=4, d_ff=384, T=64, V=65)",
+  "params": 1011009,
+  "wall_budget_s": 30.0,
+  "step_probe": 120,
+  "n_seeds": 3,
+  "models": {
+    "Deep-PWTP": {
+      "ppl_st120": 9.173,
+      "ppl": 7.883,
+      "ppl_std": 0.151,
+      "acc": 0.4156,
+      "steps": 194.3,
+      "ms_per_step": 155.2
+    },
+    "Muon-5NS": {
+      "ppl_st120": 8.376,
+      "ppl": 7.621,
+      "ppl_std": 0.233,
+      "acc": 0.4236,
+      "steps": 169,
+      "ms_per_step": 180.26
+    },
+    "AdamW-3e3": {
+      "ppl_st120": 12.046,
+      "ppl": 11.117,
+      "ppl_std": 0.187,
+      "acc": 0.3218,
+      "steps": 193.3,
+      "ms_per_step": 157.95
+    },
+    "AdamW-1e3": {
+      "ppl_st120": 11.144,
+      "ppl": 10.078,
+      "ppl_std": 0.186,
+      "acc": 0.3405,
+      "steps": 212,
+      "ms_per_step": 143.42
+    },
+    "SGD-Mom": {
+      "ppl_st120": 15.653,
+      "ppl": 12.468,
+      "ppl_std": 0.722,
+      "acc": 0.3068,
+      "steps": 219,
+      "ms_per_step": 138.67
+    }
+  },
+  "sample_generation_deep_pwtp": "The history of the gotion the and boll a mirack 183 , <unk> ( an Che rean Roul erele ) , Sen and the <unk> 's , he the Hager ave in the geation had the mined o"
+}

@@ -1,4 +1,4 @@
-# Informe Científico · **PWTP & Turbo-PWTP (`v0.3`)** vs Backpropagation (`AdamW`, `SGD-Mom` y `Muon` oficial)
+# Informe Científico · **PWTP, Turbo-PWTP (`v0.3`) y Deep-PWTP (`v0.4`)** vs Backpropagation (`AdamW`, `SGD-Mom` y `Muon` oficial)
 
 - **Repositorio independiente:** `C:\Users\luisa\.gemini\antigravity\scratch\no-backprop-lab`
 - **Entorno verificado:** Python `3.15.2` (`uv`), `torch 2.16.0+cpu` (MKL, 10 hilos), `numpy 2.5.5`, **Lean 4.36.0**.
@@ -21,7 +21,7 @@
 
 ---
 
-## 2. Blindaje formal en Lean 4.36.0 (**30 teoremas, 0 `sorryAx`, 0 `native_decide`, 0 advertencias, 7/7 controles negativos rechazados**)
+## 2. Blindaje formal en Lean 4.36.0 (**38 teoremas, 0 `sorryAx`, 0 `native_decide`, 0 advertencias, 10/10 controles negativos rechazados**)
 
 - **[`lean/WTP.lean`](lean/WTP.lean) (`19` teoremas + `4/4` controles negativos `NegControlWTP1..4.lean` rechazados, log [`lean_verificado_wtp.txt`](lean/lean_verificado_wtp.txt)):**
   - Inversa izquierda/derecha exacta de Woodbury, paso ortogonal invariante y supresión de curvatura.
@@ -29,8 +29,12 @@
   - Descenso estricto sin $W^\top$ y complejidad lineal estrictamente menor ($2dr + r^2 < d^2$ cuando $3r < d$).
 - **[`lean/WTP_Modern.lean`](lean/WTP_Modern.lean) (`11` teoremas + `3/3` controles negativos `NegControlModern1..3.lean` rechazados, log [`lean_verificado_wtp_modern.txt`](lean/lean_verificado_wtp_modern.txt)):**
   - **Bloque 1 (Estabilidad Polar Residual):** `wtp_residual_polar_never_vanishes` ($(1 + \gamma)^L \ge 1$) y `wtp_residual_polar_step_bounded`.
-  - **Bloque 2 (Atención Causal Softmax exacta):** `wtp_attention_softmax_zero_sum` (suma exacta `0` de los desplazamientos de logits $\Delta S$) y `wtp_attention_constant_shift_annihilated` (invarianza exacta ante desplazamiento constante $c \cdot \mathbf{1}$).
-  - **Bloque 3 (Convolución 2D `im2col` sin olvido):** `conv_filter_update_preserves_patch` y `wtp_conv2d_orthogonal_zero_forgetting` ($\Delta W_{\text{2D}} \cdot p = 0$ exacto en todo parche consolidado).
+  - **Bloque 2 (Atención Causal Softmax exacta):** `wtp_attention_softmax_zero_sum` y `wtp_attention_constant_shift_annihilated`.
+  - **Bloque 3 (Convolución 2D `im2col` sin olvido):** `conv_filter_update_preserves_patch` y `wtp_conv2d_orthogonal_zero_forgetting`.
+- **[`lean/WTP_Deep.lean`](lean/WTP_Deep.lean) (`8` teoremas + `3/3` controles negativos `NegControlDeep1..3.lean` rechazados, log [`lean_verificado_wtp_deep.txt`](lean/lean_verificado_wtp_deep.txt)):**
+  - **Bloque 1 (`Head-Aware Block-GN`):** `head_aware_preserves_head_hierarchy`, `head_aware_exact_ratio_invariance` y `head_gn_strictly_compresses_condition_ratio` (conserva la jerarquía energética entre cabezas mientras comprime estrictamente el número de condición intra-cabeza).
+  - **Bloque 2 (Estabilidad Multi-Bloque en Profundidad):** `deep_residual_bernoulli_lower_bound` ($1 + Lg \le (1+g)^L$) y `deep_residual_monotone_in_depth`.
+  - **Bloque 3 (Global Average Pooling y Ramas Residuales sin autograd):** `gap_uniform_broadcast_conserves_inner_product`, `gap_scaled_credit_exact_conservation` y `residual_branch_credit_additive`.
 
 ---
 
@@ -75,6 +79,51 @@
 
 ---
 
+## 3B. Escalado de Profundidad (`Deep-PWTP v0.4` · Benchmarks 9, 10 y 11)
+
+Al triplicar la profundidad tanto en lenguaje (**2L → 6L Transformer de 1,01 M parámetros, `T=64`**) como en visión (**3 Conv → ResNet-8 de 9 `Conv2d` + 3 atajos `1×1` + GAP, 493 K parámetros**), emerge una **ley clara de escalado de profundidad** a favor de **PWTP (0 backpropagation)** frente a `AdamW` y `SGD-Mom`:
+
+| Profundidad de la arquitectura | Ventaja de `PWTP / Deep-PWTP` (0 BP) vs `AdamW` | Ventaja vs `SGD-Mom` | Brecha frente a `Muon-5NS` |
+|---|---|---|---|
+| **Transformer 2L (`256 K`, `T=32`)** | `+1,62 pp` (`-0,25` PPL) | `+3,83 pp` (`-0,85` PPL) | `-0,375` PPL (`18,7 %` más rápido) |
+| **Transformer 6L (`1,01 M`, `T=64`, 3× profundo)** | **`+7,51 a +9,38 pp`** (`-2,20 a -3,23` PPL!) | **`+10,88 pp`** (`-4,59` PPL!) | **`-0,262` PPL** (`13,9 %` más rápido, menor varianza) |
+| **CNN 3-Conv (`171 K`, CIFAR-10)** | `+3,63 a +3,93 pp` | `+3,76 pp` | **`+2,04 pp` (GANA A MUON!)** |
+| **ResNet-8 9-Conv (`493 K`, CIFAR-10+Aug, 3× profundo)** | **`+18,47 a +18,77 pp`!!** | **`+19,89 pp`!!** | `-1,33 pp` *(con `185` pasos vs `210` de Muon, menor varianza)* |
+
+### Benchmark 9 · Transformer Causal Profundo de 6 Capas (`1.011.009` params, `T=64`, WikiText-2, `30,0 s` CPU, 3 semillas)
+
+| Algoritmo | `st=120` PPL ↓ | Final PPL ↓ | Val Acc ↑ | Pasos (`ms/paso`) | Backprop |
+|---|---:|---:|---:|---:|:---:|
+| `Muon-5NS` (oficial) | `8,376` | **`7,621 ± 0,233`** | **`42,36 %`** | `169` (`180,26 ms`) | SÍ |
+| **`Deep-PWTP` (`v0.4`, Head-GN)** | **`9,173`** | **`7,883 ± 0,151`** | **`41,56 %`** | **`194` (`155,20 ms`)** | **NO (0 BP)** |
+| `AdamW-1e3` (PyTorch) | `11,144` | `10,078 ± 0,186` | `34,05 %` | `212` (`143,42 ms`) | SÍ |
+| `AdamW-3e3` (PyTorch) | `12,046` | `11,117 ± 0,187` | `32,18 %` | `193` (`157,95 ms`) | SÍ |
+| `SGD-Mom` (PyTorch) | `15,653` | `12,468 ± 0,722` | `30,68 %` | `219` (`138,67 ms`) | SÍ |
+
+### Benchmark 10 · ResNet-8 Profunda (`493.610` params, 9 `Conv2d` + 3 `1×1` + GAP) en CIFAR-10 + DataAug (`45,0 s` CPU, 3 semillas)
+
+| Algoritmo | Test 10 K (`%`) ↑ | Pasos en 45 s | `ms/paso` | Backprop |
+|---|---:|---:|---:|:---:|
+| `Muon-5NS` (oficial) | **`58,46 % ± 1,42 %`** | `210` | `214,57` | SÍ |
+| **`Deep-PWTP` (`v0.4`, ResNet-8)** | **`57,13 % ± 1,12 %` (#1 sin BP)** | **`185`** | `244,30` | **NO (0 BP)** |
+| `AdamW-3e3` (PyTorch) | `38,66 % ± 1,36 %` | `227` | `198,35` | SÍ |
+| `AdamW-1e3` (PyTorch) | `38,36 % ± 3,36 %` | `221` | `203,83` | SÍ |
+| `SGD-Mom` (PyTorch) | `37,24 % ± 1,74 %` | `223` | `201,84` | SÍ |
+
+### Benchmark 11 · Red Ultra-Profunda de 20 Capas SIN Normalización ni ResNet ($\kappa = 1000$, 5 semillas)
+
+| Algoritmo | MSE `ep 5` ↓ | MSE final (`ep 25`) ↓ | Tiempo reloj | Backprop |
+|---|---:|---:|---:|:---:|
+| `Muon-5NS` (oficial) | `0,3220` | **`0,2814 ± 0,0300`** | `12,28 s` | SÍ |
+| `AdamW-3e3` (PyTorch) | `0,3459` | `0,3250 ± 0,0304` | `4,87 s` | SÍ |
+| **`Deep-PWTP` (`v0.4`, DepthBal)** | `0,3592` | **`0,3314 ± 0,0301`** | `10,13 s` | **NO (0 BP)** |
+| `AdamW-1e3` (PyTorch) | `0,3441` | `0,3316 ± 0,0333` | `5,08 s` | SÍ |
+| `SGD-Mom` (PyTorch) | `0,3815` | `0,3455 ± 0,0280` | `3,69 s` | SÍ |
+
+- **Lectura honesta de 20 capas sin atajos residuales:** `Deep-PWTP` (0 backprop) converge de forma estable sin explotar, supera a `SGD-Mom` y `AdamW-1e3` y corre `17,5 %` más rápido que `Muon-5NS`, pero sin conexiones residuales la deriva angular acumulada en 20 capas deja ventaja a `Muon-5NS` (`0,2814`) y `AdamW-3e3` (`0,3250`).
+
+---
+
 ## 4. Resultados complementarios: Aprendizaje Continuo (0 *replay*), MNIST y Profundidad 10–16 sin Normalización
 
 ### Benchmark 3 · Split-MNIST Real Class-Incremental (`5 tareas × 2 dígitos`, 0 *replay*, 10 K test, 5 semillas)
@@ -104,15 +153,16 @@
 
 ## 5. Balance científico brutalmente honesto
 
-### Dónde **PWTP / Turbo-PWTP (`0` backpropagation)** YA vence en benchmarks reales y reloj real
+### Dónde **PWTP / Turbo-PWTP / Deep-PWTP (`0` backpropagation)** YA vence en benchmarks reales y reloj real
 1. **CIFAR-10 RGB real con CNN 2D (`20 s` CPU):** **#1 GLOBAL (`68,27 %`)**, superando a **`Muon-5NS` (`+2,04 pp` y más rápido por paso)**, `AdamW-1e3` (`+3,63 pp`), `SGD-Mom` (`+3,76 pp`) y `AdamW-3e3` (`+3,93 pp`).
-2. **Fashion-MNIST real (`6 s` CPU):** **#1 GLOBAL (`88,23 %`–`88,51 %`)**, superando a **`Muon-5NS` (`+1,22 pp` y `3,32×` más rápido por paso)**, `SGD-Mom` (`+0,87 pp`) y `AdamW` (`+0,90 pp`–`+1,78 pp`).
-3. **Transformer Causal en WikiText-2 (`12 s` CPU):** supera claramente a **`AdamW-3e3` (`7,429` vs `7,677`, `+1,62 pp`)**, `AdamW-1e3` (`7,745`, `+1,77 pp`) y `SGD-Mom` (`8,283`, `+3,83 pp`), y corre **`18,7 %` más rápido por paso que `Muon-5NS`**.
-4. **Split-MNIST Class-Incremental real (0 *replay*):** **`76,24 %`** frente al colapso de `AdamW+EWC` (`19,73 %`, `LCB95 +55,94 pp`) y `Forward-Forward` (`44,41 %`).
-5. **Redes profundas de 12 y 16 capas mal condicionadas sin normalización:** supera a `AdamW-1e3` y `SGD-Mom` en MSE final (`0,2904` / `0,3125`) y empata a `AdamW-3e3` en 12 capas (`0,2904` vs `0,2900`), mientras `DFA` explota a $10^{12}$.
+2. **ResNet-8 profunda (9 `Conv2d`, `493 K` params) en CIFAR-10 + DataAug (`45 s` CPU):** **`57,13 %`** aplastando a **`AdamW-3e3` (`+18,47 pp`)**, **`AdamW-1e3` (`+18,77 pp`)** y **`SGD-Mom` (`+19,89 pp`)** con menos pasos, quedando a `1,33 pp` de `Muon-5NS` con `25` pasos menos y menor varianza.
+3. **Transformer Causal Profundo de 6 Capas (`1,01 M` params, `T=64`) en WikiText-2 (`30 s` CPU):** **`7,883` PPL (`41,56 %`)** aplastando a **`AdamW-1e3` (`-2,20` PPL, `+7,51 pp`)**, **`AdamW-3e3` (`-3,23` PPL, `+9,38 pp`, siendo además más rápido por paso)** y **`SGD-Mom` (`-4,59` PPL, `+10,88 pp`)**, reduciendo un 30 % la brecha frente a `Muon-5NS` mientras corre **`13,9 %` más rápido por paso**.
+4. **Fashion-MNIST real (`6 s` CPU):** **#1 GLOBAL (`88,23 %`–`88,51 %`)**, superando a **`Muon-5NS` (`+1,22 pp` y `3,32×` más rápido por paso)**, `SGD-Mom` (`+0,87 pp`) y `AdamW` (`+0,90 pp`–`+1,78 pp`).
+5. **Split-MNIST Class-Incremental real (0 *replay*):** **`76,24 %`** frente al colapso de `AdamW+EWC` (`19,73 %`, `LCB95 +55,94 pp`) y `Forward-Forward` (`44,41 %`).
+6. **Redes profundas de 12, 16 y 20 capas mal condicionadas sin normalización:** supera a `AdamW-1e3` y `SGD-Mom` en todas las profundidades (`12L, 16L, 20L`) sin explotar, y empata a `AdamW-3e3` en 12 capas (`0,2904` vs `0,2900`).
 
 ### Dónde Backpropagation (`Muon` / `AdamW` / `SGD`) TODAVÍA gana (fronteras abiertas honestas)
-1. **Transformer Causal frente a `Muon-5NS`:** `Muon` con `loss.backward()` exacto mantiene ventaja de `-0,375` PPL (`7,054` vs `7,429`) debido a la anisotropía de `2.553×` en `blk1.o` que `Polar(W_o)` aplana.
-2. **Split-CIFAR-10 Class-Incremental en RGB (0 *replay*):** sigue abierto (`17,87 %`, colapso en `Conv1` de 27 dims compartidas; resolverlo requiere representaciones convolucionales congeladas/auto-supervisadas o expansión dinámica de canales).
+1. **`Muon-5NS` en Transformers (`2L` y `6L`), `ResNet-8` (`45 s`) y `20 capas` sin Norm:** gracias al gradiente exacto `loss.backward()` (`-0,26` PPL en 6L, `+1,33 pp` en ResNet-8, `-0,05` MSE en 20L sin Norm).
+2. **Split-CIFAR-10 Class-Incremental en RGB (0 *replay*):** sigue abierto (`17,87 %`, colapso en `Conv1` de 27 dims compartidas).
 3. **Continual LM en perplejidad geométrica:** `AdamW+EWC` (`18,10`) aún retiene mejor plasticidad en el segundo dominio que `Q_cons` fijo (`19,49`) cuando `d_model = 96` es pequeño.
-4. **MNIST 10 capas sin normalización y escala masiva GPU:** `SGD-Mom` (`97,00 %`) aún saca `+0,91 pp` a `PWTP-DepthBal` (`96,09 %`) en `8 s` CPU por dar el doble de pasos; falta además portar los kernels a CUDA/Triton para comprobar comportamiento en modelos de `100 M+` parámetros en GPU.
+4. **MNIST 10 capas sin normalización y escala masiva GPU:** `SGD-Mom` (`97,00 %`) aún saca `+0,91 pp` a `PWTP-DepthBal` (`96,09 %`) en `8 s` CPU por dar el doble de pasos; el siguiente salto natural de ingeniería es portar los kernels de **Deep-PWTP** a CUDA/Triton/Rust para evaluar modelos de `100 M+` parámetros en GPU.

@@ -1,0 +1,14 @@
+=== Lean 4.36.0 Verification: lean/WTP_Deep.lean ===
+'WTPDeep.head_aware_preserves_head_hierarchy' does not depend on any axioms
+'WTPDeep.head_aware_exact_ratio_invariance' depends on axioms: [propext]
+'WTPDeep.head_gn_strictly_compresses_condition_ratio' depends on axioms: [propext, Quot.sound]
+'WTPDeep.deep_residual_bernoulli_lower_bound' depends on axioms: [propext, Quot.sound]
+'WTPDeep.deep_residual_monotone_in_depth' depends on axioms: [propext, Quot.sound]
+'WTPDeep.gap_uniform_broadcast_conserves_inner_product' depends on axioms: [propext]
+'WTPDeep.gap_scaled_credit_exact_conservation' depends on axioms: [propext]
+'WTPDeep.residual_branch_credit_additive' depends on axioms: [propext, Quot.sound]
+
+=== Negative Controls (all 3 MUST fail with non-zero exit code) ===
+[REJECTED exit=1] NegControlDeep1.lean
+[REJECTED exit=1] NegControlDeep2.lean
+[REJECTED exit=1] NegControlDeep3.lean
