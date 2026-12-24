@@ -1,0 +1,31 @@
+﻿=== Lean 4.36.0 Verification: lean/WTP_SwarmExp.lean (exit=0) ===
+'WTPSwarmExp.finSum_zero' depends on axioms: [propext]
+'WTPSwarmExp.finSum_congr' does not depend on any axioms
+'WTPSwarmExp.finSum_add' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.finSum_sub' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.finSum_mul_left' depends on axioms: [propext]
+'WTPSwarmExp.finSum_mul_right' depends on axioms: [propext]
+'WTPSwarmExp.finSum_comm' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.finSum_ite_eq' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.matMul_assoc' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.matTrans_mul' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.matTrans_trans' depends on axioms: [Quot.sound]
+'WTPSwarmExp.matMul_scale_left' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.matMul_id_left' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.matMul_id_right' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.finSum_add_split' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.fwd_only_covariance_identities' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.fwd_only_exact_right_inverse' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.fwd_only_isotropic_recovers_W_transpose' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.fwd_only_frobenius_energy_calibration' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.dynamic_expansion_output_split' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.dynamic_expansion_exact_zero_drift' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.dynamic_expansion_post_update_zero_drift' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.dynamic_expansion_strictly_increases_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WTPSwarmExp.dtp_exact_fixed_point_zero_shift' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.dtp_linear_inverse_reduces_to_G_dz' depends on axioms: [propext, Quot.sound]
+'WTPSwarmExp.dtp_exact_left_inverse_recovers_target' depends on axioms: [propext, Quot.sound]
+
+=== Negative Controls (both MUST fail with non-zero exit code) ===
+[REJECTED exit=1] NegControlSwarm1.lean
+[REJECTED exit=1] NegControlSwarm2.lean
