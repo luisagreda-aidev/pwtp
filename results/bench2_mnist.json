@@ -1,0 +1,313 @@
+{
+  "mnist_3layer_256": {
+    "title": "MNIST 3-capas [784,256,256,10]",
+    "dims": [
+      784,
+      256,
+      256,
+      10
+    ],
+    "wall_budget_s": 6.0,
+    "n_seeds": 3,
+    "models": {
+      "WTP": {
+        "checkpoints": {
+          "t_1s": 0.9562,
+          "t_2s": 0.9701,
+          "t_4s": 0.9756,
+          "t_6s": 0.9777
+        },
+        "acc_ep1": 0.9651,
+        "final_acc": 0.9777,
+        "final_std": 0.0006,
+        "steps_in_budget": 1813,
+        "ms_per_step": 3.31,
+        "params": 269322
+      },
+      "WTP-FwdOnly": {
+        "checkpoints": {
+          "t_1s": 0.9484,
+          "t_2s": 0.9625,
+          "t_4s": 0.9711,
+          "t_6s": 0.9734
+        },
+        "acc_ep1": 0.9592,
+        "final_acc": 0.9734,
+        "final_std": 0.0021,
+        "steps_in_budget": 1552,
+        "ms_per_step": 3.869,
+        "params": 269322
+      },
+      "AdamW-1e3": {
+        "checkpoints": {
+          "t_1s": 0.9517,
+          "t_2s": 0.9633,
+          "t_4s": 0.9747,
+          "t_6s": 0.9737
+        },
+        "acc_ep1": 0.9603,
+        "final_acc": 0.9737,
+        "final_std": 0.0001,
+        "steps_in_budget": 2210.7,
+        "ms_per_step": 2.716,
+        "params": 269322
+      },
+      "AdamW-3e3": {
+        "checkpoints": {
+          "t_1s": 0.9526,
+          "t_2s": 0.9575,
+          "t_4s": 0.9637,
+          "t_6s": 0.9631
+        },
+        "acc_ep1": 0.954,
+        "final_acc": 0.9631,
+        "final_std": 0.0041,
+        "steps_in_budget": 2220.7,
+        "ms_per_step": 2.703,
+        "params": 269322
+      },
+      "SGD-Mom": {
+        "checkpoints": {
+          "t_1s": 0.9617,
+          "t_2s": 0.97,
+          "t_4s": 0.9759,
+          "t_6s": 0.9784
+        },
+        "acc_ep1": 0.9622,
+        "final_acc": 0.9784,
+        "final_std": 0.001,
+        "steps_in_budget": 2960.7,
+        "ms_per_step": 2.027,
+        "params": 269322
+      },
+      "DFA": {
+        "checkpoints": {
+          "t_1s": 0.8787,
+          "t_2s": 0.9036,
+          "t_4s": 0.8939,
+          "t_6s": 0.8764
+        },
+        "acc_ep1": 0.8786,
+        "final_acc": 0.8764,
+        "final_std": 0.0216,
+        "steps_in_budget": 702.7,
+        "ms_per_step": 8.56,
+        "params": 269322
+      },
+      "Forward-Forward": {
+        "checkpoints": {
+          "t_1s": 0.3887,
+          "t_2s": 0.5238,
+          "t_4s": 0.6246,
+          "t_6s": 0.6682
+        },
+        "acc_ep1": 0.423,
+        "final_acc": 0.6682,
+        "final_std": 0.0113,
+        "steps_in_budget": 2376.3,
+        "ms_per_step": 2.526,
+        "params": 269312
+      }
+    }
+  },
+  "fashion_mnist_3layer_256": {
+    "title": "Fashion-MNIST 3-capas [784,256,256,10]",
+    "dims": [
+      784,
+      256,
+      256,
+      10
+    ],
+    "wall_budget_s": 6.0,
+    "n_seeds": 3,
+    "models": {
+      "WTP": {
+        "checkpoints": {
+          "t_1s": 0.8363,
+          "t_2s": 0.8535,
+          "t_4s": 0.8747,
+          "t_6s": 0.8851
+        },
+        "acc_ep1": 0.8541,
+        "final_acc": 0.8851,
+        "final_std": 0.0027,
+        "steps_in_budget": 1802,
+        "ms_per_step": 3.331,
+        "params": 269322
+      },
+      "WTP-FwdOnly": {
+        "checkpoints": {
+          "t_1s": 0.8196,
+          "t_2s": 0.8401,
+          "t_4s": 0.8512,
+          "t_6s": 0.8586
+        },
+        "acc_ep1": 0.8395,
+        "final_acc": 0.8586,
+        "final_std": 0.0022,
+        "steps_in_budget": 1505.7,
+        "ms_per_step": 3.988,
+        "params": 269322
+      },
+      "AdamW-1e3": {
+        "checkpoints": {
+          "t_1s": 0.847,
+          "t_2s": 0.8522,
+          "t_4s": 0.8689,
+          "t_6s": 0.8683
+        },
+        "acc_ep1": 0.8524,
+        "final_acc": 0.8683,
+        "final_std": 0.0059,
+        "steps_in_budget": 2210,
+        "ms_per_step": 2.716,
+        "params": 269322
+      },
+      "AdamW-3e3": {
+        "checkpoints": {
+          "t_1s": 0.832,
+          "t_2s": 0.852,
+          "t_4s": 0.8639,
+          "t_6s": 0.8576
+        },
+        "acc_ep1": 0.8447,
+        "final_acc": 0.8576,
+        "final_std": 0.007,
+        "steps_in_budget": 2233.3,
+        "ms_per_step": 2.688,
+        "params": 269322
+      },
+      "SGD-Mom": {
+        "checkpoints": {
+          "t_1s": 0.8516,
+          "t_2s": 0.8595,
+          "t_4s": 0.8737,
+          "t_6s": 0.876
+        },
+        "acc_ep1": 0.8535,
+        "final_acc": 0.876,
+        "final_std": 0.0024,
+        "steps_in_budget": 2915.3,
+        "ms_per_step": 2.058,
+        "params": 269322
+      },
+      "DFA": {
+        "checkpoints": {
+          "t_1s": 0.7343,
+          "t_2s": 0.7236,
+          "t_4s": 0.7463,
+          "t_6s": 0.7589
+        },
+        "acc_ep1": 0.6852,
+        "final_acc": 0.7589,
+        "final_std": 0.0346,
+        "steps_in_budget": 1093.3,
+        "ms_per_step": 5.511,
+        "params": 269322
+      }
+    }
+  },
+  "mnist_10layer_deep_illcond": {
+    "title": "MNIST 10-capas Profunda sin Norm [784,160x8,10]",
+    "dims": [
+      784,
+      160,
+      160,
+      160,
+      160,
+      160,
+      160,
+      160,
+      160,
+      10
+    ],
+    "wall_budget_s": 8.0,
+    "n_seeds": 3,
+    "models": {
+      "WTP": {
+        "checkpoints": {
+          "t_1s": 0.8953,
+          "t_2s": 0.9222,
+          "t_4s": 0.943,
+          "t_8s": 0.9528
+        },
+        "acc_ep1": 0.936,
+        "final_acc": 0.9528,
+        "final_std": 0.0028,
+        "steps_in_budget": 1104.7,
+        "ms_per_step": 7.247,
+        "params": 307530
+      },
+      "WTP-FwdOnly": {
+        "checkpoints": {
+          "t_1s": 0.886,
+          "t_2s": 0.8995,
+          "t_4s": 0.9196,
+          "t_8s": 0.9314
+        },
+        "acc_ep1": 0.924,
+        "final_acc": 0.9314,
+        "final_std": 0.0123,
+        "steps_in_budget": 743.3,
+        "ms_per_step": 11.135,
+        "params": 307530
+      },
+      "AdamW-1e3": {
+        "checkpoints": {
+          "t_1s": 0.9373,
+          "t_2s": 0.9513,
+          "t_4s": 0.9604,
+          "t_8s": 0.9668
+        },
+        "acc_ep1": 0.9557,
+        "final_acc": 0.9668,
+        "final_std": 0.006,
+        "steps_in_budget": 1509,
+        "ms_per_step": 5.304,
+        "params": 307530
+      },
+      "AdamW-3e3": {
+        "checkpoints": {
+          "t_1s": 0.9209,
+          "t_2s": 0.9446,
+          "t_4s": 0.947,
+          "t_8s": 0.9625
+        },
+        "acc_ep1": 0.9512,
+        "final_acc": 0.9625,
+        "final_std": 0.0034,
+        "steps_in_budget": 1532.7,
+        "ms_per_step": 5.222,
+        "params": 307530
+      },
+      "SGD-Mom": {
+        "checkpoints": {
+          "t_1s": 0.9407,
+          "t_2s": 0.9586,
+          "t_4s": 0.9621,
+          "t_8s": 0.9745
+        },
+        "acc_ep1": 0.952,
+        "final_acc": 0.9745,
+        "final_std": 0.0025,
+        "steps_in_budget": 2112.7,
+        "ms_per_step": 3.789,
+        "params": 307530
+      },
+      "DFA": {
+        "checkpoints": {
+          "t_1s": 0.5527,
+          "t_2s": 0.6856,
+          "t_4s": 0.7879,
+          "t_8s": 0.8
+        },
+        "acc_ep1": 0.5368,
+        "final_acc": 0.8,
+        "final_std": 0.034,
+        "steps_in_budget": 2261,
+        "ms_per_step": 3.541,
+        "params": 307530
+      }
+    }
+  }
+}

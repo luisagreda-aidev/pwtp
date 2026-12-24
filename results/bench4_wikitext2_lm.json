@@ -1,0 +1,90 @@
+{
+  "dims": [
+    520,
+    256,
+    256,
+    65
+  ],
+  "wall_budget_s": 10.0,
+  "n_seeds": 3,
+  "models": {
+    "WTP": {
+      "checkpoints": {
+        "ppl_2s": 9.167,
+        "ppl_5s": 8.162,
+        "ppl_10s": 8.057
+      },
+      "val_ppl": 8.057,
+      "val_ppl_std": 0.064,
+      "val_acc": 0.4434,
+      "steps": 2118.3,
+      "ms_per_step": 4.722,
+      "params": 215873
+    },
+    "WTP-FwdOnly": {
+      "checkpoints": {
+        "ppl_2s": 9.902,
+        "ppl_5s": 8.618,
+        "ppl_10s": 8.281
+      },
+      "val_ppl": 8.281,
+      "val_ppl_std": 0.065,
+      "val_acc": 0.4258,
+      "steps": 1793.3,
+      "ms_per_step": 5.578,
+      "params": 215873
+    },
+    "AdamW-1e3": {
+      "checkpoints": {
+        "ppl_2s": 8.448,
+        "ppl_5s": 7.935,
+        "ppl_10s": 8.816
+      },
+      "val_ppl": 8.816,
+      "val_ppl_std": 0.056,
+      "val_acc": 0.4534,
+      "steps": 2903,
+      "ms_per_step": 3.446,
+      "params": 215873
+    },
+    "AdamW-3e3": {
+      "checkpoints": {
+        "ppl_2s": 7.966,
+        "ppl_5s": 9.069,
+        "ppl_10s": 14.879
+      },
+      "val_ppl": 14.879,
+      "val_ppl_std": 0.303,
+      "val_acc": 0.4531,
+      "steps": 2914.3,
+      "ms_per_step": 3.432,
+      "params": 215873
+    },
+    "SGD-Mom": {
+      "checkpoints": {
+        "ppl_2s": 9.522,
+        "ppl_5s": 8.136,
+        "ppl_10s": 7.878
+      },
+      "val_ppl": 7.878,
+      "val_ppl_std": 0.031,
+      "val_acc": 0.4452,
+      "steps": 3660,
+      "ms_per_step": 2.733,
+      "params": 215873
+    },
+    "DFA": {
+      "checkpoints": {
+        "ppl_2s": 10.742,
+        "ppl_5s": 9.114,
+        "ppl_10s": 8.66
+      },
+      "val_ppl": 8.66,
+      "val_ppl_std": 0.076,
+      "val_acc": 0.4139,
+      "steps": 4257.7,
+      "ms_per_step": 2.349,
+      "params": 215873
+    }
+  }
+}

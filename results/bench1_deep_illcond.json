@@ -1,0 +1,168 @@
+{
+  "depth_12": {
+    "depth": 12,
+    "dims": [
+      64,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      16
+    ],
+    "n_seeds": 5,
+    "models": {
+      "WTP": {
+        "mse_ep5": 0.30284,
+        "mse_1s": 0.30273,
+        "final_mse": 0.36896,
+        "final_mse_std": 0.04149,
+        "total_s": 5.082,
+        "reached_target": "0/5",
+        "mean_time_to_target_s": null,
+        "params": 100912
+      },
+      "WTP-FwdOnly": {
+        "mse_ep5": 0.31479,
+        "mse_1s": 0.32439,
+        "final_mse": 0.30798,
+        "final_mse_std": 0.03294,
+        "total_s": 6.246,
+        "reached_target": "0/5",
+        "mean_time_to_target_s": null,
+        "params": 100912
+      },
+      "AdamW-1e3": {
+        "mse_ep5": 0.32141,
+        "mse_1s": 0.31005,
+        "final_mse": 0.31818,
+        "final_mse_std": 0.03395,
+        "total_s": 2.946,
+        "reached_target": "0/5",
+        "mean_time_to_target_s": null,
+        "params": 100912
+      },
+      "AdamW-3e3": {
+        "mse_ep5": 0.31267,
+        "mse_1s": 0.29351,
+        "final_mse": 0.29004,
+        "final_mse_std": 0.03511,
+        "total_s": 2.821,
+        "reached_target": "0/5",
+        "mean_time_to_target_s": null,
+        "params": 100912
+      },
+      "SGD-Mom": {
+        "mse_ep5": 0.36933,
+        "mse_1s": 0.33451,
+        "final_mse": 0.31351,
+        "final_mse_std": 0.03001,
+        "total_s": 1.983,
+        "reached_target": "0/5",
+        "mean_time_to_target_s": null,
+        "params": 100912
+      },
+      "DFA": {
+        "mse_ep5": 0.9645,
+        "mse_1s": 1331590.03955,
+        "final_mse": 1522969093106.4,
+        "final_mse_std": 3403668552136.4136,
+        "total_s": 1.845,
+        "reached_target": "0/5",
+        "mean_time_to_target_s": null,
+        "params": 100912
+      }
+    }
+  },
+  "depth_16": {
+    "depth": 16,
+    "dims": [
+      64,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      96,
+      16
+    ],
+    "n_seeds": 5,
+    "models": {
+      "WTP": {
+        "mse_ep5": 0.31784,
+        "mse_1s": 0.32167,
+        "final_mse": 0.41722,
+        "final_mse_std": 0.04377,
+        "total_s": 6.908,
+        "reached_target": "0/5",
+        "mean_time_to_target_s": null,
+        "params": 138160
+      },
+      "WTP-FwdOnly": {
+        "mse_ep5": 0.3326,
+        "mse_1s": 0.34763,
+        "final_mse": 0.34569,
+        "final_mse_std": 0.03352,
+        "total_s": 8.425,
+        "reached_target": "0/5",
+        "mean_time_to_target_s": null,
+        "params": 138160
+      },
+      "AdamW-1e3": {
+        "mse_ep5": 0.33205,
+        "mse_1s": 0.32322,
+        "final_mse": 0.32866,
+        "final_mse_std": 0.03092,
+        "total_s": 3.717,
+        "reached_target": "0/5",
+        "mean_time_to_target_s": null,
+        "params": 138160
+      },
+      "AdamW-3e3": {
+        "mse_ep5": 0.32892,
+        "mse_1s": 0.31756,
+        "final_mse": 0.3018,
+        "final_mse_std": 0.03264,
+        "total_s": 3.578,
+        "reached_target": "0/5",
+        "mean_time_to_target_s": null,
+        "params": 138160
+      },
+      "SGD-Mom": {
+        "mse_ep5": 0.37887,
+        "mse_1s": 0.355,
+        "final_mse": 0.32707,
+        "final_mse_std": 0.02668,
+        "total_s": 2.633,
+        "reached_target": "0/5",
+        "mean_time_to_target_s": null,
+        "params": 138160
+      },
+      "DFA": {
+        "mse_ep5": 9023.27534,
+        "mse_1s": 358846.52823,
+        "final_mse": 19265890.05,
+        "final_mse_std": 17031365.99914,
+        "total_s": 2.434,
+        "reached_target": "0/5",
+        "mean_time_to_target_s": null,
+        "params": 138160
+      }
+    }
+  }
+}
