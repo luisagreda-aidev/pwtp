@@ -3,6 +3,7 @@
 Laboratorio independiente de investigación pura en aprendizaje profundo **sin backpropagation** (`0` `loss.backward()`, `requires_grad=False`, `@torch.no_grad()` obligatorio en todos los pesos), medido en **segundos reales de reloj (CPU MKL sin contención)** frente a `torch.optim.AdamW`, `torch.optim.SGD`, **`Muon` oficial** y **`DFA`** sobre datasets y arquitecturas reales (MLP, **CNN 2D y ResNet-8 en CIFAR-10 RGB**, **Transformer Causal de 2 y 6 capas >1M params en WikiText-2**, **Pure Forward-Only con `0` lecturas de `W`**, profundidad extrema `10–20` capas y **Split-MNIST / Split-CIFAR-10 Class-Incremental sin *replay***).
 
 > Proyecto 100 % separado de Glypton (cero dependencias cruzadas).
+> **Manuscrito académico (inglés, 18 páginas, compilado con `tectonic`):** [`paper/main.pdf`](paper/main.pdf) · Fuente LaTeX: [`paper/main.tex`](paper/main.tex) · Bibliografía: [`paper/references.bib`](paper/references.bib) · Figuras vectoriales PGFPlots: [`paper/figures/`](paper/figures/).
 
 ## Resultados principales (`v0.5` · Benchmark 12 sin contención, `0` Backprop, 3 semillas reales)
 
@@ -58,4 +59,4 @@ lean lean\WTP_SwarmExp.lean
 .\.venv\Scripts\python.exe -u -B benchmarks\bench8_turbo_vs_muon_adamw_sgd.py
 ```
 
-Ver todas las tablas, ecuaciones, ablaciones y la declaración honesta de límites abiertos en [`REPORT_WTP.md`](REPORT_WTP.md).
+Ver todas las tablas, ecuaciones, ablaciones y la declaración honesta de límites abiertos en [`REPORT_WTP.md`](REPORT_WTP.md) y en el artículo completo en inglés [`paper/main.pdf`](paper/main.pdf) ([`paper/main.tex`](paper/main.tex), compilable con `tectonic paper\main.tex`).
