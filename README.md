@@ -3,7 +3,7 @@
 Laboratorio independiente de investigación pura en aprendizaje profundo **sin backpropagation** (`0` `loss.backward()`, `requires_grad=False`, `@torch.no_grad()` obligatorio en todos los pesos), medido en **segundos reales de reloj (CPU MKL sin contención)** frente a `torch.optim.AdamW`, `torch.optim.SGD`, **`Muon` oficial** y **`DFA`** sobre datasets y arquitecturas reales (MLP, **CNN 2D y ResNet-8 en CIFAR-10 RGB**, **Transformer Causal de 2 y 6 capas >1M params en WikiText-2**, **Pure Forward-Only con `0` lecturas de `W`**, profundidad extrema `10–20` capas y **Split-MNIST / Split-CIFAR-10 Class-Incremental sin *replay***).
 
 > Proyecto 100 % separado de Glypton (cero dependencias cruzadas).
-> **Monografía Zenodo bilingüe (estilo ALANA, compilada con `tectonic`):**
+> **Monografía Zenodo bilingüe (`DOI: 10.5281/zenodo.25641481`, estilo ALANA, compilada con `tectonic`):**
 > - **English (20 pp.):** [`paper/pwtp_paper_en.pdf`](paper/pwtp_paper_en.pdf) · LaTeX: [`paper/pwtp_paper_en.tex`](paper/pwtp_paper_en.tex)
 > - **Español (21 pp.):** [`paper/pwtp_paper_es.pdf`](paper/pwtp_paper_es.pdf) · LaTeX: [`paper/pwtp_paper_es.tex`](paper/pwtp_paper_es.tex)
 > - **Figuras y metadatos:** 8 figuras vectoriales PDF + PNG a 300 DPI en [`paper/figs/`](paper/figs/) (generador determinista: [`paper/generate_figures.py`](paper/generate_figures.py)) · Bibliografía: [`paper/references.bib`](paper/references.bib) · Metadatos Zenodo: [`paper/ZENODO_METADATA.json`](paper/ZENODO_METADATA.json).

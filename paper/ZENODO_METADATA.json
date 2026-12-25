@@ -28,5 +28,8 @@
     "Lean 4",
     "Rust NHWC Kernels"
   ],
-  "notes": "Complete reproducible monograph bundle: English (pwtp_paper_en.pdf) and Spanish (pwtp_paper_es.pdf) compiled PDFs, LaTeX sources, 22 verified BibTeX entries, 8 vector PDF + 300-DPI PNG publication figures, deterministic figure generation script (paper/generate_figures.py), 64 standalone Lean 4.36.0 proofs (0 Mathlib, 0 sorryAx, 0 native_decide, 12/12 negative controls rejected), 7 zero-dependency multi-threaded Rust NHWC C-ABI kernels (resnet_ops.rs), 16 passing unit tests, and 13 deterministic benchmark suites with exact JSON audit logs under strict schedule and Lookahead parity against PyTorch Muon-5NS, AdamW, SGD-Mom, Backprop-ACIL, and Backprop-GPM."
+  "notes": "Complete reproducible monograph bundle: English (pwtp_paper_en.pdf) and Spanish (pwtp_paper_es.pdf) compiled PDFs, LaTeX sources, 22 verified BibTeX entries, 8 vector PDF + 300-DPI PNG publication figures, deterministic figure generation script (paper/generate_figures.py), 64 standalone Lean 4.36.0 proofs (0 Mathlib, 0 sorryAx, 0 native_decide, 12/12 negative controls rejected), 7 zero-dependency multi-threaded Rust NHWC C-ABI kernels (resnet_ops.rs), 16 passing unit tests, and 13 deterministic benchmark suites with exact JSON audit logs under strict schedule and Lookahead parity against PyTorch Muon-5NS, AdamW, SGD-Mom, Backprop-ACIL, and Backprop-GPM.",
+  "prereserve_doi": {
+    "doi": "10.5281/zenodo.25641481"
+  }
 }
