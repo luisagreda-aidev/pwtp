@@ -1,4 +1,4 @@
-# no-backprop-lab · **PWTP, Turbo-PWTP (`v0.3`) & Deep-PWTP (`v0.4–v0.5`)**
+# no-backprop-lab · **PWTP, Turbo-PWTP (`v0.3`) & Deep-PWTP (`v0.4–v0.5.1`)**
 
 Laboratorio independiente de investigación pura en aprendizaje profundo **sin backpropagation** (`0` `loss.backward()`, `requires_grad=False`, `@torch.no_grad()` obligatorio en todos los pesos), medido en **segundos reales de reloj (CPU MKL sin contención)** frente a `torch.optim.AdamW`, `torch.optim.SGD`, **`Muon` oficial** y **`DFA`** sobre datasets y arquitecturas reales (MLP, **CNN 2D y ResNet-8 en CIFAR-10 RGB**, **Transformer Causal de 2 y 6 capas >1M params en WikiText-2**, **Pure Forward-Only con `0` lecturas de `W`**, profundidad extrema `10–20` capas y **Split-MNIST / Split-CIFAR-10 Class-Incremental sin *replay***).
 
@@ -13,6 +13,19 @@ Laboratorio independiente de investigación pura en aprendizaje profundo **sin b
 - **CIFAR-10 CNN 2D (`20 s`), Fashion-MNIST (`6 s`) y Split-MNIST CI (0 *replay*):** `Turbo-PWTP` #1 en CIFAR-10 (`68,27 %–69,88 %`) y Fashion-MNIST (`88,23 %`, `3,32×` más rápido que `Muon-5NS`); `WTP` **`76,24 %`** en Split-MNIST vs `AdamW+EWC` (`19,73 %`).
 - **Lean 4.36.0:** **64 teoremas formales** (`WTP.lean` 19 + `WTP_Modern.lean` 11 + `WTP_Deep.lean` 8 + `WTP_SwarmExp.lean` 26, `0 sorryAx`, `0 native_decide`, `0` advertencias, **12/12 controles negativos rechazados**).
 
+## 3D · Blindaje Anti-Revisores: Paridad Exacta de Schedule, Convergencia Larga y Comparación ACIL/GPM (Benchmark 13, `v0.5.1`)
+
+> Cero desventaja artificial para PyTorch Backprop: `Muon-5NS`, `AdamW` y `SGD-Mom` reciben el mismo calendario (`inv_decay` / `WarmupCosine` a ambos horizontes), el mismo `Lookahead` y LR afinado al alza, auditados en CPU 10 hilos 100 % sin contención (`bench13_paper_parity_uncontended.json`, 3 semillas `[42, 77, 113]`).
+
+- **6L `1,01 M` Causal Transformer (`30,0 s` sin contención, paridad estricta):**
+  - 0-BP **`Exp-TF(A'+B+C+LA) = 7,218 ± 0,118 PPL / 44,56 % ± 0,09 % acc (#1)`** (`130,7 ms/st`, `1,19×` más rápido que `Muon`) **empata estadísticamente en PPL** con el rival más fuerte `Muon-5NS+LA(0.75,lr=0.022)` (`7,181 ± 0,078`, `Δ = +0,037`, `IC95 [-0,044, +0,119]`, ganando 2/3 semillas), **vence estrictamente 3/3 semillas en precisión (`+0,70 pp`, `LCB95 = +0,46 pp`)** y aplasta a `AdamW+WC+LA` (`10,066`, `-2,85` PPL). **`FwdOnly-6L(Probe)` (`0` lecturas de $W$)** (`8,667 PPL / 38,82 %`) vence a ambos `AdamW` en 3/3 semillas.
+  - **Barrido $\lambda_{\text{gn}}$ & convergencia larga `1.000` pasos (`exp_paper_tf_parity.json`):** incluso a $\lambda_{\text{gn}}=0{,}05$ ($\cos=0{,}800$, `37°` de $W^\top$), 0-BP (`8,588`) supera a `AdamW` (`9,823`); a `1.000` pasos (`2,05 M` tokens), 0-BP converge a **`5,662 PPL / 52,11 %`** (vs `Muon+LA 5,455`, `Muon(const) 5,647`) y 0-$W$ `FwdOnly-6L(Probe)` (`6,448`) sigue por delante de `AdamW+WC+LA` (`6,486`).
+- **Deep ResNet-8 (`45,0 s` sin contención, paridad estricta, test completo `10 K`):**
+  - 0-BP **`Turbo-ResNet(Spd+OptLA) = 64,95 % ± 0,17 % (#1)`** (con el `gn lam=0,75` sin cambios de `v0.4`, **`b0.c1 = 0,9737 <= 0,975` en TODAS las capas**, `144,8 ms/st`, **`1,41×`**) y **`Spd+GGN+OptLA+4NS = 64,84 % ± 0,24 %`** vencen en **3/3 semillas** a `Muon-5NS+WarmupCos(T=340)+LA(0.032)` (`63,00 %`, **`+1,95 pp`, `LCB95 = +1,37 pp`**) y a `Muon-5NS+WarmupCos(T=255)+LA(0.032)` (`62,57 %`, **`+2,39 pp`, `LCB95 = +1,91 pp`**); incluso en LR constante puro, `Spd-ConstLR` (`61,38 %`) vence a `Muon(const)` (`60,14 %`, `LCB95 = +0,02 pp`).
+  - **Convergencia larga `1.600` pasos (`exp_paper_resnet_parity.json`, 2,05 épocas, test `10 K`):** 0-BP alcanza **`80,28 %`** (`Spd+GGN+OptLA+4NS`) y **`80,23 %`** (`Spd+OptLA`, `b0.c1 = 0,9616 <= 0,975`), superando ampliamente a `AdamW+WC+LA` (`71,44 %`, `+8,84 pp`) y `SGD+WC` (`54,29 %`, `+25,99 pp`), frente a `Muon+WC+LA(0.032) = 82,18 %` (`-1,90 pp` honesto a pasos iguales).
+- **Split-CIFAR-10 CI (`0` *replay*) vs Backprop-ACIL & Backprop-GPM (`exp_paper_continual_lit.json`, 3 semillas, `10 K`):**
+  - A `λ=0,03` pareado, 0-BP **`ContinualRGB-ALL = 58,54 % ± 0,29 %`** (`λ=0,01: 59,02 %`) vence a `BP-AdamW-3e3+V1ZCA+ACIL(ms1344)` (`57,85 %`, `LCB95 +0,44 pp`), `BP-AdamW-3e3+ACIL(ms1344)` (`57,20 %`, `LCB95 +1,11 pp`), `ACIL-RP` (`45,57 %`), `ACIL(fc128)` (`41,82 %`), `BP-AdamW+GPM` (`17,40–17,71 %` pese a `TIL_diag = 70,82 %`) y `AdamW+EWC` (`17,02 %`, `LCB95 +41,06 pp`). Con `171.290p` exactos, 0-BP `StemDamp+CosProto` (`58,03 %`) empata a `BP-AdamW-3e3+V1ZCA+ACIL`; sin `V1-ZCA` (`shared Conv1`), 0-BP (`56,17 %`) vence a `BP-AdamW-1e3` (`55,51 %`) y cede `-1,03 pp` a `BP-AdamW-3e3` (`57,20 %`); a `λ=0,8`, `BP-AdamW-3e3+V1ZCA+ACIL` (`54,28 %`) supera a `ContinualRGB-ALL` (`51,95 %`).
+
 ## Reproducción rápida
 
 ```powershell
@@ -25,10 +38,16 @@ rustc -O --crate-type=cdylib src\wtp\exp_rust_ops\resnet_ops.rs -o src\wtp\exp_r
 .\.venv\Scripts\python.exe -B tests\test_deep_pwtp.py
 lean lean\WTP_SwarmExp.lean
 
-# 3) Benchmark 12 · Duelo combinatorio Deep-PWTP v0.5 sin contención (6L TF, ResNet-8, Split-CIFAR-10 CI, FwdOnly)
+# 3) Benchmark 13 · Árbitro anti-revisores sin contención (paridad estricta de schedule+LA, 3 semillas) y suite de paridad/convergencia larga/ACIL-GPM
+.\.venv\Scripts\python.exe -u -B benchmarks\bench13_paper_parity_uncontended.py
+.\.venv\Scripts\python.exe -u -B benchmarks\exp_paper_tf_parity.py
+.\.venv\Scripts\python.exe -u -B benchmarks\exp_paper_resnet_parity.py
+.\.venv\Scripts\python.exe -u -B benchmarks\exp_paper_continual_lit.py
+
+# 4) Benchmark 12 · Duelo combinatorio Deep-PWTP v0.5 sin contención (6L TF, ResNet-8, Split-CIFAR-10 CI, FwdOnly)
 .\.venv\Scripts\python.exe -u -B benchmarks\bench12_swarm_combinations.py
 
-# 4) Experimentos individuales v0.5 y benchmarks v0.1–v0.4 (1 a 11)
+# 5) Experimentos individuales v0.5 y benchmarks v0.1–v0.4 (1 a 11)
 .\.venv\Scripts\python.exe -u -B benchmarks\exp_tf_credit.py
 .\.venv\Scripts\python.exe -u -B benchmarks\exp_resnet_turbo.py
 .\.venv\Scripts\python.exe -u -B benchmarks\exp_continual_rgb.py

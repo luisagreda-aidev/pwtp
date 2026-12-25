@@ -1,0 +1,5443 @@
+{
+  "benchmark": "Paper Reviewer-Proofing: Split-CIFAR-10 Class-Incremental (0-BP ContinualRGB vs Backprop-ACIL & Backprop-GPM)",
+  "protocol": {
+    "tasks": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        8,
+        9
+      ]
+    ],
+    "train_per_task": 2500,
+    "epochs_per_task": 3,
+    "batch_size": 64,
+    "test_set": "full official CIFAR-10 test set (10,000 images)",
+    "seeds": [
+      42,
+      77,
+      113
+    ],
+    "task_id_at_test": false,
+    "replay_images_stored": 0,
+    "arch": "Conv2d(3->24->48->64, 3x3)+FC(1024->128->10), shared Kaiming init (171,290p)",
+    "lam_grid": [
+      0.01,
+      0.03,
+      0.1,
+      0.3,
+      0.8
+    ]
+  },
+  "integrity": {
+    "strictly_class_incremental": true,
+    "task_id_used_at_test": false,
+    "old_images_stored_or_replayed": 0,
+    "continual_rgb_autograd": "0 autograd (`@torch.no_grad()`, `requires_grad=False`, `grad=None`)",
+    "literature_fairness": "Backprop-ACIL (Zhuang et al., NeurIPS 2022) evaluated with BOTH lr=1e-3 (Bench-6B) and lr=3e-3 (Bench-6A best), on ALL 3 feature heads (identical 1344d multi-scale, standard 128d FC1, and original 128->1344 ReLU buffer), PLUS an upper-bound +V1-ZCA stem variant, across the exact same lam_ridge grid {0.01, 0.03, 0.1, 0.3, 0.8}. Backprop-GPM (Saha et al., ICLR 2021) evaluated with exact Algorithm-1 SVD projection, weight_decay=0, per-task moment reset, both CE and +CosProto heads, plus diagnostic TIL accuracy confirming bug-free within-task retention."
+  },
+  "self_tests": {
+    "fwd_equiv_max_abs_diff": 0.0,
+    "multiscale_1344d_feat_equiv_max_abs_diff": 0.0,
+    "crgb_max_cos_W_G": 0.8761,
+    "crgb_zero_autograd_under_enable_grad": true,
+    "gpm_basis_orthonormality_err": 4.76837158203125e-07,
+    "gpm_grad_proj_leak": 1.3575294133261195e-06
+  },
+  "summary": {
+    "ContinualRGB-ALL (0-BP, lam=0.8)": {
+      "acc_avg": 0.5195,
+      "acc_std": 0.0028,
+      "bwt": -0.189,
+      "t1_ret": 0.673,
+      "t5_acc": 0.5812,
+      "per_task": [
+        0.673,
+        0.303,
+        0.4255,
+        0.6148,
+        0.5812
+      ],
+      "wall_s": 88.67,
+      "params_init": 171290,
+      "params_final": 311938,
+      "aux_memory_floats": 1819786,
+      "aux_memory_mb_fp32": 6.942,
+      "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": false,
+      "max_cos_W_G": 0.8782,
+      "n_branches": 4,
+      "lam_sweep_mean": {
+        "0.01": 0.5902,
+        "0.03": 0.5854,
+        "0.1": 0.568,
+        "0.3": 0.5451,
+        "0.8": 0.5195
+      }
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.03)": {
+      "acc_avg": 0.5854,
+      "acc_std": 0.0029,
+      "bwt": -0.1741,
+      "t1_ret": 0.6923,
+      "t5_acc": 0.6693,
+      "per_task": [
+        0.6923,
+        0.3843,
+        0.4772,
+        0.7037,
+        0.6693
+      ],
+      "wall_s": 88.67,
+      "params_init": 171290,
+      "params_final": 311938,
+      "aux_memory_floats": 1819786,
+      "aux_memory_mb_fp32": 6.942,
+      "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": false,
+      "max_cos_W_G": 0.8782,
+      "n_branches": 4,
+      "lam_sweep_mean": {
+        "0.01": 0.5902,
+        "0.03": 0.5854,
+        "0.1": 0.568,
+        "0.3": 0.5451,
+        "0.8": 0.5195
+      }
+    },
+    "ContinualRGB-StemDamp+CosProto (0-BP, lam=0.8)": {
+      "acc_avg": 0.5088,
+      "acc_std": 0.0008,
+      "bwt": -0.1781,
+      "t1_ret": 0.6943,
+      "t5_acc": 0.5405,
+      "per_task": [
+        0.6943,
+        0.29,
+        0.419,
+        0.6002,
+        0.5405
+      ],
+      "wall_s": 64.59,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 1819786,
+      "aux_memory_mb_fp32": 6.942,
+      "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": false,
+      "max_cos_W_G": 0.8761,
+      "n_branches": 0,
+      "lam_sweep_mean": {
+        "0.01": 0.5853,
+        "0.03": 0.5803,
+        "0.1": 0.5623,
+        "0.3": 0.5387,
+        "0.8": 0.5088
+      }
+    },
+    "ContinualRGB-StemDamp+CosProto (0-BP, lam=0.03)": {
+      "acc_avg": 0.5803,
+      "acc_std": 0.0029,
+      "bwt": -0.1736,
+      "t1_ret": 0.7057,
+      "t5_acc": 0.6527,
+      "per_task": [
+        0.7057,
+        0.3737,
+        0.4753,
+        0.694,
+        0.6527
+      ],
+      "wall_s": 64.59,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 1819786,
+      "aux_memory_mb_fp32": 6.942,
+      "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": false,
+      "max_cos_W_G": 0.8761,
+      "n_branches": 0,
+      "lam_sweep_mean": {
+        "0.01": 0.5853,
+        "0.03": 0.5803,
+        "0.1": 0.5623,
+        "0.3": 0.5387,
+        "0.8": 0.5088
+      }
+    },
+    "ContinualRGB-StemDamp+CosProto (0-BP, shared, lam=0.03)": {
+      "acc_avg": 0.5617,
+      "acc_std": 0.0006,
+      "bwt": -0.1786,
+      "t1_ret": 0.6993,
+      "t5_acc": 0.633,
+      "per_task": [
+        0.6993,
+        0.3507,
+        0.4417,
+        0.684,
+        0.633
+      ],
+      "wall_s": 65.22,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 1819786,
+      "aux_memory_mb_fp32": 6.942,
+      "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": false,
+      "max_cos_W_G": 0.8762,
+      "n_branches": 0,
+      "lam_sweep_mean": {
+        "0.01": 0.5685,
+        "0.03": 0.5617,
+        "0.1": 0.5451,
+        "0.3": 0.5198,
+        "0.8": 0.4917
+      }
+    },
+    "BP-AdamW-1e3 + ACIL (ms1344, lam=0.8)": {
+      "acc_avg": 0.5103,
+      "acc_std": 0.003,
+      "bwt": -0.1774,
+      "t1_ret": 0.6797,
+      "t5_acc": 0.5562,
+      "per_task": [
+        0.6797,
+        0.2955,
+        0.4048,
+        0.6155,
+        0.5562
+      ],
+      "wall_s": 28.7,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 1819786,
+      "aux_memory_mb_fp32": 6.942,
+      "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": true,
+      "lam_sweep_mean": {
+        "0.01": 0.5558,
+        "0.03": 0.5551,
+        "0.1": 0.5486,
+        "0.3": 0.5317,
+        "0.8": 0.5103
+      }
+    },
+    "BP-AdamW-1e3 + ACIL (ms1344, lam=0.03)": {
+      "acc_avg": 0.5551,
+      "acc_std": 0.0048,
+      "bwt": -0.1771,
+      "t1_ret": 0.6683,
+      "t5_acc": 0.6275,
+      "per_task": [
+        0.6683,
+        0.3657,
+        0.4437,
+        0.6705,
+        0.6275
+      ],
+      "wall_s": 28.7,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 1819786,
+      "aux_memory_mb_fp32": 6.942,
+      "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": true,
+      "lam_sweep_mean": {
+        "0.01": 0.5558,
+        "0.03": 0.5551,
+        "0.1": 0.5486,
+        "0.3": 0.5317,
+        "0.8": 0.5103
+      }
+    },
+    "BP-AdamW-1e3 + ACIL (fc128, lam=0.8)": {
+      "acc_avg": 0.3587,
+      "acc_std": 0.0011,
+      "bwt": -0.1459,
+      "t1_ret": 0.7487,
+      "t5_acc": 0.3028,
+      "per_task": [
+        0.7487,
+        0.1185,
+        0.2468,
+        0.3767,
+        0.3028
+      ],
+      "wall_s": 26.8,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 17674,
+      "aux_memory_mb_fp32": 0.067,
+      "aux_memory_breakdown": "Gram(128x128) + C_sum(128x10) + N_cls(10); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": true,
+      "lam_sweep_mean": {
+        "0.01": 0.429,
+        "0.03": 0.4182,
+        "0.1": 0.404,
+        "0.3": 0.3852,
+        "0.8": 0.3587
+      }
+    },
+    "BP-AdamW-1e3 + ACIL (fc128, lam=0.03)": {
+      "acc_avg": 0.4182,
+      "acc_std": 0.0014,
+      "bwt": -0.1777,
+      "t1_ret": 0.6567,
+      "t5_acc": 0.4422,
+      "per_task": [
+        0.6567,
+        0.211,
+        0.3073,
+        0.4738,
+        0.4422
+      ],
+      "wall_s": 26.8,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 17674,
+      "aux_memory_mb_fp32": 0.067,
+      "aux_memory_breakdown": "Gram(128x128) + C_sum(128x10) + N_cls(10); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": true,
+      "lam_sweep_mean": {
+        "0.01": 0.429,
+        "0.03": 0.4182,
+        "0.1": 0.404,
+        "0.3": 0.3852,
+        "0.8": 0.3587
+      }
+    },
+    "BP-AdamW-1e3 + ACIL-RP (rp1344, lam=0.03)": {
+      "acc_avg": 0.4512,
+      "acc_std": 0.0057,
+      "bwt": -0.1948,
+      "t1_ret": 0.6202,
+      "t5_acc": 0.5148,
+      "per_task": [
+        0.6202,
+        0.2675,
+        0.3228,
+        0.5308,
+        0.5148
+      ],
+      "wall_s": 28.6,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 1991818,
+      "aux_memory_mb_fp32": 7.598,
+      "aux_memory_breakdown": "RP(128x1344) + Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": true,
+      "lam_sweep_mean": {
+        "0.01": 0.4559,
+        "0.03": 0.4512,
+        "0.1": 0.437,
+        "0.3": 0.4219,
+        "0.8": 0.4069
+      }
+    },
+    "BP-AdamW-3e3 + ACIL (ms1344, lam=0.8)": {
+      "acc_avg": 0.5305,
+      "acc_std": 0.0037,
+      "bwt": -0.1805,
+      "t1_ret": 0.7037,
+      "t5_acc": 0.577,
+      "per_task": [
+        0.7037,
+        0.3067,
+        0.4225,
+        0.6425,
+        0.577
+      ],
+      "wall_s": 21.52,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 1819786,
+      "aux_memory_mb_fp32": 6.942,
+      "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": true,
+      "lam_sweep_mean": {
+        "0.01": 0.5705,
+        "0.03": 0.572,
+        "0.1": 0.5652,
+        "0.3": 0.5523,
+        "0.8": 0.5305
+      }
+    },
+    "BP-AdamW-3e3 + ACIL (ms1344, lam=0.03)": {
+      "acc_avg": 0.572,
+      "acc_std": 0.0029,
+      "bwt": -0.1736,
+      "t1_ret": 0.6887,
+      "t5_acc": 0.6528,
+      "per_task": [
+        0.6887,
+        0.3735,
+        0.4598,
+        0.6852,
+        0.6528
+      ],
+      "wall_s": 21.52,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 1819786,
+      "aux_memory_mb_fp32": 6.942,
+      "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": true,
+      "lam_sweep_mean": {
+        "0.01": 0.5705,
+        "0.03": 0.572,
+        "0.1": 0.5652,
+        "0.3": 0.5523,
+        "0.8": 0.5305
+      }
+    },
+    "BP-AdamW-3e3 + ACIL (fc128, lam=0.03)": {
+      "acc_avg": 0.4168,
+      "acc_std": 0.0108,
+      "bwt": -0.1847,
+      "t1_ret": 0.6738,
+      "t5_acc": 0.4178,
+      "per_task": [
+        0.6738,
+        0.1793,
+        0.3378,
+        0.4753,
+        0.4178
+      ],
+      "wall_s": 19.75,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 17674,
+      "aux_memory_mb_fp32": 0.067,
+      "aux_memory_breakdown": "Gram(128x128) + C_sum(128x10) + N_cls(10); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": true,
+      "lam_sweep_mean": {
+        "0.01": 0.4303,
+        "0.03": 0.4168,
+        "0.1": 0.3977,
+        "0.3": 0.3729,
+        "0.8": 0.3411
+      }
+    },
+    "BP-AdamW-3e3 + ACIL-RP (rp1344, lam=0.03)": {
+      "acc_avg": 0.4557,
+      "acc_std": 0.0099,
+      "bwt": -0.1971,
+      "t1_ret": 0.6343,
+      "t5_acc": 0.5118,
+      "per_task": [
+        0.6343,
+        0.2463,
+        0.3512,
+        0.535,
+        0.5118
+      ],
+      "wall_s": 21.55,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 1991818,
+      "aux_memory_mb_fp32": 7.598,
+      "aux_memory_breakdown": "RP(128x1344) + Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": true,
+      "lam_sweep_mean": {
+        "0.01": 0.4629,
+        "0.03": 0.4557,
+        "0.1": 0.4384,
+        "0.3": 0.4176,
+        "0.8": 0.4
+      }
+    },
+    "BP-AdamW-3e3+V1ZCA + ACIL (ms1344, lam=0.8)": {
+      "acc_avg": 0.5428,
+      "acc_std": 0.002,
+      "bwt": -0.18,
+      "t1_ret": 0.7188,
+      "t5_acc": 0.5885,
+      "per_task": [
+        0.7188,
+        0.3108,
+        0.441,
+        0.6548,
+        0.5885
+      ],
+      "wall_s": 17.57,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 1819786,
+      "aux_memory_mb_fp32": 6.942,
+      "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": true,
+      "lam_sweep_mean": {
+        "0.01": 0.5744,
+        "0.03": 0.5785,
+        "0.1": 0.5773,
+        "0.3": 0.5667,
+        "0.8": 0.5428
+      }
+    },
+    "BP-AdamW-3e3+V1ZCA + ACIL (ms1344, lam=0.03)": {
+      "acc_avg": 0.5785,
+      "acc_std": 0.0025,
+      "bwt": -0.177,
+      "t1_ret": 0.693,
+      "t5_acc": 0.6673,
+      "per_task": [
+        0.693,
+        0.369,
+        0.4778,
+        0.6852,
+        0.6673
+      ],
+      "wall_s": 17.57,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 1819786,
+      "aux_memory_mb_fp32": 6.942,
+      "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": true,
+      "lam_sweep_mean": {
+        "0.01": 0.5744,
+        "0.03": 0.5785,
+        "0.1": 0.5773,
+        "0.3": 0.5667,
+        "0.8": 0.5428
+      }
+    },
+    "BP-AdamW-1e3 + GPM (CE head)": {
+      "acc_avg": 0.174,
+      "acc_std": 0.0031,
+      "bwt": -0.8522,
+      "t1_ret": 0.0,
+      "t5_acc": 0.8693,
+      "per_task": [
+        0.0,
+        0.0,
+        0.0008,
+        0.0,
+        0.8693
+      ],
+      "wall_s": 107.26,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 945894,
+      "aux_memory_mb_fp32": 3.608,
+      "aux_memory_breakdown": "GPM SVD bases across 5 layers (ranks=[7, 64, 305, 760, 98]); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": true,
+      "til_diagnostic_avg": 0.7082,
+      "til_diagnostic_per_task": [
+        0.7905,
+        0.6007,
+        0.6855,
+        0.5948,
+        0.8693
+      ]
+    },
+    "BP-AdamW-1e3 + GPM + CosProto (ms1344, lam=0.8)": {
+      "acc_avg": 0.1746,
+      "acc_std": 0.0012,
+      "bwt": -0.8645,
+      "t1_ret": 0.0,
+      "t5_acc": 0.8703,
+      "per_task": [
+        0.0,
+        0.0,
+        0.0025,
+        0.0002,
+        0.8703
+      ],
+      "wall_s": 107.26,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 2765680,
+      "aux_memory_mb_fp32": 10.55,
+      "aux_memory_breakdown": "GPM bases (937791) + Gram/C_sum (1819786); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": true
+    },
+    "BP-AdamW-1e3 + GPM + CosProto (ms1344, lam=0.03)": {
+      "acc_avg": 0.1771,
+      "acc_std": 0.0015,
+      "bwt": -0.8645,
+      "t1_ret": 0.0,
+      "t5_acc": 0.8843,
+      "per_task": [
+        0.0,
+        0.0,
+        0.0012,
+        0.0,
+        0.8843
+      ],
+      "wall_s": 107.26,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 2765680,
+      "aux_memory_mb_fp32": 10.55,
+      "aux_memory_breakdown": "GPM bases (937791) + Gram/C_sum (1819786); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": true
+    },
+    "BP-AdamW-1e3 + GPM(FreezeConv1) + CosProto (lam=0.03)": {
+      "acc_avg": 0.1744,
+      "acc_std": 0.0009,
+      "bwt": -0.8553,
+      "t1_ret": 0.0,
+      "t5_acc": 0.8705,
+      "per_task": [
+        0.0,
+        0.0,
+        0.0015,
+        0.0,
+        0.8705
+      ],
+      "wall_s": 89.9,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 2822207,
+      "aux_memory_mb_fp32": 10.766,
+      "aux_memory_breakdown": "GPM bases (974875) + Gram/C_sum (1819786); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": true
+    },
+    "PWTP-CNN v0.2": {
+      "acc_avg": 0.1781,
+      "acc_std": 0.0006,
+      "bwt": -0.8618,
+      "t1_ret": 0.0,
+      "t5_acc": 0.89,
+      "per_task": [
+        0.0,
+        0.0002,
+        0.0003,
+        0.0,
+        0.89
+      ],
+      "wall_s": 166.12,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 511639,
+      "aux_memory_mb_fp32": 1.952,
+      "aux_memory_breakdown": "Q_cons orthogonal bases (505898 floats); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": false
+    },
+    "AdamW+EWC": {
+      "acc_avg": 0.1702,
+      "acc_std": 0.0062,
+      "bwt": -0.8413,
+      "t1_ret": 0.0,
+      "t5_acc": 0.8427,
+      "per_task": [
+        0.0,
+        0.0,
+        0.0025,
+        0.0058,
+        0.8427
+      ],
+      "wall_s": 89.25,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 1712900,
+      "aux_memory_mb_fp32": 6.534,
+      "aux_memory_breakdown": "5 task Fisher+star anchors (1712900 floats; minimal online-EWC = 342,580); 0 raw images",
+      "replay_images_stored": 0,
+      "uses_backprop": true
+    },
+    "AdamW": {
+      "acc_avg": 0.1796,
+      "acc_std": 0.002,
+      "bwt": -0.8496,
+      "t1_ret": 0.0,
+      "t5_acc": 0.8967,
+      "per_task": [
+        0.0,
+        0.0,
+        0.0,
+        0.0012,
+        0.8967
+      ],
+      "wall_s": 79.99,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 0,
+      "aux_memory_mb_fp32": 0.0,
+      "aux_memory_breakdown": "None (0 auxiliary memory)",
+      "replay_images_stored": 0,
+      "uses_backprop": true
+    },
+    "SGD-Mom": {
+      "acc_avg": 0.1764,
+      "acc_std": 0.0051,
+      "bwt": -0.8395,
+      "t1_ret": 0.0,
+      "t5_acc": 0.8818,
+      "per_task": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.8818
+      ],
+      "wall_s": 72.86,
+      "params_init": 171290,
+      "params_final": 171290,
+      "aux_memory_floats": 0,
+      "aux_memory_mb_fp32": 0.0,
+      "aux_memory_breakdown": "None (0 auxiliary memory)",
+      "replay_images_stored": 0,
+      "uses_backprop": true
+    }
+  },
+  "paired_lcb95": {
+    "ContinualRGB-ALL (0-BP, lam=0.8)__MINUS__BP-AdamW-1e3 + ACIL (ms1344, lam=0.8)": {
+      "mean_diff": 0.0092,
+      "lcb95": 0.0088,
+      "ucb95": 0.0095
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.8)__MINUS__BP-AdamW-3e3 + ACIL (ms1344, lam=0.8)": {
+      "mean_diff": -0.011,
+      "lcb95": -0.0146,
+      "ucb95": -0.0073
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.8)__MINUS__BP-AdamW-3e3+V1ZCA + ACIL (ms1344, lam=0.8)": {
+      "mean_diff": -0.0233,
+      "lcb95": -0.0263,
+      "ucb95": -0.0203
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.8)__MINUS__BP-AdamW-1e3 + ACIL (fc128, lam=0.8)": {
+      "mean_diff": 0.1608,
+      "lcb95": 0.1589,
+      "ucb95": 0.1627
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.8)__MINUS__BP-AdamW-1e3 + GPM (CE head)": {
+      "mean_diff": 0.3455,
+      "lcb95": 0.3416,
+      "ucb95": 0.3493
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.8)__MINUS__BP-AdamW-1e3 + GPM + CosProto (ms1344, lam=0.8)": {
+      "mean_diff": 0.3449,
+      "lcb95": 0.3429,
+      "ucb95": 0.3469
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.8)__MINUS__AdamW+EWC": {
+      "mean_diff": 0.3493,
+      "lcb95": 0.3444,
+      "ucb95": 0.3542
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.8)__MINUS__PWTP-CNN v0.2": {
+      "mean_diff": 0.3414,
+      "lcb95": 0.3393,
+      "ucb95": 0.3435
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.8)__MINUS__ContinualRGB-StemDamp+CosProto (0-BP, lam=0.8)": {
+      "mean_diff": 0.0107,
+      "lcb95": 0.0094,
+      "ucb95": 0.012
+    },
+    "ContinualRGB-StemDamp+CosProto (0-BP, lam=0.8)__MINUS__BP-AdamW-1e3 + ACIL (ms1344, lam=0.8)": {
+      "mean_diff": -0.0015,
+      "lcb95": -0.0029,
+      "ucb95": -0.0001
+    },
+    "ContinualRGB-StemDamp+CosProto (0-BP, lam=0.8)__MINUS__BP-AdamW-1e3 + ACIL (fc128, lam=0.8)": {
+      "mean_diff": 0.1501,
+      "lcb95": 0.1491,
+      "ucb95": 0.1511
+    },
+    "ContinualRGB-StemDamp+CosProto (0-BP, lam=0.8)__MINUS__AdamW+EWC": {
+      "mean_diff": 0.3386,
+      "lcb95": 0.3343,
+      "ucb95": 0.3429
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.03)__MINUS__BP-AdamW-1e3 + ACIL (ms1344, lam=0.03)": {
+      "mean_diff": 0.0302,
+      "lcb95": 0.0266,
+      "ucb95": 0.0339
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.03)__MINUS__BP-AdamW-3e3 + ACIL (ms1344, lam=0.03)": {
+      "mean_diff": 0.0134,
+      "lcb95": 0.0111,
+      "ucb95": 0.0157
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.03)__MINUS__BP-AdamW-3e3+V1ZCA + ACIL (ms1344, lam=0.03)": {
+      "mean_diff": 0.0069,
+      "lcb95": 0.0044,
+      "ucb95": 0.0094
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.03)__MINUS__BP-AdamW-1e3 + ACIL (fc128, lam=0.03)": {
+      "mean_diff": 0.1672,
+      "lcb95": 0.1647,
+      "ucb95": 0.1696
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.03)__MINUS__BP-AdamW-3e3 + ACIL (fc128, lam=0.03)": {
+      "mean_diff": 0.1685,
+      "lcb95": 0.1595,
+      "ucb95": 0.1776
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.03)__MINUS__BP-AdamW-3e3 + ACIL-RP (rp1344, lam=0.03)": {
+      "mean_diff": 0.1296,
+      "lcb95": 0.1212,
+      "ucb95": 0.1381
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.03)__MINUS__BP-AdamW-1e3 + GPM (CE head)": {
+      "mean_diff": 0.4113,
+      "lcb95": 0.4074,
+      "ucb95": 0.4152
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.03)__MINUS__BP-AdamW-1e3 + GPM + CosProto (ms1344, lam=0.03)": {
+      "mean_diff": 0.4083,
+      "lcb95": 0.4057,
+      "ucb95": 0.4108
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.03)__MINUS__BP-AdamW-1e3 + GPM(FreezeConv1) + CosProto (lam=0.03)": {
+      "mean_diff": 0.411,
+      "lcb95": 0.4085,
+      "ucb95": 0.4134
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.03)__MINUS__AdamW+EWC": {
+      "mean_diff": 0.4152,
+      "lcb95": 0.4106,
+      "ucb95": 0.4198
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.03)__MINUS__AdamW": {
+      "mean_diff": 0.4058,
+      "lcb95": 0.4033,
+      "ucb95": 0.4083
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.03)__MINUS__SGD-Mom": {
+      "mean_diff": 0.409,
+      "lcb95": 0.4051,
+      "ucb95": 0.4129
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.03)__MINUS__PWTP-CNN v0.2": {
+      "mean_diff": 0.4073,
+      "lcb95": 0.4051,
+      "ucb95": 0.4094
+    },
+    "ContinualRGB-ALL (0-BP, lam=0.03)__MINUS__ContinualRGB-StemDamp+CosProto (0-BP, lam=0.03)": {
+      "mean_diff": 0.0051,
+      "lcb95": 0.0046,
+      "ucb95": 0.0056
+    },
+    "ContinualRGB-StemDamp+CosProto (0-BP, lam=0.03)__MINUS__BP-AdamW-1e3 + ACIL (ms1344, lam=0.03)": {
+      "mean_diff": 0.0251,
+      "lcb95": 0.021,
+      "ucb95": 0.0293
+    },
+    "ContinualRGB-StemDamp+CosProto (0-BP, lam=0.03)__MINUS__BP-AdamW-3e3 + ACIL (ms1344, lam=0.03)": {
+      "mean_diff": 0.0083,
+      "lcb95": 0.0055,
+      "ucb95": 0.011
+    },
+    "ContinualRGB-StemDamp+CosProto (0-BP, lam=0.03)__MINUS__BP-AdamW-3e3+V1ZCA + ACIL (ms1344, lam=0.03)": {
+      "mean_diff": 0.0018,
+      "lcb95": -0.0008,
+      "ucb95": 0.0044
+    },
+    "ContinualRGB-StemDamp+CosProto (0-BP, lam=0.03)__MINUS__BP-AdamW-3e3 + ACIL-RP (rp1344, lam=0.03)": {
+      "mean_diff": 0.1245,
+      "lcb95": 0.1161,
+      "ucb95": 0.133
+    },
+    "ContinualRGB-StemDamp+CosProto (0-BP, shared, lam=0.03)__MINUS__BP-AdamW-1e3 + ACIL (ms1344, lam=0.03)": {
+      "mean_diff": 0.0066,
+      "lcb95": 0.0034,
+      "ucb95": 0.0098
+    },
+    "ContinualRGB-StemDamp+CosProto (0-BP, shared, lam=0.03)__MINUS__BP-AdamW-3e3 + ACIL (ms1344, lam=0.03)": {
+      "mean_diff": -0.0103,
+      "lcb95": -0.0121,
+      "ucb95": -0.0084
+    }
+  },
+  "per_seed": {
+    "42": {
+      "ContinualRGB-ALL (0-BP, lam=0.8)": {
+        "acc_avg": 0.5168,
+        "bwt": -0.18937499999999996,
+        "t1_ret": 0.661,
+        "t5_acc": 0.586,
+        "per_task": [
+          0.661,
+          0.301,
+          0.4145,
+          0.6215,
+          0.586
+        ],
+        "just_after": [
+          0.9255,
+          0.638,
+          0.5495,
+          0.6425,
+          0.586
+        ],
+        "wall_s": 88.52,
+        "params_init": 171290,
+        "params_final": 311938,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": false,
+        "max_cos_W_G": 0.8772,
+        "n_branches": 4,
+        "lam_ridge": 0.8,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5869,
+            "per_task": [
+              0.682,
+              0.39,
+              0.48,
+              0.696,
+              0.6865
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.583,
+            "per_task": [
+              0.6875,
+              0.3765,
+              0.4765,
+              0.6965,
+              0.678
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5659,
+            "per_task": [
+              0.685,
+              0.361,
+              0.458,
+              0.679,
+              0.6465
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5427,
+            "per_task": [
+              0.675,
+              0.333,
+              0.438,
+              0.6535,
+              0.614
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5168,
+            "per_task": [
+              0.661,
+              0.301,
+              0.4145,
+              0.6215,
+              0.586
+            ]
+          }
+        }
+      },
+      "ContinualRGB-ALL (0-BP, lam=0.03)": {
+        "acc_avg": 0.583,
+        "bwt": -0.177375,
+        "t1_ret": 0.6875,
+        "t5_acc": 0.678,
+        "per_task": [
+          0.6875,
+          0.3765,
+          0.4765,
+          0.6965,
+          0.678
+        ],
+        "just_after": [
+          0.925,
+          0.6985,
+          0.612,
+          0.711,
+          0.678
+        ],
+        "wall_s": 88.52,
+        "params_init": 171290,
+        "params_final": 311938,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": false,
+        "max_cos_W_G": 0.8772,
+        "n_branches": 4,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5869,
+            "per_task": [
+              0.682,
+              0.39,
+              0.48,
+              0.696,
+              0.6865
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.583,
+            "per_task": [
+              0.6875,
+              0.3765,
+              0.4765,
+              0.6965,
+              0.678
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5659,
+            "per_task": [
+              0.685,
+              0.361,
+              0.458,
+              0.679,
+              0.6465
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5427,
+            "per_task": [
+              0.675,
+              0.333,
+              0.438,
+              0.6535,
+              0.614
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5168,
+            "per_task": [
+              0.661,
+              0.301,
+              0.4145,
+              0.6215,
+              0.586
+            ]
+          }
+        }
+      },
+      "ContinualRGB-StemDamp+CosProto (0-BP, lam=0.8)": {
+        "acc_avg": 0.508,
+        "bwt": -0.176625,
+        "t1_ret": 0.682,
+        "t5_acc": 0.5435,
+        "per_task": [
+          0.682,
+          0.2955,
+          0.4115,
+          0.6075,
+          0.5435
+        ],
+        "just_after": [
+          0.9255,
+          0.6165,
+          0.5415,
+          0.6195,
+          0.5435
+        ],
+        "wall_s": 64.4,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": false,
+        "max_cos_W_G": 0.8761,
+        "n_branches": 0,
+        "lam_ridge": 0.8,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.581,
+            "per_task": [
+              0.693,
+              0.3815,
+              0.477,
+              0.6845,
+              0.669
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5774,
+            "per_task": [
+              0.701,
+              0.3665,
+              0.4735,
+              0.686,
+              0.66
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5582,
+            "per_task": [
+              0.697,
+              0.3515,
+              0.4565,
+              0.669,
+              0.617
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5346,
+            "per_task": [
+              0.6875,
+              0.3305,
+              0.4365,
+              0.6415,
+              0.577
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.508,
+            "per_task": [
+              0.682,
+              0.2955,
+              0.4115,
+              0.6075,
+              0.5435
+            ]
+          }
+        }
+      },
+      "ContinualRGB-StemDamp+CosProto (0-BP, lam=0.03)": {
+        "acc_avg": 0.5774,
+        "bwt": -0.17625000000000002,
+        "t1_ret": 0.701,
+        "t5_acc": 0.66,
+        "per_task": [
+          0.701,
+          0.3665,
+          0.4735,
+          0.686,
+          0.66
+        ],
+        "just_after": [
+          0.925,
+          0.692,
+          0.6185,
+          0.6965,
+          0.66
+        ],
+        "wall_s": 64.4,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": false,
+        "max_cos_W_G": 0.8761,
+        "n_branches": 0,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.581,
+            "per_task": [
+              0.693,
+              0.3815,
+              0.477,
+              0.6845,
+              0.669
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5774,
+            "per_task": [
+              0.701,
+              0.3665,
+              0.4735,
+              0.686,
+              0.66
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5582,
+            "per_task": [
+              0.697,
+              0.3515,
+              0.4565,
+              0.669,
+              0.617
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5346,
+            "per_task": [
+              0.6875,
+              0.3305,
+              0.4365,
+              0.6415,
+              0.577
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.508,
+            "per_task": [
+              0.682,
+              0.2955,
+              0.4115,
+              0.6075,
+              0.5435
+            ]
+          }
+        }
+      },
+      "ContinualRGB-StemDamp+CosProto (0-BP, shared, lam=0.03)": {
+        "acc_avg": 0.5620999999999999,
+        "bwt": -0.17625000000000002,
+        "t1_ret": 0.692,
+        "t5_acc": 0.6325,
+        "per_task": [
+          0.692,
+          0.3605,
+          0.4395,
+          0.686,
+          0.6325
+        ],
+        "just_after": [
+          0.9205,
+          0.679,
+          0.586,
+          0.6975,
+          0.6325
+        ],
+        "wall_s": 65.12,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": false,
+        "max_cos_W_G": 0.8761,
+        "n_branches": 0,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.568,
+            "per_task": [
+              0.686,
+              0.3785,
+              0.4435,
+              0.686,
+              0.646
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5621,
+            "per_task": [
+              0.692,
+              0.3605,
+              0.4395,
+              0.686,
+              0.6325
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5472,
+            "per_task": [
+              0.7,
+              0.3395,
+              0.4275,
+              0.6725,
+              0.5965
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5226,
+            "per_task": [
+              0.7005,
+              0.307,
+              0.4065,
+              0.643,
+              0.556
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.4999,
+            "per_task": [
+              0.7,
+              0.2775,
+              0.385,
+              0.6085,
+              0.5285
+            ]
+          }
+        }
+      },
+      "BP-AdamW-1e3 + ACIL (ms1344, lam=0.8)": {
+        "acc_avg": 0.5077999889850616,
+        "bwt": -0.17999999970197678,
+        "t1_ret": 0.6769999861717224,
+        "t5_acc": 0.5504999756813049,
+        "per_task": [
+          0.677,
+          0.2975,
+          0.4035,
+          0.6105,
+          0.5505
+        ],
+        "just_after": [
+          0.914,
+          0.6425,
+          0.5245,
+          0.6275,
+          0.5505
+        ],
+        "wall_s": 28.33,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.8,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5574,
+            "per_task": [
+              0.6665,
+              0.372,
+              0.445,
+              0.669,
+              0.6345
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5599,
+            "per_task": [
+              0.6715,
+              0.375,
+              0.443,
+              0.6735,
+              0.6365
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5524,
+            "per_task": [
+              0.676,
+              0.354,
+              0.4355,
+              0.674,
+              0.6225
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5327,
+            "per_task": [
+              0.678,
+              0.3315,
+              0.416,
+              0.65,
+              0.588
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5078,
+            "per_task": [
+              0.677,
+              0.2975,
+              0.4035,
+              0.6105,
+              0.5505
+            ]
+          }
+        }
+      },
+      "BP-AdamW-1e3 + ACIL (ms1344, lam=0.03)": {
+        "acc_avg": 0.5599000036716462,
+        "bwt": -0.174625001847744,
+        "t1_ret": 0.671500027179718,
+        "t5_acc": 0.6365000009536743,
+        "per_task": [
+          0.6715,
+          0.375,
+          0.443,
+          0.6735,
+          0.6365
+        ],
+        "just_after": [
+          0.9105,
+          0.694,
+          0.568,
+          0.689,
+          0.6365
+        ],
+        "wall_s": 28.33,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5574,
+            "per_task": [
+              0.6665,
+              0.372,
+              0.445,
+              0.669,
+              0.6345
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5599,
+            "per_task": [
+              0.6715,
+              0.375,
+              0.443,
+              0.6735,
+              0.6365
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5524,
+            "per_task": [
+              0.676,
+              0.354,
+              0.4355,
+              0.674,
+              0.6225
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5327,
+            "per_task": [
+              0.678,
+              0.3315,
+              0.416,
+              0.65,
+              0.588
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5078,
+            "per_task": [
+              0.677,
+              0.2975,
+              0.4035,
+              0.6105,
+              0.5505
+            ]
+          }
+        }
+      },
+      "BP-AdamW-1e3 + ACIL (fc128, lam=0.8)": {
+        "acc_avg": 0.35819999873638153,
+        "bwt": -0.14999999478459358,
+        "t1_ret": 0.734000027179718,
+        "t5_acc": 0.3084999918937683,
+        "per_task": [
+          0.734,
+          0.1375,
+          0.265,
+          0.346,
+          0.3085
+        ],
+        "just_after": [
+          0.9045,
+          0.475,
+          0.378,
+          0.325,
+          0.3085
+        ],
+        "wall_s": 26.39,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 17674,
+        "aux_memory_breakdown": "Gram(128x128) + C_sum(128x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.8,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.4296,
+            "per_task": [
+              0.635,
+              0.2315,
+              0.3275,
+              0.4865,
+              0.4675
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.4197,
+            "per_task": [
+              0.641,
+              0.221,
+              0.317,
+              0.464,
+              0.4555
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.4046,
+            "per_task": [
+              0.6615,
+              0.2025,
+              0.307,
+              0.429,
+              0.423
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.3866,
+            "per_task": [
+              0.6935,
+              0.1775,
+              0.3055,
+              0.379,
+              0.3775
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.3582,
+            "per_task": [
+              0.734,
+              0.1375,
+              0.265,
+              0.346,
+              0.3085
+            ]
+          }
+        }
+      },
+      "BP-AdamW-1e3 + ACIL (fc128, lam=0.03)": {
+        "acc_avg": 0.4196999937295914,
+        "bwt": -0.18250000104308128,
+        "t1_ret": 0.640999972820282,
+        "t5_acc": 0.4555000066757202,
+        "per_task": [
+          0.641,
+          0.221,
+          0.317,
+          0.464,
+          0.4555
+        ],
+        "just_after": [
+          0.905,
+          0.5665,
+          0.4315,
+          0.47,
+          0.4555
+        ],
+        "wall_s": 26.39,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 17674,
+        "aux_memory_breakdown": "Gram(128x128) + C_sum(128x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.4296,
+            "per_task": [
+              0.635,
+              0.2315,
+              0.3275,
+              0.4865,
+              0.4675
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.4197,
+            "per_task": [
+              0.641,
+              0.221,
+              0.317,
+              0.464,
+              0.4555
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.4046,
+            "per_task": [
+              0.6615,
+              0.2025,
+              0.307,
+              0.429,
+              0.423
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.3866,
+            "per_task": [
+              0.6935,
+              0.1775,
+              0.3055,
+              0.379,
+              0.3775
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.3582,
+            "per_task": [
+              0.734,
+              0.1375,
+              0.265,
+              0.346,
+              0.3085
+            ]
+          }
+        }
+      },
+      "BP-AdamW-1e3 + ACIL-RP (rp1344, lam=0.03)": {
+        "acc_avg": 0.4450000047683716,
+        "bwt": -0.1991249844431877,
+        "t1_ret": 0.6140000224113464,
+        "t5_acc": 0.49799999594688416,
+        "per_task": [
+          0.614,
+          0.2615,
+          0.317,
+          0.5345,
+          0.498
+        ],
+        "just_after": [
+          0.909,
+          0.607,
+          0.453,
+          0.5545,
+          0.498
+        ],
+        "wall_s": 28.23,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1991818,
+        "aux_memory_breakdown": "RP(128x1344) + Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.4533,
+            "per_task": [
+              0.617,
+              0.2765,
+              0.3205,
+              0.548,
+              0.5045
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.445,
+            "per_task": [
+              0.614,
+              0.2615,
+              0.317,
+              0.5345,
+              0.498
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.4321,
+            "per_task": [
+              0.612,
+              0.248,
+              0.3105,
+              0.51,
+              0.48
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.4196,
+            "per_task": [
+              0.6165,
+              0.2245,
+              0.312,
+              0.487,
+              0.458
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.406,
+            "per_task": [
+              0.6365,
+              0.212,
+              0.305,
+              0.4515,
+              0.425
+            ]
+          }
+        }
+      },
+      "BP-AdamW-3e3 + ACIL (ms1344, lam=0.8)": {
+        "acc_avg": 0.5346000015735626,
+        "bwt": -0.1810000166296959,
+        "t1_ret": 0.718500018119812,
+        "t5_acc": 0.5805000066757202,
+        "per_task": [
+          0.7185,
+          0.307,
+          0.422,
+          0.645,
+          0.5805
+        ],
+        "just_after": [
+          0.93,
+          0.665,
+          0.558,
+          0.6635,
+          0.5805
+        ],
+        "wall_s": 21.27,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.8,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5744,
+            "per_task": [
+              0.6965,
+              0.3735,
+              0.4625,
+              0.68,
+              0.6595
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5741,
+            "per_task": [
+              0.7055,
+              0.3705,
+              0.459,
+              0.683,
+              0.6525
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5678,
+            "per_task": [
+              0.7055,
+              0.359,
+              0.448,
+              0.687,
+              0.6395
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5542,
+            "per_task": [
+              0.712,
+              0.3315,
+              0.44,
+              0.6755,
+              0.612
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5346,
+            "per_task": [
+              0.7185,
+              0.307,
+              0.422,
+              0.645,
+              0.5805
+            ]
+          }
+        }
+      },
+      "BP-AdamW-3e3 + ACIL (ms1344, lam=0.03)": {
+        "acc_avg": 0.574099999666214,
+        "bwt": -0.1707499846816063,
+        "t1_ret": 0.7055000066757202,
+        "t5_acc": 0.6524999737739563,
+        "per_task": [
+          0.7055,
+          0.3705,
+          0.459,
+          0.683,
+          0.6525
+        ],
+        "just_after": [
+          0.9305,
+          0.6915,
+          0.5865,
+          0.6925,
+          0.6525
+        ],
+        "wall_s": 21.27,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5744,
+            "per_task": [
+              0.6965,
+              0.3735,
+              0.4625,
+              0.68,
+              0.6595
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5741,
+            "per_task": [
+              0.7055,
+              0.3705,
+              0.459,
+              0.683,
+              0.6525
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5678,
+            "per_task": [
+              0.7055,
+              0.359,
+              0.448,
+              0.687,
+              0.6395
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5542,
+            "per_task": [
+              0.712,
+              0.3315,
+              0.44,
+              0.6755,
+              0.612
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5346,
+            "per_task": [
+              0.7185,
+              0.307,
+              0.422,
+              0.645,
+              0.5805
+            ]
+          }
+        }
+      },
+      "BP-AdamW-3e3 + ACIL (fc128, lam=0.03)": {
+        "acc_avg": 0.4274000018835068,
+        "bwt": -0.18424999341368675,
+        "t1_ret": 0.6945000290870667,
+        "t5_acc": 0.40849998593330383,
+        "per_task": [
+          0.6945,
+          0.1885,
+          0.357,
+          0.4885,
+          0.4085
+        ],
+        "just_after": [
+          0.922,
+          0.574,
+          0.4745,
+          0.495,
+          0.4085
+        ],
+        "wall_s": 19.47,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 17674,
+        "aux_memory_breakdown": "Gram(128x128) + C_sum(128x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.4362,
+            "per_task": [
+              0.6845,
+              0.2045,
+              0.3595,
+              0.508,
+              0.4245
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.4274,
+            "per_task": [
+              0.6945,
+              0.1885,
+              0.357,
+              0.4885,
+              0.4085
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.4079,
+            "per_task": [
+              0.711,
+              0.173,
+              0.3275,
+              0.455,
+              0.373
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.3863,
+            "per_task": [
+              0.7415,
+              0.1555,
+              0.2935,
+              0.425,
+              0.316
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.3598,
+            "per_task": [
+              0.767,
+              0.122,
+              0.2535,
+              0.3965,
+              0.26
+            ]
+          }
+        }
+      },
+      "BP-AdamW-3e3 + ACIL-RP (rp1344, lam=0.03)": {
+        "acc_avg": 0.4656000077724457,
+        "bwt": -0.1916249841451645,
+        "t1_ret": 0.6554999947547913,
+        "t5_acc": 0.5080000162124634,
+        "per_task": [
+          0.6555,
+          0.2605,
+          0.3565,
+          0.5475,
+          0.508
+        ],
+        "just_after": [
+          0.923,
+          0.607,
+          0.4995,
+          0.557,
+          0.508
+        ],
+        "wall_s": 21.35,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1991818,
+        "aux_memory_breakdown": "RP(128x1344) + Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.4687,
+            "per_task": [
+              0.6485,
+              0.272,
+              0.3605,
+              0.546,
+              0.5165
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.4656,
+            "per_task": [
+              0.6555,
+              0.2605,
+              0.3565,
+              0.5475,
+              0.508
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.4506,
+            "per_task": [
+              0.6555,
+              0.2395,
+              0.3435,
+              0.525,
+              0.4895
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.4314,
+            "per_task": [
+              0.66,
+              0.2115,
+              0.3265,
+              0.497,
+              0.462
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.4144,
+            "per_task": [
+              0.675,
+              0.1885,
+              0.3135,
+              0.471,
+              0.424
+            ]
+          }
+        }
+      },
+      "BP-AdamW-3e3+V1ZCA + ACIL (ms1344, lam=0.8)": {
+        "acc_avg": 0.5440000057220459,
+        "bwt": -0.17487499117851257,
+        "t1_ret": 0.7110000252723694,
+        "t5_acc": 0.5879999995231628,
+        "per_task": [
+          0.711,
+          0.312,
+          0.443,
+          0.666,
+          0.588
+        ],
+        "just_after": [
+          0.928,
+          0.6405,
+          0.5885,
+          0.6745,
+          0.588
+        ],
+        "wall_s": 17.45,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.8,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5736,
+            "per_task": [
+              0.6805,
+              0.364,
+              0.4765,
+              0.675,
+              0.672
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5808,
+            "per_task": [
+              0.692,
+              0.367,
+              0.483,
+              0.6855,
+              0.6765
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5804,
+            "per_task": [
+              0.704,
+              0.362,
+              0.477,
+              0.698,
+              0.661
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5683,
+            "per_task": [
+              0.708,
+              0.3475,
+              0.4615,
+              0.6885,
+              0.636
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.544,
+            "per_task": [
+              0.711,
+              0.312,
+              0.443,
+              0.666,
+              0.588
+            ]
+          }
+        }
+      },
+      "BP-AdamW-3e3+V1ZCA + ACIL (ms1344, lam=0.03)": {
+        "acc_avg": 0.5808000087738037,
+        "bwt": -0.1772499829530716,
+        "t1_ret": 0.6919999718666077,
+        "t5_acc": 0.6765000224113464,
+        "per_task": [
+          0.692,
+          0.367,
+          0.483,
+          0.6855,
+          0.6765
+        ],
+        "just_after": [
+          0.927,
+          0.692,
+          0.61,
+          0.7075,
+          0.6765
+        ],
+        "wall_s": 17.45,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5736,
+            "per_task": [
+              0.6805,
+              0.364,
+              0.4765,
+              0.675,
+              0.672
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5808,
+            "per_task": [
+              0.692,
+              0.367,
+              0.483,
+              0.6855,
+              0.6765
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5804,
+            "per_task": [
+              0.704,
+              0.362,
+              0.477,
+              0.698,
+              0.661
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5683,
+            "per_task": [
+              0.708,
+              0.3475,
+              0.4615,
+              0.6885,
+              0.636
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.544,
+            "per_task": [
+              0.711,
+              0.312,
+              0.443,
+              0.666,
+              0.588
+            ]
+          }
+        }
+      },
+      "BP-AdamW-1e3 + GPM (CE head)": {
+        "acc_avg": 0.1772,
+        "bwt": -0.854,
+        "t1_ret": 0.0,
+        "t5_acc": 0.886,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.886
+        ],
+        "just_after": [
+          0.8985,
+          0.7775,
+          0.8215,
+          0.9185,
+          0.886
+        ],
+        "til_diagnostic_avg": 0.723,
+        "til_diagnostic_per_task": [
+          0.7425,
+          0.6195,
+          0.7065,
+          0.6605,
+          0.886
+        ],
+        "wall_s": 106.7,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 937791,
+        "aux_memory_breakdown": "GPM SVD bases across 5 layers (ranks=[7, 64, 305, 760, 98]); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true
+      },
+      "BP-AdamW-1e3 + GPM + CosProto (ms1344, lam=0.8)": {
+        "acc_avg": 0.17549999952316284,
+        "bwt": -0.8683750182390213,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8774999976158142,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.8775
+        ],
+        "just_after": [
+          0.9195,
+          0.7825,
+          0.845,
+          0.9265,
+          0.8775
+        ],
+        "wall_s": 106.7,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 2757577,
+        "aux_memory_breakdown": "GPM bases (937791) + Gram/C_sum (1819786); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.8
+      },
+      "BP-AdamW-1e3 + GPM + CosProto (ms1344, lam=0.03)": {
+        "acc_avg": 0.1787999987602234,
+        "bwt": -0.8662499934434891,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8939999938011169,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.894
+        ],
+        "just_after": [
+          0.9095,
+          0.7855,
+          0.8405,
+          0.9295,
+          0.894
+        ],
+        "wall_s": 106.7,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 2757577,
+        "aux_memory_breakdown": "GPM bases (937791) + Gram/C_sum (1819786); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03
+      },
+      "BP-AdamW-1e3 + GPM(FreezeConv1) + CosProto (lam=0.03)": {
+        "acc_avg": 0.1753999948501587,
+        "bwt": -0.8521250039339066,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8769999742507935,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.877
+        ],
+        "just_after": [
+          0.9095,
+          0.7765,
+          0.823,
+          0.8995,
+          0.877
+        ],
+        "wall_s": 88.19,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 2794661,
+        "aux_memory_breakdown": "GPM bases (974875) + Gram/C_sum (1819786); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03
+      },
+      "PWTP-CNN v0.2": {
+        "acc_avg": 0.1783,
+        "bwt": -0.8575,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8915,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.8915
+        ],
+        "just_after": [
+          0.906,
+          0.791,
+          0.8105,
+          0.9225,
+          0.8915
+        ],
+        "wall_s": 165.32,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 505898,
+        "aux_memory_breakdown": "Q_cons orthogonal bases (505898 floats); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": false
+      },
+      "AdamW+EWC": {
+        "acc_avg": 0.177,
+        "bwt": -0.847,
+        "t1_ret": 0.0,
+        "t5_acc": 0.873,
+        "per_task": [
+          0.0,
+          0.0,
+          0.003,
+          0.009,
+          0.873
+        ],
+        "just_after": [
+          0.8965,
+          0.787,
+          0.8005,
+          0.916,
+          0.873
+        ],
+        "wall_s": 89.31,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1712900,
+        "aux_memory_breakdown": "5 task Fisher+star anchors (1712900 floats; minimal online-EWC = 342,580); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true
+      },
+      "AdamW": {
+        "acc_avg": 0.1815,
+        "bwt": -0.8478749999999999,
+        "t1_ret": 0.0,
+        "t5_acc": 0.9075,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.9075
+        ],
+        "just_after": [
+          0.8965,
+          0.7765,
+          0.787,
+          0.9315,
+          0.9075
+        ],
+        "wall_s": 77.8,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 0,
+        "aux_memory_breakdown": "None (0 auxiliary memory)",
+        "replay_images_stored": 0,
+        "uses_backprop": true
+      },
+      "SGD-Mom": {
+        "acc_avg": 0.1809,
+        "bwt": -0.84075,
+        "t1_ret": 0.0,
+        "t5_acc": 0.9045,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.9045
+        ],
+        "just_after": [
+          0.8995,
+          0.7775,
+          0.7875,
+          0.8985,
+          0.9045
+        ],
+        "wall_s": 74.42,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 0,
+        "aux_memory_breakdown": "None (0 auxiliary memory)",
+        "replay_images_stored": 0,
+        "uses_backprop": true
+      }
+    },
+    "77": {
+      "ContinualRGB-ALL (0-BP, lam=0.8)": {
+        "acc_avg": 0.5194,
+        "bwt": -0.18812500000000001,
+        "t1_ret": 0.675,
+        "t5_acc": 0.572,
+        "per_task": [
+          0.675,
+          0.295,
+          0.444,
+          0.611,
+          0.572
+        ],
+        "just_after": [
+          0.926,
+          0.642,
+          0.5745,
+          0.635,
+          0.572
+        ],
+        "wall_s": 88.95,
+        "params_init": 171290,
+        "params_final": 311938,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": false,
+        "max_cos_W_G": 0.8761,
+        "n_branches": 4,
+        "lam_ridge": 0.8,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5924,
+            "per_task": [
+              0.699,
+              0.3755,
+              0.4965,
+              0.7095,
+              0.6815
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5845,
+            "per_task": [
+              0.691,
+              0.3655,
+              0.4865,
+              0.7115,
+              0.668
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5671,
+            "per_task": [
+              0.6905,
+              0.3505,
+              0.476,
+              0.679,
+              0.6395
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5439,
+            "per_task": [
+              0.6885,
+              0.3225,
+              0.4585,
+              0.647,
+              0.603
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5194,
+            "per_task": [
+              0.675,
+              0.295,
+              0.444,
+              0.611,
+              0.572
+            ]
+          }
+        }
+      },
+      "ContinualRGB-ALL (0-BP, lam=0.03)": {
+        "acc_avg": 0.5845,
+        "bwt": -0.17412500000000003,
+        "t1_ret": 0.691,
+        "t5_acc": 0.668,
+        "per_task": [
+          0.691,
+          0.3655,
+          0.4865,
+          0.7115,
+          0.668
+        ],
+        "just_after": [
+          0.925,
+          0.6805,
+          0.627,
+          0.7185,
+          0.668
+        ],
+        "wall_s": 88.95,
+        "params_init": 171290,
+        "params_final": 311938,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": false,
+        "max_cos_W_G": 0.8761,
+        "n_branches": 4,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5924,
+            "per_task": [
+              0.699,
+              0.3755,
+              0.4965,
+              0.7095,
+              0.6815
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5845,
+            "per_task": [
+              0.691,
+              0.3655,
+              0.4865,
+              0.7115,
+              0.668
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5671,
+            "per_task": [
+              0.6905,
+              0.3505,
+              0.476,
+              0.679,
+              0.6395
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5439,
+            "per_task": [
+              0.6885,
+              0.3225,
+              0.4585,
+              0.647,
+              0.603
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5194,
+            "per_task": [
+              0.675,
+              0.295,
+              0.444,
+              0.611,
+              0.572
+            ]
+          }
+        }
+      },
+      "ContinualRGB-StemDamp+CosProto (0-BP, lam=0.8)": {
+        "acc_avg": 0.5088,
+        "bwt": -0.177875,
+        "t1_ret": 0.6985,
+        "t5_acc": 0.5395,
+        "per_task": [
+          0.6985,
+          0.278,
+          0.429,
+          0.599,
+          0.5395
+        ],
+        "just_after": [
+          0.926,
+          0.616,
+          0.5585,
+          0.6155,
+          0.5395
+        ],
+        "wall_s": 64.72,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": false,
+        "max_cos_W_G": 0.8761,
+        "n_branches": 0,
+        "lam_ridge": 0.8,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5887,
+            "per_task": [
+              0.7105,
+              0.367,
+              0.491,
+              0.7045,
+              0.6705
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5803,
+            "per_task": [
+              0.7035,
+              0.358,
+              0.4855,
+              0.705,
+              0.6495
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5633,
+            "per_task": [
+              0.705,
+              0.3395,
+              0.4705,
+              0.676,
+              0.6255
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5383,
+            "per_task": [
+              0.7065,
+              0.3125,
+              0.456,
+              0.64,
+              0.5765
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5088,
+            "per_task": [
+              0.6985,
+              0.278,
+              0.429,
+              0.599,
+              0.5395
+            ]
+          }
+        }
+      },
+      "ContinualRGB-StemDamp+CosProto (0-BP, lam=0.03)": {
+        "acc_avg": 0.5803,
+        "bwt": -0.17275000000000001,
+        "t1_ret": 0.7035,
+        "t5_acc": 0.6495,
+        "per_task": [
+          0.7035,
+          0.358,
+          0.4855,
+          0.705,
+          0.6495
+        ],
+        "just_after": [
+          0.925,
+          0.6765,
+          0.624,
+          0.7175,
+          0.6495
+        ],
+        "wall_s": 64.72,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": false,
+        "max_cos_W_G": 0.8761,
+        "n_branches": 0,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5887,
+            "per_task": [
+              0.7105,
+              0.367,
+              0.491,
+              0.7045,
+              0.6705
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5803,
+            "per_task": [
+              0.7035,
+              0.358,
+              0.4855,
+              0.705,
+              0.6495
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5633,
+            "per_task": [
+              0.705,
+              0.3395,
+              0.4705,
+              0.676,
+              0.6255
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5383,
+            "per_task": [
+              0.7065,
+              0.3125,
+              0.456,
+              0.64,
+              0.5765
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5088,
+            "per_task": [
+              0.6985,
+              0.278,
+              0.429,
+              0.599,
+              0.5395
+            ]
+          }
+        }
+      },
+      "ContinualRGB-StemDamp+CosProto (0-BP, shared, lam=0.03)": {
+        "acc_avg": 0.5620999999999999,
+        "bwt": -0.175875,
+        "t1_ret": 0.7065,
+        "t5_acc": 0.6335,
+        "per_task": [
+          0.7065,
+          0.352,
+          0.447,
+          0.6715,
+          0.6335
+        ],
+        "just_after": [
+          0.932,
+          0.6785,
+          0.578,
+          0.692,
+          0.6335
+        ],
+        "wall_s": 67.15,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": false,
+        "max_cos_W_G": 0.8761,
+        "n_branches": 0,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5679,
+            "per_task": [
+              0.6945,
+              0.358,
+              0.458,
+              0.6795,
+              0.6495
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5621,
+            "per_task": [
+              0.7065,
+              0.352,
+              0.447,
+              0.6715,
+              0.6335
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5418,
+            "per_task": [
+              0.698,
+              0.3225,
+              0.4295,
+              0.6505,
+              0.6085
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.517,
+            "per_task": [
+              0.6915,
+              0.2965,
+              0.406,
+              0.6145,
+              0.5765
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.4863,
+            "per_task": [
+              0.674,
+              0.259,
+              0.3875,
+              0.5695,
+              0.5415
+            ]
+          }
+        }
+      },
+      "BP-AdamW-1e3 + ACIL (ms1344, lam=0.8)": {
+        "acc_avg": 0.5096000015735627,
+        "bwt": -0.17500000447034836,
+        "t1_ret": 0.6744999885559082,
+        "t5_acc": 0.5580000281333923,
+        "per_task": [
+          0.6745,
+          0.301,
+          0.4025,
+          0.612,
+          0.558
+        ],
+        "just_after": [
+          0.9205,
+          0.632,
+          0.5265,
+          0.611,
+          0.558
+        ],
+        "wall_s": 29.14,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.8,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5536,
+            "per_task": [
+              0.653,
+              0.373,
+              0.457,
+              0.661,
+              0.624
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5504,
+            "per_task": [
+              0.6595,
+              0.3595,
+              0.452,
+              0.6665,
+              0.6145
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5408,
+            "per_task": [
+              0.6575,
+              0.3445,
+              0.4335,
+              0.6645,
+              0.604
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5271,
+            "per_task": [
+              0.677,
+              0.3265,
+              0.415,
+              0.641,
+              0.576
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5096,
+            "per_task": [
+              0.6745,
+              0.301,
+              0.4025,
+              0.612,
+              0.558
+            ]
+          }
+        }
+      },
+      "BP-AdamW-1e3 + ACIL (ms1344, lam=0.03)": {
+        "acc_avg": 0.5503999888896942,
+        "bwt": -0.1771249994635582,
+        "t1_ret": 0.659500002861023,
+        "t5_acc": 0.6144999861717224,
+        "per_task": [
+          0.6595,
+          0.3595,
+          0.452,
+          0.6665,
+          0.6145
+        ],
+        "just_after": [
+          0.918,
+          0.674,
+          0.576,
+          0.678,
+          0.6145
+        ],
+        "wall_s": 29.14,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5536,
+            "per_task": [
+              0.653,
+              0.373,
+              0.457,
+              0.661,
+              0.624
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5504,
+            "per_task": [
+              0.6595,
+              0.3595,
+              0.452,
+              0.6665,
+              0.6145
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5408,
+            "per_task": [
+              0.6575,
+              0.3445,
+              0.4335,
+              0.6645,
+              0.604
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5271,
+            "per_task": [
+              0.677,
+              0.3265,
+              0.415,
+              0.641,
+              0.576
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5096,
+            "per_task": [
+              0.6745,
+              0.301,
+              0.4025,
+              0.612,
+              0.558
+            ]
+          }
+        }
+      },
+      "BP-AdamW-1e3 + ACIL (fc128, lam=0.8)": {
+        "acc_avg": 0.35999999940395355,
+        "bwt": -0.13850000873208046,
+        "t1_ret": 0.7434999942779541,
+        "t5_acc": 0.3264999985694885,
+        "per_task": [
+          0.7435,
+          0.119,
+          0.25,
+          0.361,
+          0.3265
+        ],
+        "just_after": [
+          0.91,
+          0.422,
+          0.3625,
+          0.333,
+          0.3265
+        ],
+        "wall_s": 27.4,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 17674,
+        "aux_memory_breakdown": "Gram(128x128) + C_sum(128x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.8,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.4278,
+            "per_task": [
+              0.634,
+              0.24,
+              0.3085,
+              0.4915,
+              0.465
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.4169,
+            "per_task": [
+              0.6505,
+              0.215,
+              0.307,
+              0.4595,
+              0.4525
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.4019,
+            "per_task": [
+              0.671,
+              0.191,
+              0.297,
+              0.4295,
+              0.421
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.3831,
+            "per_task": [
+              0.699,
+              0.1535,
+              0.2855,
+              0.396,
+              0.3815
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.36,
+            "per_task": [
+              0.7435,
+              0.119,
+              0.25,
+              0.361,
+              0.3265
+            ]
+          }
+        }
+      },
+      "BP-AdamW-1e3 + ACIL (fc128, lam=0.03)": {
+        "acc_avg": 0.4169000029563904,
+        "bwt": -0.1756250038743019,
+        "t1_ret": 0.6504999995231628,
+        "t5_acc": 0.45249998569488525,
+        "per_task": [
+          0.6505,
+          0.215,
+          0.307,
+          0.4595,
+          0.4525
+        ],
+        "just_after": [
+          0.9175,
+          0.544,
+          0.423,
+          0.45,
+          0.4525
+        ],
+        "wall_s": 27.4,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 17674,
+        "aux_memory_breakdown": "Gram(128x128) + C_sum(128x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.4278,
+            "per_task": [
+              0.634,
+              0.24,
+              0.3085,
+              0.4915,
+              0.465
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.4169,
+            "per_task": [
+              0.6505,
+              0.215,
+              0.307,
+              0.4595,
+              0.4525
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.4019,
+            "per_task": [
+              0.671,
+              0.191,
+              0.297,
+              0.4295,
+              0.421
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.3831,
+            "per_task": [
+              0.699,
+              0.1535,
+              0.2855,
+              0.396,
+              0.3815
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.36,
+            "per_task": [
+              0.7435,
+              0.119,
+              0.25,
+              0.361,
+              0.3265
+            ]
+          }
+        }
+      },
+      "BP-AdamW-1e3 + ACIL-RP (rp1344, lam=0.03)": {
+        "acc_avg": 0.45619999766349795,
+        "bwt": -0.1912500187754631,
+        "t1_ret": 0.6159999966621399,
+        "t5_acc": 0.5295000076293945,
+        "per_task": [
+          0.616,
+          0.287,
+          0.327,
+          0.5215,
+          0.5295
+        ],
+        "just_after": [
+          0.921,
+          0.6065,
+          0.4565,
+          0.5325,
+          0.5295
+        ],
+        "wall_s": 29.1,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1991818,
+        "aux_memory_breakdown": "RP(128x1344) + Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.4567,
+            "per_task": [
+              0.605,
+              0.2955,
+              0.323,
+              0.5265,
+              0.5335
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.4562,
+            "per_task": [
+              0.616,
+              0.287,
+              0.327,
+              0.5215,
+              0.5295
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.4424,
+            "per_task": [
+              0.6255,
+              0.262,
+              0.321,
+              0.5,
+              0.5035
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.4251,
+            "per_task": [
+              0.6385,
+              0.2345,
+              0.3095,
+              0.471,
+              0.472
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.409,
+            "per_task": [
+              0.6525,
+              0.2015,
+              0.296,
+              0.4435,
+              0.4515
+            ]
+          }
+        }
+      },
+      "BP-AdamW-3e3 + ACIL (ms1344, lam=0.8)": {
+        "acc_avg": 0.5276000022888183,
+        "bwt": -0.1768750101327896,
+        "t1_ret": 0.6955000162124634,
+        "t5_acc": 0.5680000185966492,
+        "per_task": [
+          0.6955,
+          0.309,
+          0.4265,
+          0.639,
+          0.568
+        ],
+        "just_after": [
+          0.925,
+          0.656,
+          0.5535,
+          0.643,
+          0.568
+        ],
+        "wall_s": 21.56,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.8,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5663,
+            "per_task": [
+              0.6735,
+              0.3735,
+              0.4585,
+              0.6725,
+              0.6535
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5687,
+            "per_task": [
+              0.674,
+              0.3705,
+              0.4595,
+              0.691,
+              0.6485
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5636,
+            "per_task": [
+              0.6845,
+              0.357,
+              0.449,
+              0.6875,
+              0.64
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5519,
+            "per_task": [
+              0.6885,
+              0.3395,
+              0.4455,
+              0.6735,
+              0.6125
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5276,
+            "per_task": [
+              0.6955,
+              0.309,
+              0.4265,
+              0.639,
+              0.568
+            ]
+          }
+        }
+      },
+      "BP-AdamW-3e3 + ACIL (ms1344, lam=0.03)": {
+        "acc_avg": 0.5687000095844269,
+        "bwt": -0.1784999892115593,
+        "t1_ret": 0.6740000247955322,
+        "t5_acc": 0.6485000252723694,
+        "per_task": [
+          0.674,
+          0.3705,
+          0.4595,
+          0.691,
+          0.6485
+        ],
+        "just_after": [
+          0.9275,
+          0.7005,
+          0.589,
+          0.692,
+          0.6485
+        ],
+        "wall_s": 21.56,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5663,
+            "per_task": [
+              0.6735,
+              0.3735,
+              0.4585,
+              0.6725,
+              0.6535
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5687,
+            "per_task": [
+              0.674,
+              0.3705,
+              0.4595,
+              0.691,
+              0.6485
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5636,
+            "per_task": [
+              0.6845,
+              0.357,
+              0.449,
+              0.6875,
+              0.64
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5519,
+            "per_task": [
+              0.6885,
+              0.3395,
+              0.4455,
+              0.6735,
+              0.6125
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5276,
+            "per_task": [
+              0.6955,
+              0.309,
+              0.4265,
+              0.639,
+              0.568
+            ]
+          }
+        }
+      },
+      "BP-AdamW-3e3 + ACIL (fc128, lam=0.03)": {
+        "acc_avg": 0.4171999990940094,
+        "bwt": -0.18424999713897705,
+        "t1_ret": 0.6635000109672546,
+        "t5_acc": 0.4129999876022339,
+        "per_task": [
+          0.6635,
+          0.1855,
+          0.351,
+          0.473,
+          0.413
+        ],
+        "just_after": [
+          0.9245,
+          0.55,
+          0.4645,
+          0.471,
+          0.413
+        ],
+        "wall_s": 20.0,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 17674,
+        "aux_memory_breakdown": "Gram(128x128) + C_sum(128x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.4331,
+            "per_task": [
+              0.651,
+              0.208,
+              0.3575,
+              0.503,
+              0.446
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.4172,
+            "per_task": [
+              0.6635,
+              0.1855,
+              0.351,
+              0.473,
+              0.413
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.3989,
+            "per_task": [
+              0.691,
+              0.1605,
+              0.3385,
+              0.432,
+              0.3725
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.3715,
+            "per_task": [
+              0.7195,
+              0.1255,
+              0.3275,
+              0.3745,
+              0.3105
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.3423,
+            "per_task": [
+              0.7505,
+              0.094,
+              0.301,
+              0.318,
+              0.248
+            ]
+          }
+        }
+      },
+      "BP-AdamW-3e3 + ACIL-RP (rp1344, lam=0.03)": {
+        "acc_avg": 0.4557000041007996,
+        "bwt": -0.1978750079870224,
+        "t1_ret": 0.6340000033378601,
+        "t5_acc": 0.5040000081062317,
+        "per_task": [
+          0.634,
+          0.2505,
+          0.3555,
+          0.5345,
+          0.504
+        ],
+        "just_after": [
+          0.9225,
+          0.61,
+          0.4845,
+          0.549,
+          0.504
+        ],
+        "wall_s": 21.61,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1991818,
+        "aux_memory_breakdown": "RP(128x1344) + Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.4635,
+            "per_task": [
+              0.628,
+              0.262,
+              0.3645,
+              0.5445,
+              0.5185
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.4557,
+            "per_task": [
+              0.634,
+              0.2505,
+              0.3555,
+              0.5345,
+              0.504
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.4374,
+            "per_task": [
+              0.626,
+              0.2265,
+              0.351,
+              0.51,
+              0.4735
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.4185,
+            "per_task": [
+              0.642,
+              0.195,
+              0.3415,
+              0.4735,
+              0.4405
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.4002,
+            "per_task": [
+              0.658,
+              0.166,
+              0.339,
+              0.435,
+              0.403
+            ]
+          }
+        }
+      },
+      "BP-AdamW-3e3+V1ZCA + ACIL (ms1344, lam=0.8)": {
+        "acc_avg": 0.5439000010490418,
+        "bwt": -0.18337498605251312,
+        "t1_ret": 0.718500018119812,
+        "t5_acc": 0.593999981880188,
+        "per_task": [
+          0.7185,
+          0.316,
+          0.4445,
+          0.6465,
+          0.594
+        ],
+        "just_after": [
+          0.9335,
+          0.653,
+          0.607,
+          0.6655,
+          0.594
+        ],
+        "wall_s": 17.8,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.8,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.57,
+            "per_task": [
+              0.6805,
+              0.372,
+              0.475,
+              0.662,
+              0.6605
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5758,
+            "per_task": [
+              0.693,
+              0.374,
+              0.4735,
+              0.677,
+              0.6615
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5755,
+            "per_task": [
+              0.71,
+              0.3745,
+              0.468,
+              0.681,
+              0.644
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.568,
+            "per_task": [
+              0.7155,
+              0.3535,
+              0.467,
+              0.6725,
+              0.6315
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5439,
+            "per_task": [
+              0.7185,
+              0.316,
+              0.4445,
+              0.6465,
+              0.594
+            ]
+          }
+        }
+      },
+      "BP-AdamW-3e3+V1ZCA + ACIL (ms1344, lam=0.03)": {
+        "acc_avg": 0.5758000016212463,
+        "bwt": -0.17549999058246613,
+        "t1_ret": 0.6930000185966492,
+        "t5_acc": 0.6614999771118164,
+        "per_task": [
+          0.693,
+          0.374,
+          0.4735,
+          0.677,
+          0.6615
+        ],
+        "just_after": [
+          0.933,
+          0.686,
+          0.6095,
+          0.691,
+          0.6615
+        ],
+        "wall_s": 17.8,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.57,
+            "per_task": [
+              0.6805,
+              0.372,
+              0.475,
+              0.662,
+              0.6605
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5758,
+            "per_task": [
+              0.693,
+              0.374,
+              0.4735,
+              0.677,
+              0.6615
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5755,
+            "per_task": [
+              0.71,
+              0.3745,
+              0.468,
+              0.681,
+              0.644
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.568,
+            "per_task": [
+              0.7155,
+              0.3535,
+              0.467,
+              0.6725,
+              0.6315
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5439,
+            "per_task": [
+              0.7185,
+              0.316,
+              0.4445,
+              0.6465,
+              0.594
+            ]
+          }
+        }
+      },
+      "BP-AdamW-1e3 + GPM (CE head)": {
+        "acc_avg": 0.1738,
+        "bwt": -0.85025,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8685,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0005,
+          0.0,
+          0.8685
+        ],
+        "just_after": [
+          0.9105,
+          0.765,
+          0.8115,
+          0.9145,
+          0.8685
+        ],
+        "til_diagnostic_avg": 0.666,
+        "til_diagnostic_per_task": [
+          0.769,
+          0.5705,
+          0.5915,
+          0.5305,
+          0.8685
+        ],
+        "wall_s": 107.83,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 922627,
+        "aux_memory_breakdown": "GPM SVD bases across 5 layers (ranks=[7, 50, 269, 763, 101]); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true
+      },
+      "BP-AdamW-1e3 + GPM + CosProto (ms1344, lam=0.8)": {
+        "acc_avg": 0.17329999724170192,
+        "bwt": -0.8630000139382901,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8644999861717224,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0015,
+          0.0005,
+          0.8645
+        ],
+        "just_after": [
+          0.924,
+          0.772,
+          0.8385,
+          0.9195,
+          0.8645
+        ],
+        "wall_s": 107.83,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 2742413,
+        "aux_memory_breakdown": "GPM bases (922627) + Gram/C_sum (1819786); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.8
+      },
+      "BP-AdamW-1e3 + GPM + CosProto (ms1344, lam=0.03)": {
+        "acc_avg": 0.17579999695299192,
+        "bwt": -0.8667499928415054,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8784999847412109,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0005,
+          0.0,
+          0.8785
+        ],
+        "just_after": [
+          0.922,
+          0.777,
+          0.844,
+          0.9245,
+          0.8785
+        ],
+        "wall_s": 107.83,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 2742413,
+        "aux_memory_breakdown": "GPM bases (922627) + Gram/C_sum (1819786); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03
+      },
+      "BP-AdamW-1e3 + GPM(FreezeConv1) + CosProto (lam=0.03)": {
+        "acc_avg": 0.1742000056314282,
+        "bwt": -0.8542499898612732,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8705000281333923,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0005,
+          0.0,
+          0.8705
+        ],
+        "just_after": [
+          0.922,
+          0.761,
+          0.8345,
+          0.9,
+          0.8705
+        ],
+        "wall_s": 92.61,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 2843032,
+        "aux_memory_breakdown": "GPM bases (1023246) + Gram/C_sum (1819786); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03
+      },
+      "PWTP-CNN v0.2": {
+        "acc_avg": 0.1786,
+        "bwt": -0.86725,
+        "t1_ret": 0.0,
+        "t5_acc": 0.892,
+        "per_task": [
+          0.0,
+          0.0,
+          0.001,
+          0.0,
+          0.892
+        ],
+        "just_after": [
+          0.9195,
+          0.8025,
+          0.8185,
+          0.9295,
+          0.892
+        ],
+        "wall_s": 169.08,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 513087,
+        "aux_memory_breakdown": "Q_cons orthogonal bases (513087 floats); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": false
+      },
+      "AdamW+EWC": {
+        "acc_avg": 0.1648,
+        "bwt": -0.834875,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8115,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0045,
+          0.008,
+          0.8115
+        ],
+        "just_after": [
+          0.9115,
+          0.7585,
+          0.7885,
+          0.8935,
+          0.8115
+        ],
+        "wall_s": 90.57,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1712900,
+        "aux_memory_breakdown": "5 task Fisher+star anchors (1712900 floats; minimal online-EWC = 342,580); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true
+      },
+      "AdamW": {
+        "acc_avg": 0.1775,
+        "bwt": -0.858375,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8875,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.8875
+        ],
+        "just_after": [
+          0.9115,
+          0.7585,
+          0.8345,
+          0.929,
+          0.8875
+        ],
+        "wall_s": 81.08,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 0,
+        "aux_memory_breakdown": "None (0 auxiliary memory)",
+        "replay_images_stored": 0,
+        "uses_backprop": true
+      },
+      "SGD-Mom": {
+        "acc_avg": 0.1708,
+        "bwt": -0.843125,
+        "t1_ret": 0.0,
+        "t5_acc": 0.854,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.854
+        ],
+        "just_after": [
+          0.905,
+          0.7455,
+          0.823,
+          0.899,
+          0.854
+        ],
+        "wall_s": 72.2,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 0,
+        "aux_memory_breakdown": "None (0 auxiliary memory)",
+        "replay_images_stored": 0,
+        "uses_backprop": true
+      }
+    },
+    "113": {
+      "ContinualRGB-ALL (0-BP, lam=0.8)": {
+        "acc_avg": 0.5223,
+        "bwt": -0.189625,
+        "t1_ret": 0.683,
+        "t5_acc": 0.5855,
+        "per_task": [
+          0.683,
+          0.313,
+          0.418,
+          0.612,
+          0.5855
+        ],
+        "just_after": [
+          0.9275,
+          0.655,
+          0.563,
+          0.639,
+          0.5855
+        ],
+        "wall_s": 88.53,
+        "params_init": 171290,
+        "params_final": 311938,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": false,
+        "max_cos_W_G": 0.8782,
+        "n_branches": 4,
+        "lam_ridge": 0.8,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5913,
+            "per_task": [
+              0.6925,
+              0.4215,
+              0.4715,
+              0.702,
+              0.669
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5886,
+            "per_task": [
+              0.6985,
+              0.411,
+              0.4685,
+              0.703,
+              0.662
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.571,
+            "per_task": [
+              0.7,
+              0.3815,
+              0.4455,
+              0.692,
+              0.636
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5488,
+            "per_task": [
+              0.696,
+              0.352,
+              0.4295,
+              0.659,
+              0.6075
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5223,
+            "per_task": [
+              0.683,
+              0.313,
+              0.418,
+              0.612,
+              0.5855
+            ]
+          }
+        }
+      },
+      "ContinualRGB-ALL (0-BP, lam=0.03)": {
+        "acc_avg": 0.5886,
+        "bwt": -0.17075,
+        "t1_ret": 0.6985,
+        "t5_acc": 0.662,
+        "per_task": [
+          0.6985,
+          0.411,
+          0.4685,
+          0.703,
+          0.662
+        ],
+        "just_after": [
+          0.9245,
+          0.709,
+          0.6085,
+          0.722,
+          0.662
+        ],
+        "wall_s": 88.53,
+        "params_init": 171290,
+        "params_final": 311938,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": false,
+        "max_cos_W_G": 0.8782,
+        "n_branches": 4,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5913,
+            "per_task": [
+              0.6925,
+              0.4215,
+              0.4715,
+              0.702,
+              0.669
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5886,
+            "per_task": [
+              0.6985,
+              0.411,
+              0.4685,
+              0.703,
+              0.662
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.571,
+            "per_task": [
+              0.7,
+              0.3815,
+              0.4455,
+              0.692,
+              0.636
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5488,
+            "per_task": [
+              0.696,
+              0.352,
+              0.4295,
+              0.659,
+              0.6075
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5223,
+            "per_task": [
+              0.683,
+              0.313,
+              0.418,
+              0.612,
+              0.5855
+            ]
+          }
+        }
+      },
+      "ContinualRGB-StemDamp+CosProto (0-BP, lam=0.8)": {
+        "acc_avg": 0.5096,
+        "bwt": -0.17975000000000002,
+        "t1_ret": 0.7025,
+        "t5_acc": 0.5385,
+        "per_task": [
+          0.7025,
+          0.2965,
+          0.4165,
+          0.594,
+          0.5385
+        ],
+        "just_after": [
+          0.9275,
+          0.6275,
+          0.558,
+          0.6155,
+          0.5385
+        ],
+        "wall_s": 64.66,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": false,
+        "max_cos_W_G": 0.8761,
+        "n_branches": 0,
+        "lam_ridge": 0.8,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5862,
+            "per_task": [
+              0.701,
+              0.4065,
+              0.476,
+              0.693,
+              0.6545
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5831,
+            "per_task": [
+              0.7125,
+              0.3965,
+              0.467,
+              0.691,
+              0.6485
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5655,
+            "per_task": [
+              0.717,
+              0.3675,
+              0.448,
+              0.678,
+              0.617
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5433,
+            "per_task": [
+              0.717,
+              0.3375,
+              0.4325,
+              0.651,
+              0.5785
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5096,
+            "per_task": [
+              0.7025,
+              0.2965,
+              0.4165,
+              0.594,
+              0.5385
+            ]
+          }
+        }
+      },
+      "ContinualRGB-StemDamp+CosProto (0-BP, lam=0.03)": {
+        "acc_avg": 0.5831,
+        "bwt": -0.171875,
+        "t1_ret": 0.7125,
+        "t5_acc": 0.6485,
+        "per_task": [
+          0.7125,
+          0.3965,
+          0.467,
+          0.691,
+          0.6485
+        ],
+        "just_after": [
+          0.9245,
+          0.701,
+          0.6175,
+          0.7115,
+          0.6485
+        ],
+        "wall_s": 64.66,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": false,
+        "max_cos_W_G": 0.8761,
+        "n_branches": 0,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5862,
+            "per_task": [
+              0.701,
+              0.4065,
+              0.476,
+              0.693,
+              0.6545
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5831,
+            "per_task": [
+              0.7125,
+              0.3965,
+              0.467,
+              0.691,
+              0.6485
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5655,
+            "per_task": [
+              0.717,
+              0.3675,
+              0.448,
+              0.678,
+              0.617
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5433,
+            "per_task": [
+              0.717,
+              0.3375,
+              0.4325,
+              0.651,
+              0.5785
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5096,
+            "per_task": [
+              0.7025,
+              0.2965,
+              0.4165,
+              0.594,
+              0.5385
+            ]
+          }
+        }
+      },
+      "ContinualRGB-StemDamp+CosProto (0-BP, shared, lam=0.03)": {
+        "acc_avg": 0.561,
+        "bwt": -0.183625,
+        "t1_ret": 0.6995,
+        "t5_acc": 0.633,
+        "per_task": [
+          0.6995,
+          0.3395,
+          0.4385,
+          0.6945,
+          0.633
+        ],
+        "just_after": [
+          0.919,
+          0.687,
+          0.595,
+          0.7055,
+          0.633
+        ],
+        "wall_s": 63.38,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": false,
+        "max_cos_W_G": 0.8762,
+        "n_branches": 0,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5697,
+            "per_task": [
+              0.6935,
+              0.358,
+              0.452,
+              0.6925,
+              0.6525
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.561,
+            "per_task": [
+              0.6995,
+              0.3395,
+              0.4385,
+              0.6945,
+              0.633
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5463,
+            "per_task": [
+              0.7045,
+              0.314,
+              0.4305,
+              0.6745,
+              0.608
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5199,
+            "per_task": [
+              0.6945,
+              0.2865,
+              0.4215,
+              0.6295,
+              0.5675
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.4889,
+            "per_task": [
+              0.6775,
+              0.257,
+              0.4005,
+              0.577,
+              0.5325
+            ]
+          }
+        }
+      },
+      "BP-AdamW-1e3 + ACIL (ms1344, lam=0.8)": {
+        "acc_avg": 0.5135999977588653,
+        "bwt": -0.1771250143647194,
+        "t1_ret": 0.6875,
+        "t5_acc": 0.5600000023841858,
+        "per_task": [
+          0.6875,
+          0.288,
+          0.4085,
+          0.624,
+          0.56
+        ],
+        "just_after": [
+          0.9245,
+          0.619,
+          0.544,
+          0.629,
+          0.56
+        ],
+        "wall_s": 28.62,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.8,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5563,
+            "per_task": [
+              0.667,
+              0.3695,
+              0.4325,
+              0.671,
+              0.6415
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5551,
+            "per_task": [
+              0.674,
+              0.3625,
+              0.436,
+              0.6715,
+              0.6315
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5527,
+            "per_task": [
+              0.6795,
+              0.356,
+              0.435,
+              0.6715,
+              0.6215
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5352,
+            "per_task": [
+              0.6815,
+              0.3235,
+              0.419,
+              0.6545,
+              0.5975
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5136,
+            "per_task": [
+              0.6875,
+              0.288,
+              0.4085,
+              0.624,
+              0.56
+            ]
+          }
+        }
+      },
+      "BP-AdamW-1e3 + ACIL (ms1344, lam=0.03)": {
+        "acc_avg": 0.5551000118255616,
+        "bwt": -0.17949998378753662,
+        "t1_ret": 0.6740000247955322,
+        "t5_acc": 0.6315000057220459,
+        "per_task": [
+          0.674,
+          0.3625,
+          0.436,
+          0.6715,
+          0.6315
+        ],
+        "just_after": [
+          0.9235,
+          0.6725,
+          0.576,
+          0.69,
+          0.6315
+        ],
+        "wall_s": 28.62,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5563,
+            "per_task": [
+              0.667,
+              0.3695,
+              0.4325,
+              0.671,
+              0.6415
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5551,
+            "per_task": [
+              0.674,
+              0.3625,
+              0.436,
+              0.6715,
+              0.6315
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5527,
+            "per_task": [
+              0.6795,
+              0.356,
+              0.435,
+              0.6715,
+              0.6215
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5352,
+            "per_task": [
+              0.6815,
+              0.3235,
+              0.419,
+              0.6545,
+              0.5975
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5136,
+            "per_task": [
+              0.6875,
+              0.288,
+              0.4085,
+              0.624,
+              0.56
+            ]
+          }
+        }
+      },
+      "BP-AdamW-1e3 + ACIL (fc128, lam=0.8)": {
+        "acc_avg": 0.35789999514818194,
+        "bwt": -0.149125000461936,
+        "t1_ret": 0.7684999704360962,
+        "t5_acc": 0.273499995470047,
+        "per_task": [
+          0.7685,
+          0.099,
+          0.2255,
+          0.423,
+          0.2735
+        ],
+        "just_after": [
+          0.9165,
+          0.4255,
+          0.375,
+          0.3955,
+          0.2735
+        ],
+        "wall_s": 26.62,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 17674,
+        "aux_memory_breakdown": "Gram(128x128) + C_sum(128x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.8,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.4297,
+            "per_task": [
+              0.673,
+              0.2125,
+              0.304,
+              0.5145,
+              0.4445
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.418,
+            "per_task": [
+              0.6785,
+              0.197,
+              0.298,
+              0.498,
+              0.4185
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.4056,
+            "per_task": [
+              0.698,
+              0.1775,
+              0.2815,
+              0.492,
+              0.379
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.386,
+            "per_task": [
+              0.7285,
+              0.141,
+              0.2555,
+              0.47,
+              0.335
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.3579,
+            "per_task": [
+              0.7685,
+              0.099,
+              0.2255,
+              0.423,
+              0.2735
+            ]
+          }
+        }
+      },
+      "BP-AdamW-1e3 + ACIL (fc128, lam=0.03)": {
+        "acc_avg": 0.4180000007152557,
+        "bwt": -0.17487500607967377,
+        "t1_ret": 0.6784999966621399,
+        "t5_acc": 0.41850000619888306,
+        "per_task": [
+          0.6785,
+          0.197,
+          0.298,
+          0.498,
+          0.4185
+        ],
+        "just_after": [
+          0.919,
+          0.53,
+          0.4345,
+          0.4875,
+          0.4185
+        ],
+        "wall_s": 26.62,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 17674,
+        "aux_memory_breakdown": "Gram(128x128) + C_sum(128x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.4297,
+            "per_task": [
+              0.673,
+              0.2125,
+              0.304,
+              0.5145,
+              0.4445
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.418,
+            "per_task": [
+              0.6785,
+              0.197,
+              0.298,
+              0.498,
+              0.4185
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.4056,
+            "per_task": [
+              0.698,
+              0.1775,
+              0.2815,
+              0.492,
+              0.379
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.386,
+            "per_task": [
+              0.7285,
+              0.141,
+              0.2555,
+              0.47,
+              0.335
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.3579,
+            "per_task": [
+              0.7685,
+              0.099,
+              0.2255,
+              0.423,
+              0.2735
+            ]
+          }
+        }
+      },
+      "BP-AdamW-1e3 + ACIL-RP (rp1344, lam=0.03)": {
+        "acc_avg": 0.4525000035762787,
+        "bwt": -0.1939999982714653,
+        "t1_ret": 0.6305000185966492,
+        "t5_acc": 0.5170000195503235,
+        "per_task": [
+          0.6305,
+          0.254,
+          0.3245,
+          0.5365,
+          0.517
+        ],
+        "just_after": [
+          0.922,
+          0.582,
+          0.464,
+          0.5535,
+          0.517
+        ],
+        "wall_s": 28.46,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1991818,
+        "aux_memory_breakdown": "RP(128x1344) + Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.4578,
+            "per_task": [
+              0.626,
+              0.2675,
+              0.328,
+              0.5395,
+              0.528
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.4525,
+            "per_task": [
+              0.6305,
+              0.254,
+              0.3245,
+              0.5365,
+              0.517
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.4364,
+            "per_task": [
+              0.6295,
+              0.229,
+              0.308,
+              0.531,
+              0.4845
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.4209,
+            "per_task": [
+              0.641,
+              0.201,
+              0.3,
+              0.512,
+              0.4505
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.4056,
+            "per_task": [
+              0.6555,
+              0.1755,
+              0.288,
+              0.4965,
+              0.4125
+            ]
+          }
+        }
+      },
+      "BP-AdamW-3e3 + ACIL (ms1344, lam=0.8)": {
+        "acc_avg": 0.5291999936103821,
+        "bwt": -0.1836249977350235,
+        "t1_ret": 0.6970000267028809,
+        "t5_acc": 0.5824999809265137,
+        "per_task": [
+          0.697,
+          0.304,
+          0.419,
+          0.6435,
+          0.5825
+        ],
+        "just_after": [
+          0.9275,
+          0.649,
+          0.565,
+          0.6565,
+          0.5825
+        ],
+        "wall_s": 21.73,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.8,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5709,
+            "per_task": [
+              0.678,
+              0.381,
+              0.466,
+              0.6725,
+              0.657
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5732,
+            "per_task": [
+              0.6865,
+              0.3795,
+              0.461,
+              0.6815,
+              0.6575
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5643,
+            "per_task": [
+              0.689,
+              0.365,
+              0.449,
+              0.678,
+              0.6405
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5508,
+            "per_task": [
+              0.6905,
+              0.343,
+              0.431,
+              0.671,
+              0.6185
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5292,
+            "per_task": [
+              0.697,
+              0.304,
+              0.419,
+              0.6435,
+              0.5825
+            ]
+          }
+        }
+      },
+      "BP-AdamW-3e3 + ACIL (ms1344, lam=0.03)": {
+        "acc_avg": 0.573200011253357,
+        "bwt": -0.17162498831748962,
+        "t1_ret": 0.6865000128746033,
+        "t5_acc": 0.6575000286102295,
+        "per_task": [
+          0.6865,
+          0.3795,
+          0.461,
+          0.6815,
+          0.6575
+        ],
+        "just_after": [
+          0.9245,
+          0.693,
+          0.585,
+          0.6925,
+          0.6575
+        ],
+        "wall_s": 21.73,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5709,
+            "per_task": [
+              0.678,
+              0.381,
+              0.466,
+              0.6725,
+              0.657
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5732,
+            "per_task": [
+              0.6865,
+              0.3795,
+              0.461,
+              0.6815,
+              0.6575
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5643,
+            "per_task": [
+              0.689,
+              0.365,
+              0.449,
+              0.678,
+              0.6405
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5508,
+            "per_task": [
+              0.6905,
+              0.343,
+              0.431,
+              0.671,
+              0.6185
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5292,
+            "per_task": [
+              0.697,
+              0.304,
+              0.419,
+              0.6435,
+              0.5825
+            ]
+          }
+        }
+      },
+      "BP-AdamW-3e3 + ACIL (fc128, lam=0.03)": {
+        "acc_avg": 0.40590000748634336,
+        "bwt": -0.18574999272823334,
+        "t1_ret": 0.6635000109672546,
+        "t5_acc": 0.4320000112056732,
+        "per_task": [
+          0.6635,
+          0.164,
+          0.3055,
+          0.4645,
+          0.432
+        ],
+        "just_after": [
+          0.9235,
+          0.5065,
+          0.44,
+          0.4705,
+          0.432
+        ],
+        "wall_s": 19.79,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 17674,
+        "aux_memory_breakdown": "Gram(128x128) + C_sum(128x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.4215,
+            "per_task": [
+              0.6515,
+              0.1905,
+              0.326,
+              0.4875,
+              0.452
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.4059,
+            "per_task": [
+              0.6635,
+              0.164,
+              0.3055,
+              0.4645,
+              0.432
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.3864,
+            "per_task": [
+              0.6915,
+              0.136,
+              0.275,
+              0.439,
+              0.3905
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.361,
+            "per_task": [
+              0.7335,
+              0.1015,
+              0.2405,
+              0.4165,
+              0.313
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.3211,
+            "per_task": [
+              0.78,
+              0.062,
+              0.1915,
+              0.3695,
+              0.2025
+            ]
+          }
+        }
+      },
+      "BP-AdamW-3e3 + ACIL-RP (rp1344, lam=0.03)": {
+        "acc_avg": 0.44590000808238983,
+        "bwt": -0.201749999076128,
+        "t1_ret": 0.6134999990463257,
+        "t5_acc": 0.5235000252723694,
+        "per_task": [
+          0.6135,
+          0.228,
+          0.3415,
+          0.523,
+          0.5235
+        ],
+        "just_after": [
+          0.9175,
+          0.5805,
+          0.4735,
+          0.5415,
+          0.5235
+        ],
+        "wall_s": 21.68,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1991818,
+        "aux_memory_breakdown": "RP(128x1344) + Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.4564,
+            "per_task": [
+              0.6155,
+              0.2545,
+              0.3445,
+              0.529,
+              0.5385
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.4459,
+            "per_task": [
+              0.6135,
+              0.228,
+              0.3415,
+              0.523,
+              0.5235
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.4271,
+            "per_task": [
+              0.6155,
+              0.195,
+              0.3245,
+              0.495,
+              0.5055
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.403,
+            "per_task": [
+              0.6175,
+              0.1685,
+              0.298,
+              0.459,
+              0.472
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.3853,
+            "per_task": [
+              0.64,
+              0.141,
+              0.2765,
+              0.4375,
+              0.4315
+            ]
+          }
+        }
+      },
+      "BP-AdamW-3e3+V1ZCA + ACIL (ms1344, lam=0.8)": {
+        "acc_avg": 0.540500009059906,
+        "bwt": -0.18174999952316284,
+        "t1_ret": 0.7269999980926514,
+        "t5_acc": 0.5835000276565552,
+        "per_task": [
+          0.727,
+          0.3045,
+          0.4355,
+          0.652,
+          0.5835
+        ],
+        "just_after": [
+          0.932,
+          0.644,
+          0.6025,
+          0.6675,
+          0.5835
+        ],
+        "wall_s": 17.46,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.8,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5797,
+            "per_task": [
+              0.688,
+              0.372,
+              0.485,
+              0.686,
+              0.6675
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5788,
+            "per_task": [
+              0.694,
+              0.366,
+              0.477,
+              0.693,
+              0.664
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5759,
+            "per_task": [
+              0.7105,
+              0.3605,
+              0.4645,
+              0.687,
+              0.657
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5638,
+            "per_task": [
+              0.7145,
+              0.338,
+              0.4525,
+              0.683,
+              0.631
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5405,
+            "per_task": [
+              0.727,
+              0.3045,
+              0.4355,
+              0.652,
+              0.5835
+            ]
+          }
+        }
+      },
+      "BP-AdamW-3e3+V1ZCA + ACIL (ms1344, lam=0.03)": {
+        "acc_avg": 0.5787999987602234,
+        "bwt": -0.17824998497962952,
+        "t1_ret": 0.6940000057220459,
+        "t5_acc": 0.6639999747276306,
+        "per_task": [
+          0.694,
+          0.366,
+          0.477,
+          0.693,
+          0.664
+        ],
+        "just_after": [
+          0.9255,
+          0.681,
+          0.6355,
+          0.701,
+          0.664
+        ],
+        "wall_s": 17.46,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1819786,
+        "aux_memory_breakdown": "Gram(1344x1344) + C_sum(1344x10) + N_cls(10); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03,
+        "lam_sweep": {
+          "0.01": {
+            "acc_avg": 0.5797,
+            "per_task": [
+              0.688,
+              0.372,
+              0.485,
+              0.686,
+              0.6675
+            ]
+          },
+          "0.03": {
+            "acc_avg": 0.5788,
+            "per_task": [
+              0.694,
+              0.366,
+              0.477,
+              0.693,
+              0.664
+            ]
+          },
+          "0.1": {
+            "acc_avg": 0.5759,
+            "per_task": [
+              0.7105,
+              0.3605,
+              0.4645,
+              0.687,
+              0.657
+            ]
+          },
+          "0.3": {
+            "acc_avg": 0.5638,
+            "per_task": [
+              0.7145,
+              0.338,
+              0.4525,
+              0.683,
+              0.631
+            ]
+          },
+          "0.8": {
+            "acc_avg": 0.5405,
+            "per_task": [
+              0.727,
+              0.3045,
+              0.4355,
+              0.652,
+              0.5835
+            ]
+          }
+        }
+      },
+      "BP-AdamW-1e3 + GPM (CE head)": {
+        "acc_avg": 0.1711,
+        "bwt": -0.852375,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8535,
+        "per_task": [
+          0.0,
+          0.0,
+          0.002,
+          0.0,
+          0.8535
+        ],
+        "just_after": [
+          0.898,
+          0.779,
+          0.817,
+          0.9175,
+          0.8535
+        ],
+        "til_diagnostic_avg": 0.7355,
+        "til_diagnostic_per_task": [
+          0.86,
+          0.612,
+          0.7585,
+          0.5935,
+          0.8535
+        ],
+        "wall_s": 107.24,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 977263,
+        "aux_memory_breakdown": "GPM SVD bases across 5 layers (ranks=[7, 51, 284, 809, 107]); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true
+      },
+      "BP-AdamW-1e3 + GPM + CosProto (ms1344, lam=0.8)": {
+        "acc_avg": 0.17500000353902578,
+        "bwt": -0.8621250048745424,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8690000176429749,
+        "per_task": [
+          0.0,
+          0.0,
+          0.006,
+          0.0,
+          0.869
+        ],
+        "just_after": [
+          0.9205,
+          0.7895,
+          0.823,
+          0.9215,
+          0.869
+        ],
+        "wall_s": 107.24,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 2797049,
+        "aux_memory_breakdown": "GPM bases (977263) + Gram/C_sum (1819786); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.8
+      },
+      "BP-AdamW-1e3 + GPM + CosProto (ms1344, lam=0.03)": {
+        "acc_avg": 0.17670000372454525,
+        "bwt": -0.8606249891454354,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8805000185966492,
+        "per_task": [
+          0.0,
+          0.0,
+          0.003,
+          0.0,
+          0.8805
+        ],
+        "just_after": [
+          0.927,
+          0.7725,
+          0.819,
+          0.927,
+          0.8805
+        ],
+        "wall_s": 107.24,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 2797049,
+        "aux_memory_breakdown": "GPM bases (977263) + Gram/C_sum (1819786); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03
+      },
+      "BP-AdamW-1e3 + GPM(FreezeConv1) + CosProto (lam=0.03)": {
+        "acc_avg": 0.17360000452026725,
+        "bwt": -0.8596249987604097,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8640000224113464,
+        "per_task": [
+          0.0,
+          0.0,
+          0.004,
+          0.0,
+          0.864
+        ],
+        "just_after": [
+          0.927,
+          0.782,
+          0.825,
+          0.9085,
+          0.864
+        ],
+        "wall_s": 88.91,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 2828927,
+        "aux_memory_breakdown": "GPM bases (1009141) + Gram/C_sum (1819786); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true,
+        "lam_ridge": 0.03
+      },
+      "PWTP-CNN v0.2": {
+        "acc_avg": 0.17739999999999997,
+        "bwt": -0.86075,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8865,
+        "per_task": [
+          0.0,
+          0.0005,
+          0.0,
+          0.0,
+          0.8865
+        ],
+        "just_after": [
+          0.909,
+          0.7805,
+          0.82,
+          0.934,
+          0.8865
+        ],
+        "wall_s": 163.97,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 515931,
+        "aux_memory_breakdown": "Q_cons orthogonal bases (515931 floats); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": false
+      },
+      "AdamW+EWC": {
+        "acc_avg": 0.1688,
+        "bwt": -0.8420000000000001,
+        "t1_ret": 0.0,
+        "t5_acc": 0.8435,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0,
+          0.0005,
+          0.8435
+        ],
+        "just_after": [
+          0.8985,
+          0.7435,
+          0.805,
+          0.9215,
+          0.8435
+        ],
+        "wall_s": 87.86,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 1712900,
+        "aux_memory_breakdown": "5 task Fisher+star anchors (1712900 floats; minimal online-EWC = 342,580); 0 raw images",
+        "replay_images_stored": 0,
+        "uses_backprop": true
+      },
+      "AdamW": {
+        "acc_avg": 0.1797,
+        "bwt": -0.842625,
+        "t1_ret": 0.0,
+        "t5_acc": 0.895,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0,
+          0.0035,
+          0.895
+        ],
+        "just_after": [
+          0.8985,
+          0.7385,
+          0.8125,
+          0.9245,
+          0.895
+        ],
+        "wall_s": 81.1,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 0,
+        "aux_memory_breakdown": "None (0 auxiliary memory)",
+        "replay_images_stored": 0,
+        "uses_backprop": true
+      },
+      "SGD-Mom": {
+        "acc_avg": 0.1774,
+        "bwt": -0.834625,
+        "t1_ret": 0.0,
+        "t5_acc": 0.887,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.887
+        ],
+        "just_after": [
+          0.902,
+          0.7225,
+          0.8005,
+          0.9135,
+          0.887
+        ],
+        "wall_s": 71.96,
+        "params_init": 171290,
+        "params_final": 171290,
+        "aux_memory_floats": 0,
+        "aux_memory_breakdown": "None (0 auxiliary memory)",
+        "replay_images_stored": 0,
+        "uses_backprop": true
+      }
+    }
+  },
+  "total_wall_s": 1078.3
+}

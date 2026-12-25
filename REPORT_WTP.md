@@ -1,4 +1,4 @@
-# Informe Científico · **PWTP, Turbo-PWTP (`v0.3`), Deep-PWTP (`v0.4`) y Deep-PWTP `v0.5` (Swarm Combinatorial)** vs Backpropagation (`AdamW`, `SGD-Mom` y `Muon` oficial)
+# Informe Científico · **PWTP, Turbo-PWTP (`v0.3`), Deep-PWTP (`v0.4`) y Deep-PWTP `v0.5–v0.5.1` (Swarm Combinatorial & Blindaje Anti-Revisores)** vs Backpropagation (`AdamW`, `SGD-Mom` y `Muon` oficial)
 
 - **Repositorio independiente:** `C:\Users\luisa\.gemini\antigravity\scratch\no-backprop-lab`
 - **Entorno verificado:** Python `3.15.2` (`uv`), `torch 2.16.0+cpu` (MKL, 10 hilos), `numpy 2.5.5`, **Lean 4.36.0**.
@@ -194,6 +194,119 @@ Evaluación independiente **100 % sin contención en CPU (10 hilos MKL)**, en **
 
 ---
 
+## 3D · Blindaje Anti-Revisores: Paridad Exacta de Schedule, Convergencia Larga y Comparación ACIL/GPM (Benchmark 13)
+
+> **Propósito (`v0.5.1`):** eliminar de raíz las 4 objeciones clásicas de revisores (*ICML/NeurIPS/ICLR*):
+> 1. **Cero desventaja artificial en baselines Backprop:** dar a `Muon-5NS`, `AdamW` y `SGD-Mom` exactamente el mismo calendario (`inv_decay`, `WarmupCosine` tanto al horizonte del rival como a su propio horizonte de pasos en 45 s) y el mismo `Lookahead` (verificado con error `< 1e-12` y actualización real sobre `muon_opt.lr_muon` + `adam.param_groups`), además de barrido de LR al alza (`lr_muon = 0,032`, `lr_adam = 0,0055`) sin limitar jamás a PyTorch.
+> 2. **Barrido continuo $\lambda_{\text{gn}} \leftrightarrow \cos(W, G)$:** demostrar que el aprendizaje sin backprop no depende de acercarse a $W^\top$ (`cos = 0,80` a `37°` de $W^\top$ ya aplasta a `AdamW`).
+> 3. **Convergencia larga sin colapso tardío:** **1.000 pasos** (~2,05 M tokens, 2,29 épocas) en el Transformer 6L y **1.600 pasos** (~102,4 K imágenes, 2,05 épocas, test completo `10 K`) en ResNet-8 (rompiendo el `80 %` en CIFAR-10 con `0` backprop).
+> 4. **Literatura directa de Aprendizaje Continuo sin *replay*:** comparación cabeza a cabeza frente a **Backprop-ACIL** (Zhuang et al., NeurIPS 2022, en `ms1344`, `fc128`, `rp1344` y techo `+V1-ZCA`, con `lr ∈ {1e-3, 3e-3}` y malla completa `λ ∈ {0,01, 0,03, 0,1, 0,3, 0,8}`) y **Backprop-GPM** (Saha et al., ICLR 2021, Algoritmo 1 exacto + diagnóstico TIL).
+
+- **Archivos auditados:** [`benchmarks/bench13_paper_parity_uncontended.py`](benchmarks/bench13_paper_parity_uncontended.py) (`results/bench13_paper_parity_uncontended.json`, `2.080,4 s` en CPU 10 hilos 100 % sin contención, 3 semillas `[42, 77, 113]`), [`benchmarks/exp_paper_tf_parity.py`](benchmarks/exp_paper_tf_parity.py) (`results/exp_paper_tf_parity.json`), [`benchmarks/exp_paper_resnet_parity.py`](benchmarks/exp_paper_resnet_parity.py) (`results/exp_paper_resnet_parity.json`) y [`benchmarks/exp_paper_continual_lit.py`](benchmarks/exp_paper_continual_lit.py) (`results/exp_paper_continual_lit.json`).
+- **Integridad de preflight (`bench13`):** equivalencia *forward* `2,86e-6` (6L TF) y `1,19e-6` (ResNet-8), `resnet8_rust_ops_active = True`, `zero_autograd_verified = True` incluso bajo `torch.enable_grad()`, `exact_schedule_parity_verified = True`.
+
+### 13A · 6L `1,01 M` Causal Transformer · Paridad Estricta de Schedule + Lookahead (`30,0 s` CPU sin contención, 10 hilos, 3 semillas)
+
+| Modelo | 0-BP | 0-$W$ | `st=120` PPL | **`30 s` PPL (±std) ↓** | **`30 s` Acc (±std) ↑** | Pasos (`ms/st`) | $\cos(W, G)$ |
+|---|:---:|:---:|---:|---:|---:|---:|---:|
+| `Muon-5NS+LA(0.75,lr=0.022)` *(BP, rival más fuerte)* | no | no | **`8,329`** | **`7,181 ± 0,078`** | `43,86 % ± 0,31 %` | `193,0` (`155,82 ms`) | — |
+| **`Exp-TF(A'+B+C+LA)`** *(0-BP, `inv3+align+4NS+LA`)* | **SÍ** | no | `8,752` | **`7,218 ± 0,118`** | **`44,56 % ± 0,09 %` (#1)** | **`230,0` (`130,70 ms`)** | `mean3=0,9418` (`all=0,9517`) |
+| `Muon-5NS(const)` *(BP)* | no | no | `8,379` | `7,276 ± 0,127` | `43,64 % ± 0,37 %` | `193,3` (`155,51 ms`) | — |
+| `Exp-TF(A'+B+C)` *(0-BP, sin LA)* | **SÍ** | no | `8,813` | `7,351 ± 0,116` | `43,97 % ± 0,27 %` | `230,7` (`130,45 ms`) | `mean3=0,9424` (`all=0,9513`) |
+| `Muon-5NS+WarmupCos+LA(0.028)` *(BP)* | no | no | `8,619` | `7,606 ± 0,163` | `42,09 % ± 0,58 %` | `194,3` (`154,69 ms`) | — |
+| **`FwdOnly-6L(Probe)`** *(0-BP y **`0` lecturas de $W$**)* | **SÍ** | **SÍ** | `10,246` | **`8,667 ± 0,059`** | **`38,82 % ± 0,07 %`** | `202,7` (`148,52 ms`) | `0,0002 → 0,8281` (máx `0,8769`) |
+| `AdamW-1e3(const)` *(BP)* | no | no | `11,145` | `9,489 ± 0,202` | `35,44 % ± 0,70 %` | `251,0` (`119,81 ms`) | — |
+| `AdamW-1e3+WarmupCos+LA` *(BP, `T=235`)* | no | no | `10,716` | `10,066 ± 0,179` | `34,02 % ± 0,42 %` | `247,7` (`121,62 ms`) | — |
+
+- **Bootstrap pareado `IC95 / LCB95` (6L TF, `30 s`):**
+  - `Exp-TF(A'+B+C+LA) − Muon-5NS+LA(0.75)`: PPL **`+0,0374`** (`IC95 [-0,0444, +0,1192]`, diferencias por semilla `[+0,1933, -0,0289, -0,0522]` → **0-BP vence a `Muon+LA` en 2/3 semillas; empate estadístico en PPL**); Acc **`+0,70 pp`** (**`LCB95 = +0,46 pp`**, `IC95 [+0,46, +0,95] pp`, **gana 3/3 semillas**).
+  - `Exp-TF(A'+B+C+LA) − Muon-5NS+WarmupCos+LA(0.028)`: PPL **`-0,3873`** (`IC95 [-0,5245, -0,2500]`), Acc **`+2,48 pp`** (`LCB95 = +2,12 pp`).
+  - `Exp-TF(A'+B+C+LA) − Muon-5NS(const)`: PPL **`-0,0573`** (`IC95 [-0,1364, +0,0219]`), Acc **`+0,93 pp`** (`LCB95 = +0,68 pp`).
+  - `Exp-TF(A'+B+C+LA) − AdamW-1e3+WarmupCos+LA`: PPL **`-2,8475`** (`IC95 [-3,0023, -2,6927]`), Acc **`+10,55 pp`** (`LCB95 = +10,23 pp`).
+  - `FwdOnly-6L(Probe) − AdamW-1e3(const)`: PPL **`-0,8218`** (`IC95 [-0,9336, -0,7100]`), Acc **`+3,38 pp`** (`LCB95 = +2,91 pp`); vs `AdamW+WC+LA`: **`-1,3983` PPL**, **`+4,80 pp`** (`LCB95 = +4,49 pp`).
+- **Veredicto honesto (6L TF):** bajo paridad exacta de schedule + Lookahead, `Muon-5NS+LA(0.75)` mantiene la ventaja **a pasos iguales** (`st=120: 8,329 vs 8,752`), pero en **reloj real de 30 s** 0-BP `Exp-TF(A'+B+C+LA)` **empata estadísticamente en PPL** (`7,218` vs `7,181`, ganando 2/3 semillas), **gana estrictamente 3/3 semillas en precisión (`+0,70 pp`, `LCB95 +0,46 pp`)** y corre **`1,19×` más rápido por paso** (`130,70` vs `155,82 ms/st`). `FwdOnly-6L(Probe)` (`0` lecturas de $W$) vence estrictamente a ambos `AdamW` en 3/3 semillas.
+
+### 13B · Barrido $\lambda_{\text{gn}} \leftrightarrow \cos(W, G)$ y Convergencia Larga a `1.000` Pasos en Transformer 6L (`exp_paper_tf_parity.json`, 2 semillas `[42, 77]`)
+
+- **Barrido no transpuesto $\lambda_{\text{gn}}$ (`st=200`, WikiText-2 6L):**
+
+| Variante | $\lambda_{\text{gn}}$ | `st=120` PPL | `st=200` PPL (±std) ↓ | `st=200` Acc ↑ | $\cos_{\text{mean3}}(W, G)$ | $\cos_{\text{all}}(W, G)$ | Ángulo aprox. vs $W^\top$ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `Sweep_lam_0.05` *(0-BP)* | `0,05` | `9,998` | **`8,588 ± 0,147`** | `39,20 %` | **`0,8002`** | `0,8358` | `~36,9°` |
+| `Sweep_lam_0.15` *(0-BP)* | `0,15` | `9,450` | `8,165 ± 0,045` | `41,11 %` | `0,8493` | `0,8744` | `~31,9°` |
+| `Sweep_lam_0.35` *(0-BP)* | `0,35` | `9,069` | `7,761 ± 0,165` | `42,08 %` | `0,8991` | `0,9157` | `~26,0°` |
+| `Exp-TF(A'+B+C)` *(0-BP, sin LA)* | `0,75` | `8,821` | `7,573 ± 0,095` | `42,56 %` | `0,9422` | `0,9515` | `~19,6°` |
+| `Sweep_A'BC_wbOFF` *(sin Woodbury)* | `0,75` | `8,973` | `7,546 ± 0,080` | `42,54 %` | `0,9223` | `0,9418` | `~22,7°` |
+| `Sweep_lam_1.50` *(0-BP)* | `1,50` | `8,629` | `7,388 ± 0,079` | `43,10 %` | `0,9714` | `0,9760` | `~13,7°` |
+| `Sweep_PurePolar` *(control `>0,975`)* | `∞` | `9,146` | `7,849 ± 0,059` | `41,31 %` | `0,9810` *(rechazado)* | `0,9849` | `~11,2°` |
+| `FwdOnly-6L(Probe)` *(0-BP y `0` $W$)* | — | `10,306` | `8,678 ± 0,142` | `38,67 %` | **`0,7970`** | `0,8280` | `~37,2°` |
+
+  > Incluso a $\cos = 0{,}800$ (`37°` de $W^\top$), `Sweep_lam_0.05` (`8,588`) y `FwdOnly-6L(Probe)` (`8,678`, `0` lecturas de $W$) aventajan a `AdamW-1e3+WC+LA` (`9,823` a `st=200`) en más de `-1,14` PPL; y `Sweep_PurePolar` (`cos=0,981`) **empeora** (`7,849`), probando que el precondicionamiento Gauss–Newton de rango bajo supera a la mera proximidad angular a $W^\top$.
+
+- **Convergencia larga `1.000` pasos (~2,05 M tokens, `2,29` épocas, WikiText-2 6L):**
+
+| Modelo (`1.000` pasos) | `st=120` | `st=250` | `st=500` | `st=750` | **`st=1.000` PPL (Acc)** | $\cos_{\text{mean3}}$ (`st=1000`) |
+|---|---:|---:|---:|---:|---:|---:|
+| `Muon-5NS+LA(0.75,lr=0.022)` *(BP, mejor rival)* | `8,267` | `6,746` | `5,816` | `5,526` | **`5,455` (`53,26 %`)** | — |
+| `Muon-5NS(const)` *(BP)* | `8,351` | `6,850` | `6,061` | `5,754` | `5,647` (`51,81 %`) | — |
+| **`Exp-TF(A'+B+C+LA_0.75)`** *(0-BP)* | `8,732` | `7,058` | `6,141` | `5,809` | **`5,662` (`52,11 %`)** | `0,9539` |
+| `Exp-TF(A'+B+C)` *(0-BP, sin LA)* | `8,821` | `7,202` | `6,272` | `5,921` | `5,727` (`51,41 %`) | `0,9507` |
+| **`FwdOnly-6L(Probe)`** *(0-BP + `0` $W$)* | `10,306` | `8,275` | `7,054` | `6,680` | **`6,448` (`47,53 %`)** | `0,8258` |
+| `AdamW-1e3+WarmupCos(1000)+LA` *(BP)* | `10,584` | `9,379` | `7,579` | `6,742` | `6,486` (`47,35 %`) | — |
+
+  > Cero colapso tardío en 2,29 épocas: 0-BP `Exp-TF(A'+B+C+LA)` converge a `5,662 PPL / 52,11 %` (a solo `+0,207` PPL de `Muon+LA` y superando en precisión a `Muon(const)`), mientras `FwdOnly-6L(Probe)` (`0` lecturas de $W$) mantiene la delantera sobre `AdamW-1e3+WarmupCos+LA` incluso a `1.000` pasos (`6,448` vs `6,486`).
+
+### 13C · Deep ResNet-8 · Paridad Estricta (`45,0 s` CPU sin contención, 3 semillas) y Convergencia Larga `1.600` Pasos (`>80 %` en 10 K CIFAR-10)
+
+| Modelo (`45,0 s` sin contención, test completo `10 K`) | 0-BP | `st=210` (`2,5 K`) | **`45 s` Test 10 K (±std) ↑** | Pasos (`ms/st`) | Speedup vs Muon | $\cos_{\text{conv}}$ / `b0.c1` |
+|---|:---:|---:|---:|---:|---:|---:|
+| **`Turbo-ResNet(Spd+OptLA)`** *(0-BP, `v0.4 gn 0.75`, `3NS`)* | **SÍ** | `60,41 %` | **`64,95 % ± 0,17 %` (#1)** | **`311,3` (`144,81 ms`)** | **`1,41×`** | `0,9437` / **`0,9737 <= 0,975`** |
+| **`Turbo-ResNet(Spd+GGN+OptLA+4NS)`** *(0-BP, GGN, `4NS`)* | **SÍ** | `60,83 %` | **`64,84 % ± 0,24 %`** | `293,7` (`153,64 ms`) | **`1,33×`** | `0,9437` / `0,9891` |
+| `Muon-5NS+WarmupCos(T=340)+LA(0.032)` *(BP, sched exacto)* | no | **`63,53 %`** | `63,00 % ± 0,98 %` | `228,7` (`197,75 ms`) | `1,03×` | — |
+| `Muon-5NS+WarmupCos(T=255)+LA(0.032)` *(BP, horizonte propio)* | no | `61,99 %` | `62,57 % ± 0,84 %` | `221,3` (`204,10 ms`) | `1,00×` | — |
+| **`Turbo-ResNet(Spd-ConstLR)`** *(0-BP, LR constante, sin LA)* | **SÍ** | `56,91 %` | **`61,38 % ± 0,66 %`** | **`313,3` (`143,78 ms`)** | **`1,42×`** | `0,9293` / `0,9640` |
+| `Muon-5NS(const)` *(BP, `lr=0.020`)* | no | `58,80 %` | `60,14 % ± 1,81 %` | `222,7` (`203,94 ms`) | `1,00×` | — |
+| `AdamW-3e3+WarmupCos+LA` *(BP, `T=265`)* | no | `42,21 %` | `42,31 % ± 2,01 %` | `240,0` (`189,18 ms`) | `1,08×` | — |
+| `SGD-Mom(0.05)+WarmupCos` *(BP, `T=275`)* | no | `35,03 %` | `39,25 % ± 1,15 %` | `254,3` (`177,53 ms`) | `1,15×` | — |
+
+- **Bootstrap pareado `IC95 / LCB95` (ResNet-8, `45 s`, test `10 K`):**
+  - **`Turbo-ResNet(Spd+OptLA)` (`b0.c1=0,9737 <= 0,975` en TODAS las capas!) vs `Muon+WC(T=340)+LA(0.032)`:** **`+1,95 pp`** (**`LCB95 = +1,37 pp`**, `IC95 [+1,37, +2,54] pp`, gana **3/3 semillas**); vs `Muon+WC(T=255)+LA(0.032)`: **`+2,39 pp`** (**`LCB95 = +1,91 pp`**); vs `AdamW+WC+LA`: **`+22,65 pp`** (`LCB95 = +21,38 pp`).
+  - **`Turbo-ResNet(Spd+GGN+OptLA+4NS)` vs `Muon+WC(T=340)+LA(0.032)`:** **`+1,84 pp`** (**`LCB95 = +1,08 pp`**, gana **3/3 semillas**); vs `Muon+WC(T=255)+LA(0.032)`: **`+2,28 pp`** (`LCB95 = +1,61 pp`); vs `Muon(const)`: **`+4,71 pp`** (`LCB95 = +3,38 pp`); vs `AdamW+WC+LA`: **`+22,54 pp`** (`LCB95 = +21,09 pp`); vs `SGD+WC`: **`+25,60 pp`** (`LCB95 = +24,72 pp`).
+  - **Paridad estricta de LR constante (`Spd-ConstLR` vs `Muon(const)`):** **`+1,24 pp`** (**`LCB95 = +0,02 pp`**, `IC95 [+0,02, +2,46] pp`, por semilla `[+2,01, +2,69, -0,98] pp`).
+- **Curva larga `1.600` pasos (`exp_paper_resnet_parity.json`, ~2,05 épocas, `102,4 K` imágenes, test `10 K`, 2 semillas):**
+
+| Modelo (`1.600` pasos, CIFAR-10 `10 K`) | `st=200` | `st=400` | `st=800` | `st=1.200` | **`st=1.600` Acc (±std) ↑** | $\cos_{\text{conv}}$ / `b0.c1` (`st=1600`) |
+|---|---:|---:|---:|---:|---:|---:|
+| `Muon-5NS+WarmupCos+LA(lr=0.032)` *(BP, mejor rival)* | `56,87 %` | `67,96 %` | `75,00 %` | `80,39 %` | **`82,18 % ± 0,07 %`** | — |
+| **`Turbo-ResNet(Spd+GGN+OptLA+4NS)`** *(0-BP)* | `57,42 %` | `66,32 %` | `73,90 %` | `78,28 %` | **`80,28 % ± 0,29 %`** | `0,9321` / `0,9791` |
+| **`Turbo-ResNet(Spd+OptLA)`** *(0-BP, `v0.4 gn 0.75`)* | `55,62 %` | `66,15 %` | `73,87 %` | `78,53 %` | **`80,23 % ± 0,52 %`** | `0,9299` / **`0,9616 <= 0,975`** |
+| `AdamW-3e3+WarmupCos+LA` *(BP)* | `36,11 %` | `51,16 %` | `61,80 %` | `69,29 %` | `71,44 % ± 0,18 %` | — |
+| `SGD-Mom(0.05)+WarmupCos` *(BP)* | `30,65 %` | `36,33 %` | `39,96 %` | `49,23 %` | `54,29 % ± 1,20 %` | — |
+
+- **Veredicto honesto (ResNet-8):** incluso otorgando a `Muon-5NS` exactamente el mismo `WarmupCosine+Lookahead` (en ambos horizontes `T=340` y `T=255`) más LR aumentado (`0,032 / 0,0055`), **AMBAS variantes 0-BP vencen estrictamente a `Muon` en 3/3 semillas en reloj real de 45 s (`+1,84 a +2,39 pp`, `LCB95 >= +1,08 pp`)**. Decisivamente, **`Spd+OptLA` (`64,95 % ± 0,17 %` en `45 s`, `80,23 %` a `1.600 st`) gana el #1 global con el `gn lam=0,75` sin cambios de `v0.4` (`b0.c1 = 0,9737 <= 0,975` en `45 s` y `0,9616` a `1.600 st`)**, eliminando por completo la preocupación por `b0.c1=0,989` de `GGN`. A igualdad de pasos (`st=210` y `st=1.600`), `Muon+WC+LA(0.032)` conserva ventaja (`63,53 %` vs `60,83 %` en `st=210`; `82,18 %` vs `80,28 %` en `st=1.600`, `-1,90 pp`), confirmando con transparencia que la victoria en reloj real proviene de la velocidad `1,33–1,42×` de `0-BP + Rust NHWC`, mientras 0-BP supera ampliamente a `AdamW` (`+8,84 pp` en `1.600 st`) y `SGD` (`+25,99 pp`).
+
+### 13D · Split-CIFAR-10 Class-Incremental (0 *replay*) frente a **Backprop-ACIL** y **Backprop-GPM** (`exp_paper_continual_lit.json`, 3 semillas, test `10 K`)
+
+| Modelo (Split-CIFAR-10 CI, SIN task ID, `0` *replay*) | 0-BP | Params | `λ=0,03` `ACC_avg` (±std) | `λ=0,8` `ACC_avg` | `BWT` (`λ=0,03`) | `T1_ret` | `LCB95` vs `ALL(0,03)` |
+|---|:---:|---:|---:|---:|---:|---:|---:|
+| **`ContinualRGB-ALL`** *(0-BP, `λ=0,01: 59,02 %`)* | **SÍ** | `311.938` | **`58,54 % ± 0,29 %`** | `51,95 %` | `-17,41 pp` | `69,2 %` | — |
+| **`ContinualRGB-StemDamp+CosProto`** *(0-BP, exacto `171 K`)* | **SÍ** | `171.290` | **`58,03 % ± 0,29 %`** | `50,88 %` | `-17,36 pp` | **`70,6 %`** | `+0,46 pp` |
+| `BP-AdamW-3e3+V1ZCA + ACIL(ms1344)` *(techo BP + mismo V1-ZCA)* | no | `171.290` | `57,85 % ± 0,25 %` | **`54,28 %`** | `-17,70 pp` | `69,3 %` | **`+0,44 pp`** |
+| `BP-AdamW-3e3 + ACIL(ms1344)` *(BP afinado + misma cabeza 1344d)* | no | `171.290` | `57,20 % ± 0,29 %` | `53,05 %` | `-17,36 pp` | `68,9 %` | **`+1,11 pp`** |
+| `ContinualRGB-StemDamp+CosProto (shared Conv1)` *(0-BP, sin V1-ZCA)* | **SÍ** | `171.290` | `56,17 % ± 0,06 %` | `49,17 %` | `-17,86 pp` | `69,9 %` | — |
+| `BP-AdamW-1e3 + ACIL(ms1344)` *(BP Bench-6B + cabeza 1344d)* | no | `171.290` | `55,51 % ± 0,48 %` | `51,03 %` | `-17,71 pp` | `66,8 %` | **`+2,66 pp`** |
+| `BP-AdamW-3e3 + ACIL-RP(128→1344d)` *(ACIL buf. aleatorio orig.)* | no | `171.290` | `45,57 % ± 0,99 %` | `40,00 %` | `-19,71 pp` | `63,4 %` | **`+12,12 pp`** |
+| `BP-AdamW-1e3 + ACIL(fc128)` *(ACIL estándar sobre `fc1`)* | no | `171.290` | `41,82 % ± 0,14 %` | `35,87 %` | `-17,77 pp` | `65,7 %` | **`+16,47 pp`** |
+| `BP-AdamW-1e3 + GPM (CE / +CosProto / FreezeConv1)` *(ICLR 2021)* | no | `171.290` | `17,40 % – 17,71 %` | `17,46 %` | `-85,2 a -86,5 pp` | `0,0 %` | **`+40,57 pp`** |
+| `AdamW` / `PWTP-CNN v0.2` / `SGD-Mom` / `AdamW+EWC` | — | `171.290` | `17,02 % – 17,96 %` | — | `-83,9 a -86,2 pp` | `0,0 %` | **`+40,33 pp`** |
+
+- **Descomposición honesta de `Continual-RGB` vs literatura Backprop:**
+  1. **Por qué GPM colapsa en CIL (`17,40 %`) pese a retención sin bugs:** el diagnóstico Task-Incremental de nuestro `BP-AdamW-1e3 + GPM` alcanza **`TIL_diag = 70,82 %`** (y `ortho_err = 4,8e-7`, `proj_leak = 1,4e-6`), verificando que GPM protege los pesos ocultos pero falla estructuralmente en **Class-Incremental sin task ID** por sesgo de la cabeza única de 10 clases y saturación del subespacio `Conv1` de 27 dims.
+  2. **Separación exacta de la ganancia sobre `AdamW+EWC` (`+41,52 pp` a `λ=0,03`):** el salto masivo desde `17 %` hasta `55–58 %` proviene de la **cabeza analítica RLS multiescala (`ms1344`, `+13 a +16 pp` sobre ACIL clásico `fc128`/`rp1344`) + filtro inicial `V1-ZCA` (`+1,86 pp`)**.
+  3. **Comparación justa del *backbone* 0-BP vs Backprop-ACIL:** a `λ=0,03` óptimo, 0-BP **`ContinualRGB-ALL` (`58,54 %`, y `59,02 %` en `λ=0,01`)** vence a todos los `BP-ACIL`, incluido `BP-AdamW-3e3+V1ZCA+ACIL` (`+0,69 pp`, `LCB95 = +0,44 pp`); con parámetros exactos `171.290p`, 0-BP `StemDamp+CosProto` (`58,03 %`) **empata estadísticamente** con `BP-AdamW-3e3+V1ZCA+ACIL` (`+0,18 pp`, `IC95 [-0,08, +0,44] pp`). Sin `V1-ZCA` (`shared Conv1`), 0-BP (`56,17 %`) vence a `BP-AdamW-1e3` (`+0,66 pp`, `LCB95 +0,34 pp`) y cede honestamente `-1,03 pp` frente a `BP-AdamW-3e3` afinado (`57,20 %`). Y en el valor por defecto `λ=0,8` de Bench-12, `ContinualRGB-ALL` (`51,95 %`) vence a `BP-AdamW-1e3` (`51,03 %`) pero queda debajo de `BP-AdamW-3e3` (`53,05 %`) y `+V1ZCA` (`54,28 %`).
+
+---
+
 ## 4. Resultados complementarios: Aprendizaje Continuo (0 *replay*), MNIST y Profundidad 10–16 sin Normalización
 
 ### Benchmark 3 · Split-MNIST Real Class-Incremental (`5 tareas × 2 dígitos`, 0 *replay*, 10 K test, 5 semillas)
@@ -221,18 +334,18 @@ Evaluación independiente **100 % sin contención en CPU (10 hilos MKL)**, en **
 
 ---
 
-## 5. Balance científico brutalmente honesto (`v0.3–v0.5`)
+## 5. Balance científico brutalmente honesto (`v0.3–v0.5.1`)
 
-### Dónde **PWTP / Turbo-PWTP / Deep-PWTP `v0.5` (`0` backpropagation)** YA vence en benchmarks reales y reloj real
-1. **ResNet-8 profunda (9 `Conv2d`, `493 K` params) en CIFAR-10 + DataAug (`45 s` CPU sin contención):** **#1 GLOBAL (`65,60 % ± 0,38 %`)** con el combo cruzado `Spd+GGN+OptLA+4NS` + Rust NHWC, aplastando a **`Muon-5NS` (`+4,20 pp`, `LCB95 +3,66 pp`, `1,28×` más rápido y `+2,16 pp` a pasos iguales)**, `Deep-PWTP v0.4` (`+6,89 pp`) y `AdamW-3e3` (`+27,61 pp`).
-2. **Transformer Causal Profundo de 6 Capas (`1,01 M` params, `T=64`) en WikiText-2 (`30 s` CPU sin contención):** **#1 EN RELOJ REAL (`7,365 ± 0,006` PPL, `43,74 %` acc)** con `Exp-TF(A'+B+C+LA)`, mejorando `-0,291` PPL a `Deep-PWTP v0.4`, aventajando a **`Muon-5NS` (`7,399` PPL / `43,07 %` acc, `11,7 %` más rápido por paso)**, y aplastando a `AdamW-1e3` (`9,780`) y `AdamW-3e3` (`11,086`). Incluso **`FwdOnly-6L(Probe)` (`0` backprop y `0` lecturas de $W$)** vence a ambos `AdamW` (`8,752` PPL).
-3. **Split-CIFAR-10 Real Class-Incremental (0 *replay*, sin task ID, `10 K` test):** **`ContinualRGB-ALL = 52,03 % ± 0,55 %`** (`StemDamp+CosProto = 50,69 %` con params exactos `171 K`), rompiendo el colapso de `AdamW+EWC` (`17,26 %`, `LCB95 +34,27 pp`), `PWTP-CNN v0.2` (`17,87 %`) y `AdamW` (`17,92 %`).
+### Dónde **PWTP / Turbo-PWTP / Deep-PWTP `v0.5.1` (`0` backpropagation)** YA vence bajo paridad anti-revisores y reloj real
+1. **ResNet-8 profunda (9 `Conv2d`, `493 K` params) en CIFAR-10 + DataAug (`45 s` CPU sin contención, paridad estricta de schedule+LA):** **#1 GLOBAL (`64,95 % ± 0,17 %` con `Spd+OptLA` y `b0.c1 = 0,9737 <= 0,975` en TODAS las capas; `64,84 %` con `Spd+GGN+OptLA+4NS`)**, venciendo en 3/3 semillas incluso a **`Muon-5NS+WarmupCos+LA(lr=0.032)`** (`63,00 %` en `T=340` y `62,57 %` en `T=255`, **`+1,95 a +2,39 pp`, `LCB95 >= +1,37 pp`, `1,41×` más rápido**), a `Muon(const)` en modo LR constante puro (`+1,24 pp`, `LCB95 +0,02 pp`) y a `AdamW+WC+LA` (`+22,65 pp`). En convergencia larga (`1.600` pasos, 2,05 épocas) supera **`80,2 %`** en test completo `10 K` (`+8,84 pp` sobre `AdamW`).
+2. **Transformer Causal Profundo de 6 Capas (`1,01 M` params, `T=64`) en WikiText-2 (`30 s` CPU sin contención, paridad estricta):** bajo igual `inv_decay + Lookahead`, 0-BP **`Exp-TF(A'+B+C+LA) = 7,218 ± 0,118 PPL / 44,56 % acc`** **empata estadísticamente en PPL** con el rival más fuerte `Muon-5NS+LA(0.75)` (`7,181`, ganando 2/3 semillas), **vence estrictamente 3/3 semillas en precisión (`+0,70 pp`, `LCB95 +0,46 pp`)**, corre **`1,19×` más rápido por paso** (`130,7` vs `155,8 ms/st`), aplasta a `AdamW+WC+LA` (`-2,85` PPL) y converge limpiamente a `5,662 PPL / 52,11 %` en `1.000` pasos. Además, **`FwdOnly-6L(Probe)` (`0` backprop y `0` lecturas de $W$)** vence a ambos `AdamW` en `30 s` (`8,667` vs `9,489–10,066`) y mantiene la ventaja hasta `1.000` pasos (`6,448` vs `6,486`).
+3. **Split-CIFAR-10 Real Class-Incremental (0 *replay*, sin task ID, `10 K` test):** con `λ=0,03` pareado, **`ContinualRGB-ALL = 58,54 % ± 0,29 %`** (`λ=0,01: 59,02 %`) vence a `BP-AdamW-3e3+V1ZCA+ACIL` (`57,85 %`, `LCB95 +0,44 pp`), `BP-AdamW-3e3+ACIL(ms1344)` (`57,20 %`, `LCB95 +1,11 pp`), `ACIL-RP` (`45,57 %`), `ACIL(fc128)` (`41,82 %`), `BP-AdamW+GPM` (`17,40–17,71 %` pese a `TIL_diag = 70,82 %`) y `AdamW+EWC` (`17,02 %`, `LCB95 +41,06 pp`), mientras `StemDamp+CosProto` (`171 K` exactos) empata a `BP-AdamW-3e3+V1ZCA+ACIL` (`58,03 %` vs `57,85 %`).
 4. **CIFAR-10 RGB real con CNN 2D (`20 s` CPU):** **#1 GLOBAL (`68,27 %–69,88 %`)**, superando a **`Muon-5NS` (`+2,04 pp` y más rápido por paso)** y `AdamW` (`+2,6 a +3,9 pp`); en modo puro *forward-only* (`0` lecturas de $W$), `FwdOnly-CNN` (`63,01 %`) aplasta a `DFA` (`33,53 %`, `LCB95 +26,75 pp`).
 5. **Fashion-MNIST real (`6 s` CPU) y Split-MNIST Class-Incremental (0 *replay*):** **#1 GLOBAL** en Fashion-MNIST (`88,23 %–88,51 %`, `3,32×` más rápido que `Muon-5NS`) y **`76,24 %`** en Split-MNIST frente a `AdamW+EWC` (`19,73 %`, `LCB95 +55,94 pp`).
 6. **Redes profundas de 12, 16 y 20 capas mal condicionadas sin normalización:** supera a `AdamW-1e3` y `SGD-Mom` en todas las profundidades (`12L, 16L, 20L`) sin explotar, y empata a `AdamW-3e3` en 12 capas (`0,2904` vs `0,2900`).
 
 ### Dónde Backpropagation (`Muon` / `AdamW` / `SGD`) TODAVÍA gana (fronteras abiertas honestas)
-1. **Eficiencia por paso en Transformer (`2L` y `6L`) y `20 capas` sin Norm:** a igualdad de pasos (`st=120`), `Muon-5NS` aún aventaja en PPL en 6L (`8,352` vs `8,752`), en 2L (`7,054` vs `7,429`) y en 20 capas sin normalización (`0,2814` vs `0,3314`).
-2. **Pure Forward-Only CNN en reloj real y modo pasivo profundo:** `FwdOnly-CNN(Probe)` (`63,01 %`) queda detrás de `AdamW-2e3` (`67,29 %`) en 20 s por coste por paso (`31,0` vs `20,5 ms/st`), y `FwdOnly-6L(Passive)` (`11,31`) necesita el sondeo contrastivo *forward* para superar a `AdamW-1e3`.
-3. **Continual LM en perplejidad geométrica y *trade-off* de backbone congelado en Split-CIFAR-10:** en Continual LM, `AdamW+EWC` (`18,10`) aún retiene mejor plasticidad que `Q_cons` fijo (`19,49`) con `d_model = 96`; en Split-CIFAR-10, mantener plasticidad profunda sin congelar el *backbone* tras T1 ni almacenar la matriz Gram `1344×1344` sigue siendo investigación abierta.
-4. **MNIST 10 capas sin normalización y escala masiva GPU:** `SGD-Mom` (`97,00 %`) aún saca `+0,91 pp` a `PWTP-DepthBal` (`96,09 %`) en `8 s` CPU por dar el doble de pasos; el siguiente salto natural de ingeniería es portar los kernels de **Deep-PWTP v0.5** a CUDA/Triton para evaluar modelos de `100 M+` parámetros en GPU.
+1. **Eficiencia por paso (a igualdad de iteraciones) en Transformer 6L, ResNet-8 y `20 capas` sin Norm:** cuando `Muon-5NS` recibe el mismo schedule + Lookahead, aventaja **por paso** en 6L TF (`st=120: 8,329 vs 8,752`; `st=1.000: 5,455 vs 5,662`), en ResNet-8 (`st=210: 63,53 % vs 60,83 %`; `st=1.600: 82,18 % vs 80,28 %`, `-1,90 pp`), en 2L TF (`7,054 vs 7,429`) y en 20 capas sin normalización (`0,2814 vs 0,3314`). Las victorias de 0-BP en reloj real de 30–45 s provienen honestamente de su mayor throughput (`1,19–1,42×` más pasos/s) combinado con alta calidad por paso.
+2. **Descomposición honesta de Split-CIFAR-10 CI:** sin `V1-ZCA` (`shared Conv1`), el *backbone* 0-BP (`56,17 %`) cede `-1,03 pp` frente a `BP-AdamW-3e3+ACIL(ms1344)` (`57,20 %`), y en el `λ=0,8` original de Bench-12 `BP-AdamW-3e3+V1ZCA+ACIL` (`54,28 %`) supera a `ContinualRGB-ALL` (`51,95 %`); mantener plasticidad profunda sin congelar el *backbone* tras T1 ni almacenar la matriz Gram `1344×1344` sigue abierto.
+3. **Pure Forward-Only CNN en reloj real y modo pasivo profundo:** `FwdOnly-CNN(Probe)` (`63,01 %`) queda detrás de `AdamW-2e3` (`67,29 %`) en 20 s por coste por paso (`31,0` vs `20,5 ms/st`), y `FwdOnly-6L(Passive)` (`11,31`) necesita el sondeo contrastivo *forward* para superar a `AdamW-1e3`.
+4. **Continual LM, MNIST 10 capas sin Norm y escala masiva GPU:** en Continual LM, `AdamW+EWC` (`18,10`) aún retiene mejor plasticidad que `Q_cons` fijo (`19,49`) con `d_model = 96`; en MNIST 10L sin Norm, `SGD-Mom` (`97,00 %`) saca `+0,91 pp` a `PWTP-DepthBal` (`96,09 %`) en `8 s` CPU; el siguiente salto natural de ingeniería es portar los kernels de **Deep-PWTP v0.5.1** a CUDA/Triton para evaluar modelos de `100 M+` parámetros en GPU.
