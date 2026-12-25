@@ -1,0 +1,32 @@
+{
+  "title": "Polar-Woodbury Target Propagation: Competitive Deep Training Without Backpropagation, Zero-Weight-Read Probes, and Replay-Free Continual Learning — 64 Lean 4 Proofs, Rust NHWC Kernels, and Strict Schedule-Parity Benchmarks on Consumer CPUs",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-25",
+  "version": "0.5.1",
+  "creators": [
+    {
+      "name": "Agreda Gonzalez, Luis Eduardo",
+      "affiliation": "Independent Researcher, Caracas, Venezuela",
+      "orcid": "0009-0005-0761-9337"
+    }
+  ],
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "language": "eng",
+  "keywords": [
+    "Backpropagation-Free Deep Learning",
+    "Target Propagation",
+    "Polar-Woodbury Target Propagation (PWTP)",
+    "Gauss-Newton Credit Assignment",
+    "Polar Express",
+    "Woodbury Matrix Identity",
+    "Weight-Transport-Free Learning",
+    "Forward-Only Deep Learning",
+    "Replay-Free Continual Learning",
+    "Formal Verification",
+    "Lean 4",
+    "Rust NHWC Kernels"
+  ],
+  "notes": "Complete reproducible monograph bundle: English (pwtp_paper_en.pdf) and Spanish (pwtp_paper_es.pdf) compiled PDFs, LaTeX sources, 22 verified BibTeX entries, 8 vector PDF + 300-DPI PNG publication figures, deterministic figure generation script (paper/generate_figures.py), 64 standalone Lean 4.36.0 proofs (0 Mathlib, 0 sorryAx, 0 native_decide, 12/12 negative controls rejected), 7 zero-dependency multi-threaded Rust NHWC C-ABI kernels (resnet_ops.rs), 16 passing unit tests, and 13 deterministic benchmark suites with exact JSON audit logs under strict schedule and Lookahead parity against PyTorch Muon-5NS, AdamW, SGD-Mom, Backprop-ACIL, and Backprop-GPM."
+}

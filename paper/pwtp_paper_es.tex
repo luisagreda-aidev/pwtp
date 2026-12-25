@@ -1,0 +1,790 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=0.88in,headheight=14.5pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noquoting,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage[table]{xcolor}
+\usepackage{placeins}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,margin=0.2cm}
+
+\floatname{algorithm}{Algoritmo}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+\algrenewcommand\algorithmicensure{\textbf{Salida:}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicdo{\textbf{hacer}}
+\algrenewcommand\algorithmicend{\textbf{fin}}
+\algrenewcommand\algorithmicif{\textbf{si}}
+\algrenewcommand\algorithmicthen{\textbf{entonces}}
+
+\definecolor{accent}{HTML}{0D5C5C}
+\definecolor{rowtint}{HTML}{F2F7F7}
+\newcommand{\pwtp}{\textsc{Pwtp}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Polar}{\operatorname{Polar}}
+\newcommand{\RMSNorm}{\operatorname{RMSNorm}}
+\newcommand{\LeakyReLU}{\operatorname{LeakyReLU}}
+\newcommand{\MaxPool}{\operatorname{MaxPool2d}}
+\newcommand{\GAP}{\operatorname{GAP}}
+\newcommand{\ip}[2]{\left\langle #1, #2 \right\rangle}
+
+\let\oldunderscore\_
+\renewcommand{\_}{\oldunderscore\allowbreak}
+\emergencystretch=1.8em
+
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.78}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Teorema}[section]
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\footnotesize\textcolor{gray!75!black}{\pwtp{} (v0.1--v0.5.1): Entrenamiento sin Backprop, Sondas 0-$W$ y 64 Teoremas en Lean~4}}
+\fancyhead[R]{\footnotesize\textcolor{gray!75!black}{L.\ E.\ Agreda Gonzalez}}
+\fancyfoot[C]{\footnotesize\thepage}
+
+\begin{document}
+\thispagestyle{plain}
+
+% --- Portada estilo monografía científica Zenodo ---
+\begin{center}
+  {\fontsize{16}{19.5}\selectfont\bfseries Propagaci\'on de Objetivos Polar-Woodbury: Entrenamiento\\[0.16em]
+  Profundo Competitivo sin Retropropagaci\'on, Sondas sin\\[0.16em]
+  Lectura de Pesos y Aprendizaje Continuo sin Repaso\par}
+  \vspace{0.3em}
+  {\large\itshape Cr\'edito Gauss--Newton por Cabeza, Curvatura Bilineal Asociativa, Kernels Rust NHWC,\\
+  64 Teoremas en Lean~4 y Paridad Estricta de Planificaci\'on en CPU de Consumo\par}
+  \vspace{0.55em}
+  {\large\bfseries Luis Eduardo Agreda Gonzalez\par}
+  \vspace{0.15em}
+  {\normalsize Investigador Independiente, Caracas, Venezuela\par}
+  \vspace{0.12em}
+  {\small\texttt{ORCID: \href{https://orcid.org/0009-0005-0761-9337}{0009-0005-0761-9337}} \;\;|\;\; \texttt{Email: \href{mailto:luisagreda.ai@gmail.com}{luisagreda.ai@gmail.com}}\par}
+  \vspace{0.15em}
+  {\small 25 de diciembre de 2026\par}
+\end{center}
+\vspace{-0.45em}
+
+\begin{abstract}\footnotesize
+\noindent
+La retropropagaci\'on depende del transporte sim\'etrico exacto de pesos ($W^\top$), el bloqueo secuencial inverso, el condicionamiento espectral cuadr\'atico ($\sigma_{\max}^2/\sigma_{\min}^2$) y la interferencia sin restricciones entre tareas; sin embargo, las alternativas cl\'asicas sin retropropagaci\'on (\textsc{Fa}, \textsc{Dfa}, \textsc{Dtp}, \textsc{Ff}) se degradan dr\'asticamente en Transformers profundos y redes convolucionales residuales.
+Presentamos la \textbf{Propagaci\'on de Objetivos Polar-Woodbury (PWTP, \texttt{v0.1--v0.5.1})}---compuesta por \textbf{Turbo-PWTP}, \textbf{Deep-PWTP}, \textbf{Forward-Only Deep} estrictamente sin lecturas de $W$ (0-$W$) y \textbf{ContinualRGB}---ejecutada globalmente dentro de \texttt{@torch.no\_grad()} con \texttt{requires\_grad=False} en cada par\'ametro (\texttt{loss.backward()} jam\'as se invoca; cero \emph{autograd} verificado incluso bajo \texttt{torch.enable\_grad()}).
+A trav\'es de 13 suites de evaluaci\'on en CPU de consumo (cero GPUs), inicializaciones compartidas bit a bit, paridad estricta de planificaci\'on y Lookahead frente a \texttt{Muon-5NS}, \texttt{AdamW} y \texttt{SGD-Mom} en PyTorch, y \textbf{64 teoremas aut\'onomos en Lean~4.36.0} (0 Mathlib, 0 \texttt{sorryAx}, 0 \texttt{native\_decide}, \texttt{12/12} controles negativos rechazados), establecemos seis hallazgos emp\'iricos verificados:
+\textbf{(1)~Paridad en Transformer Causal 6L de 1{,}01M y Convergencia a 1.000 Pasos:} Bajo paridad estricta de \texttt{inv\_decay}+Lookahead en \textsc{WikiText-2} ($T{=}64$, 30\,s en CPU sin contenci\'on, 3 semillas), \textsf{Exp-TF(A'+B+C+LA)} 0-BP (coseno medio $\cos(W,G) \le 0{,}952$) empata estad\'isticamente en perplejidad con \textsf{Muon-5NS+LA(0.75)} con retropropagaci\'on ($7{,}218 \pm 0{,}118$ vs.\ $7{,}181 \pm 0{,}078$, $\text{IC}_{95}\,[-0{,}0444,{+}0{,}1192]$, 2/3 semillas), gana estrictamente \textbf{3/3 semillas en exactitud} (\textbf{$44{,}56\%$} vs.\ $43{,}86\%$, $\text{LCB}_{95}{=}{+}0{,}46$\,pp) con \textbf{$1{,}19\times$} mayor rendimiento ($130{,}70$ vs.\ $155{,}82$\,ms/paso), supera a \textsf{AdamW+WC+LA} en \textbf{$-2{,}85$\,PPL ($+10{,}55$\,pp)} y converge a \textbf{$5{,}662$\,PPL ($52{,}11\%$)} en 1.000 pasos ($2{,}05$M de tokens).
+\textbf{(2)~Victoria en Tiempo Real en ResNet-8 Profunda y $>80\%$ en CIFAR-10:} Impulsada por 7 kernels Rust NHWC C-ABI multihilo sin dependencias, \textsf{Turbo-ResNet(Spd+OptLA)} 0-BP (\texttt{v0.4} \texttt{gn} $\lambda_{\text{gn}}{=}0{,}75$, $\cos_{\text{b0.c1}}{=}0{,}9737 \le 0{,}975$ en todas las capas convolucionales) ocupa el \textbf{\#1 con $64{,}95\% \pm 0{,}17\%$} en 45\,s de CPU (prueba completa 10K, $144{,}81$\,ms/paso, \textbf{$1{,}41\times$} m\'as r\'apida), venciendo a \textsf{Muon+WC(T=340)+LA(0.032)} emparejado en planificaci\'on por \textbf{$+1{,}95$\,pp} ($\text{LCB}_{95}{=}{+}1{,}37$\,pp, 3/3 semillas) y a \textsf{T=255} por $+2{,}39$\,pp, y alcanza \textbf{$80{,}23\%$} a 1.600 pasos (\textbf{$80{,}28\%$} con \textsf{GGN+4NS}, $+8{,}79\text{--}8{,}84$\,pp sobre \textsf{AdamW+WC+LA} $71{,}44\%$).
+\textbf{(3)~Frontera Pareto Multi-Arquitectura y Escalamiento en Profundidad:} \textsf{Turbo-PWTP} 0-BP logra el \textbf{\#1} en CIFAR-10 CNN de 3 convoluciones ($68{,}27\%$, $+2{,}04$\,pp sobre \textsf{Muon-5NS}; $69{,}88\%$ sin contenci\'on) y Fashion-MNIST ($88{,}23\%$, $3{,}32\times$ m\'as r\'apido), amplifica su margen frente a \textsf{AdamW} de 2L a 6L TF ($+1{,}62 \to +10{,}55$\,pp) y de 3-Conv a 9-Conv ResNet ($+3{,}63 \to +22{,}65$\,pp), y permanece estable entre 10 y 20 capas sin normalizaci\'on ($\kappa{=}1.000$) donde \textsc{Dfa} explota a $>10^7$ MSE.
+\textbf{(4)~Separaci\'on No-Backprop y Forward-Only Deep Estrictamente sin Lectura de $W$:} Al barrer $\lambda_{\text{gn}} \in [0{,}05, 1{,}50]$, supera a \textsf{AdamW} por $>1{,}14$\,PPL incluso en $\cos_{\text{mean3}}{=}0{,}8002$ ($36{,}9^\circ$ respecto a $W^\top$) mientras \textsf{PurePolar} rechazado ($\cos{=}0{,}9810$) empeora la PPL ($7{,}849$); \textsf{FwdOnly-6L(Probe)} aislado 0-$W$ (verificado con corrupci\'on NaN con diferencia $0{,}0$, $\cos\,0{,}0002{\to}0{,}8281$) vence a \textsf{AdamW} a 30\,s ($8{,}667$ vs.\ $9{,}489$) y a 1.000 pasos ($6{,}448$ vs.\ $6{,}486$), y \textsf{FwdOnly-CNN} supera a \textsc{Dfa-CNN} por \textbf{$+29{,}48$\,pp} ($63{,}01\%$ vs.\ $33{,}53\%$).
+\textbf{(5)~Aprendizaje Continuo Incremental por Clase sin Repaso frente a Backprop-ACIL y Backprop-GPM:} La proyecci\'on conjunta $[W\mid b]$ ($Q_{\text{cons}}$) logra \textbf{$76{,}24\%$} en Split-MNIST frente a $19{,}73\%$ de \textsf{AdamW+EWC} ($+56{,}51$\,pp); en Split-CIFAR-10 (0 repaso, sin ID de tarea, 10K prueba), \textsf{ContinualRGB-ALL} 0-BP alcanza \textbf{$58{,}54\%$} en $\lambda{=}0{,}03$ (\textbf{$59{,}02\%$} en $\lambda{=}0{,}01$, $6{,}942$\,MB de estad\'isticas Gram) y \textsf{StemDamp+CosProto} con par\'ametros exactos ($171.290$p) obtiene \textbf{$58{,}03\%$}, igualando o superando a Backprop-ACIL ($57{,}85\%$ \texttt{+V1ZCA}; $57{,}20\%$ \texttt{ms1344}; $41{,}82\%$ \texttt{fc128}) mientras Backprop-GPM colapsa a $17{,}40\%$ CIL ($70{,}82\%$ TIL diagn\'ostico).
+\textbf{(6)~Fronteras Abiertas Honestas:} \textsf{Muon+WC+LA} con retropropagaci\'on lidera a igualdad de pasos ($-0{,}207$\,PPL en 1.000 pasos de TF; $+1{,}90$\,pp en 1.600 pasos de ResNet-8) y en MLPs de 20L sin normalizaci\'on ($0{,}2814$ vs.\ $0{,}3314$ MSE); fallaron las 4 ablaciones de DTP no lineal y \texttt{2NS}; la validaci\'on actual se limita a CPU y $\le 1{,}01$M par\'ametros.
+\end{abstract}
+
+% =============================================================================
+% 1. Introducción
+% =============================================================================
+\section{Introducci\'on}
+\label{sec:intro}
+
+La diferenciaci\'on autom\'atica en modo reverso---la retropropagaci\'on \citep{baur1983complexity,lecun1987modeles}---impulsa el aprendizaje profundo moderno en modelado de lenguaje y visi\'on por computador, pero su estructura computacional impone cuatro limitaciones hist\'oricas:
+(i)~transporte sim\'etrico exacto de pesos ($W_\ell^\top$) entre las rutas directa e inversa;
+(ii)~bloqueo secuencial inverso global a lo largo de la profundidad de la red;
+(iii)~amplificaci\'on cuadr\'atica del condicionamiento espectral $\kappa(W_\ell^\top W_\ell) = \sigma_{\max}^2 / \sigma_{\min}^2$ en arquitecturas profundas mal condicionadas o sin normalizaci\'on; y
+(iv)~sobrescritura sin restricciones de pesos entre tareas que provoca olvido catastr\'ofico casi total en el aprendizaje incremental por clases sin repaso.
+
+D\'ecadas de investigaci\'on sin retropropagaci\'on---incluyendo Alineaci\'on de Retroalimentaci\'on (\textsc{Fa}) \citep{lillicrap2016random}, Alineaci\'on Directa de Retroalimentaci\'on (\textsc{Dfa}) \citep{nokland2016direct}, \emph{Weight Mirroring} \citep{akrout2019deep}, Propagaci\'on de Objetivos y Propagaci\'on de Objetivos Diferencial (\textsc{Dtp}) \citep{bengio2014auto,lee2015difference,meulemans2020theoretical}, Forward-Forward (\textsc{Ff}) \citep{hinton2022forward}, NoProp inspirado en difusi\'on \citep{li2025noprop} y Propagaci\'on de Objetivos por Gradiente Conjugado (\textsc{Cgtp}) \citep{castiglione2026cgtp}---han impulsado el aprendizaje local y biol\'ogicamente plausible, pero rara vez han competido cara a cara en \emph{tiempo real de reloj} contra optimizadores modernos de retropropagaci\'on inspirados en segundo orden como \textsf{AdamW} \citep{loshchilov2019decoupled} y \textsf{Muon} con momento ortogonalizado \citep{jordan2024muon} en Transformers causales multicabeza profundos y redes convolucionales residuales profundas.
+Adem\'as, las afirmaciones emp\'iricas en aprendizaje sin retropropagaci\'on enfrentan dos riesgos metodol\'ogicos recurrentes: (a)~permitir que los operadores de cr\'edito converjan tan cerca de $W^\top$ ($\cos(W,G) \to 1$) que el m\'etodo se convierta en retropropagaci\'on manual encubierta, y (b)~comparar contra l\'ineas base de retropropagaci\'on en desventaja de planificaci\'on de tasa de aprendizaje o hiperpar\'ametros.
+
+En esta monograf\'ia presentamos el marco completo de \textbf{Propagaci\'on de Objetivos Polar-Woodbury (PWTP, \texttt{v0.1--v0.5.1})} (Figura~\ref{fig:arch}), que abarca \textbf{Turbo-PWTP}, \textbf{Deep-PWTP}, \textbf{Pure Forward-Only Deep} estrictamente libre de transporte de pesos y \textbf{ContinualRGB}.
+Cada tensor de par\'ametros se construye con \texttt{requires\_grad=False}, cada paso de entrenamiento se ejecuta globalmente dentro de \texttt{@torch.no\_grad()} (con cero \emph{autograd} verificado incluso dentro de \texttt{torch.enable\_grad()}), cada evaluaci\'on comparte inicializaci\'on bit a bit por semilla con equivalencia directa verificada $<3 \times 10^{-6}$ frente a los modelos de referencia de PyTorch, y todos los competidores con retropropagaci\'on reciben paridad exacta de planificaci\'on y Lookahead.
+Nuestro trabajo establece cinco contribuciones principales:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=2.5pt]
+  \item \textbf{Cr\'edito Gauss--Newton por Cabeza y Grupo de Canales con Curvatura Bilineal Asociativa (\S\ref{sec:arch}):} Sustituimos $W^\top$ crudo y los factores polares globales planos por operadores Gauss--Newton amortiguados por cabeza (\textsf{Head-GN}) y por grupo de canales (\textsf{Group-GN}), $G_h^\top = c_h(W_h W_h^\top + \lambda_h I)^{-1} W_h$, con calibraci\'on de energ\'ia emparejada por alineaci\'on, acoplados a un precondicionador bilineal de Woodbury pre-cacheado asociativo exacto $P_{\text{out}}(dY^\top X)P_{\text{in}}$ y ortogonalizaci\'on qu\'intica Polar Express \citep{amsel2025polarexpress}. Las identidades arquitect\'onicas exactas sin copias m\'as 7 kernels Rust NHWC C-ABI multihilo entregan un rendimiento por paso $1{,}19\text{--}1{,}42\times$ superior al de PyTorch \textsf{Muon-5NS} en CPU de consumo.
+  \item \textbf{Aprendizaje Profundo Puramente Directo sin Lecturas de $W$ (\S\ref{sec:fwdonly}):} Dise\~namos estimadores de covarianza estructuralmente aislados que mantienen cero referencias a $W$ (diferencia $0{,}0$ verificada al corromper los pesos con \texttt{NaN} antes del refresco), estimando cr\'edito Gauss--Newton amortiguado $G_{\text{fwd}}^\top = (\hat{C}_{ZZ}+\lambda I)^{-1}\hat{C}_{HZ}^\top$ estrictamente a partir de activaciones directas y perturbaciones directas contrastivas con calibraci\'on Frobenius directa exacta $\widehat{\|W\|}_F = \sqrt{d_{\text{in}}\tr(\hat{C}_{ZZ})/\tr(\hat{C}_{HH})}$. En un Transformer de 6 capas y 1{,}01M par\'ametros, \textsf{FwdOnly-6L(Probe)} supera a \textsf{AdamW} con retropropagaci\'on tanto en 30\,s de reloj como en 1.000 pasos fijos, y vence a \textsc{Dfa} por $+29{,}48$\,pp en CIFAR-10 CNN.
+  \item \textbf{Aprendizaje Continuo Incremental por Clase sin Repaso mediante Proyecci\'on Conjunta $[W\mid b]$ y ContinualRGB (\S\ref{sec:continual}):} Extender la consolidaci\'on en espacio nulo conjunto peso-sesgo ($Q_{\text{cons}}$, logrando $76{,}24\%$ en Split-MNIST frente a $19{,}73\%$ de \textsf{AdamW+EWC}) a im\'agenes RGB naturales mediante un tallo V1 Gabor-ZCA no supervisado en Tarea~1, prototipos \emph{ridge} recursivos multiescala normalizados en L2 ($D{=}1.344$, $6{,}942$\,MB FP32, 0 im\'agenes crudas) y ramas din\'amicas autocontroladas de suma cero rompe la barrera incremental por clase en Split-CIFAR-10 ($17{,}87\% \to \mathbf{58{,}54\%}$ en $\lambda{=}0{,}03$, $\mathbf{59{,}02\%}$ en $\lambda{=}0{,}01$), igualando o superando a Backprop-ACIL \citep{zhuang2022acil} y diagnosticando por qu\'e Backprop-GPM \citep{saha2021gradient} falla en CIL de cabeza \'unica pese a retener $70{,}82\%$ en TIL diagn\'ostico.
+  \item \textbf{64 Teoremas Verificados por M\'aquina en Lean~4.36.0 Aut\'onomo (\S\ref{sec:lean}):} A lo largo de cuatro m\'odulos de prueba sin Mathlib (\texttt{WTP.lean}, \texttt{WTP\_Modern.lean}, \texttt{WTP\_Deep.lean}, \texttt{WTP\_SwarmExp.lean}), el n\'ucleo puro de Lean~4.36.0 verifica 64 teoremas con cero \texttt{sorryAx}, cero \texttt{native\_decide}, cero advertencias y \texttt{12/12} controles negativos falsificados intencionalmente rechazados.
+  \item \textbf{Auditor\'ia de Paridad Estricta de Planificaci\'on y Reporte Transparente de Fronteras (\S\ref{sec:setup}--\S\ref{sec:limitations}):} En 13 suites de evaluaci\'on---incluyendo paridad estricta de planificaci\'on y Lookahead sin contenci\'on (Bench~13), curvas multi-\'epoca de 1.000 pasos en Transformer y 1.600 pasos ($80{,}23\text{--}80{,}28\%$) en ResNet-8, barridos continuos $\lambda_{\text{gn}} \leftrightarrow \cos(W,G)$, escalamiento de 2L a 20L y duelos frente a ACIL/GPM---reportamos tanto las victorias en tiempo real como los resultados negativos exactos (brechas a igualdad de pasos frente a \textsf{Muon+WC+LA}, fallos de DTP no lineal y \texttt{2NS}, deriva a 20L sin normalizaci\'on y escala CPU $\le 1{,}01$M).
+\end{enumerate}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig1_architecture_overview.pdf}
+  \caption{Arquitectura unificada de \pwtp{} (\texttt{v0.1--v0.5.1}) sin retropropagaci\'on: Pilar~1 (N\'ucleo 0-BP: cr\'edito Head-GN / Group-GN, curvatura bilineal de Woodbury pre-cacheada asociativa, Polar Express y 7 kernels Rust NHWC C-ABI sin dependencias), Pilar~2 (sondas de covarianza en l\'inea Forward-Only Deep 0-$W$ y ContinualRGB sin repaso), Pilar~3 (benchmarks de paridad estricta de planificaci\'on y Lookahead frente a PyTorch \textsf{Muon-5NS}, \textsf{AdamW}, \textsf{SGD}, Backprop-ACIL y Backprop-GPM) y Pilar~4 (64 demostraciones aut\'onomas en Lean~4.36.0, 0 \texttt{sorryAx}, 12/12 controles negativos rechazados).}
+  \label{fig:arch}
+\end{figure}
+
+% =============================================================================
+% 2. Trabajo Relacionado
+% =============================================================================
+\section{Trabajo Relacionado}
+\label{sec:related}
+
+\pwtp{} conecta cuatro l\'ineas establecidas de investigaci\'on sometiendo cada afirmaci\'on a evaluaci\'on con paridad estricta de planificaci\'on y verificaci\'on formal mecanizada:
+
+\paragraph{Propagaci\'on de Objetivos, Alineaci\'on de Retroalimentaci\'on y Aprendizaje Local Directo.}
+La diferenciaci\'on autom\'atica en modo reverso \citep{baur1983complexity} ofrece gradientes exactos por regla de la cadena, mientras que la Propagaci\'on de Objetivos \citep{lecun1987modeles,bengio2014auto} asigna objetivos virtuales de activaci\'on hacia atr\'as mediante inversas locales aproximadas.
+\citet{lee2015difference} introdujeron la Propagaci\'on de Objetivos Diferencial (\textsc{Dtp}) para cancelar el sesgo de reconstrucci\'on inversa en el punto fijo, y \citet{meulemans2020theoretical} unificaron la propagaci\'on de objetivos idealizada con la optimizaci\'on de Gauss--Newton.
+Avances recientes incluyen la Propagaci\'on de Objetivos por Gradiente Conjugado con regi\'on de confianza (\textsc{Cgtp}) \citep{castiglione2026cgtp}, que conecta subproblemas locales de objetivos con K-FAC en MLPs, y NoProp \citep{li2025noprop}, que sustituye pases secuenciales por bloques locales de eliminaci\'on de ruido tipo difusi\'on.
+De forma ortogonal, el aprendizaje libre de transporte de pesos comenz\'o con \emph{Feedback Alignment} \citep{lillicrap2016random} y \emph{Direct Feedback Alignment} (\textsc{Dfa}) \citep{nokland2016direct}, avanz\'o mediante \emph{Weight Mirroring} \citep{akrout2019deep} con alineaci\'on por perturbaciones isotr\'opicas, y se ampli\'o con Forward-Forward (\textsc{Ff}) \citep{hinton2022forward}.
+Deep-\pwtp{} parte directamente del enfoque Gauss--Newton amortiguado de \citet{meulemans2020theoretical}, extendi\'endolo a atenci\'on multicabeza (\textsf{Head-GN}) y convoluciones agrupadas (\textsf{Group-GN}), mientras que nuestros estimadores \textsf{FwdOnly} generalizan la alineaci\'on impulsada por perturbaciones \citep{akrout2019deep} a la inversi\'on Gauss--Newton de covarianzas con calibraci\'on Frobenius directa exacta en Transformers de 6 capas y CNNs 2D.
+
+\paragraph{Precondicionamiento de Segundo Orden, Ortogonalizaci\'on Espectral y Lookahead.}
+La Curvatura Aproximada Factorizada por Kronecker (K-FAC) \citep{martens2015optimizing} y Shampoo \citep{gupta2018shampoo} precondicionan actualizaciones mediante factores bilaterales de curvatura a un alto costo de inversi\'on matricial, mientras \textsf{AdamW} \citep{loshchilov2019decoupled} aplica escalado diagonal de segundo momento con decaimiento de pesos desacoplado y Lookahead \citep{zhang2019lookahead} estabiliza trayectorias interpolando pesos lentos cada $k$ pasos r\'apidos.
+Recientemente, \textsf{Muon} \citep{jordan2024muon} demostr\'o una fuerte aceleraci\'on en matrices 2D ocultas mediante 5 iteraciones qu\'inticas de Newton--Schulz sobre momento de Nesterov, y \citet{amsel2025polarexpress} formalizaron planificaciones polin\'omicas minimax-\'optimas (\emph{Polar Express}) para calcular factores polares matriciales.
+\pwtp{} combina una aproximaci\'on bilateral asociativa de Woodbury de rango $r$ pre-cacheada ($O(d_{\text{out}}d_{\text{in}}r)$ en dos llamadas BLAS \texttt{addmm}) con 1--4 iteraciones Polar Express bajo asignaci\'on de cr\'edito con cero \emph{autograd}, y otorga a PyTorch \textsf{Muon-5NS} exactamente el mismo Lookahead y planificaci\'on coseno en todas las auditor\'ias de paridad.
+
+\paragraph{Aprendizaje Continuo sin Repaso.}
+La Consolidaci\'on El\'astica de Pesos (\textsc{Ewc}) \citep{kirkpatrick2017overcoming} penaliza la deriva a lo largo de coordenadas diagonales de Fisher, pero colapsa en evaluaci\'on incremental por clases con cabeza \'unica sin IDs de tarea.
+\emph{Orthogonal Weights Modification} (\textsc{Owm}) \citep{zeng2019continual} y \emph{Gradient Projection Memory} (\textsc{Gpm}) \citep{saha2021gradient} proyectan actualizaciones ortogonalmente a subespacios de activaci\'on pasados, mientras \emph{Analytic Class-Incremental Learning} (\textsc{Acil}) \citep{zhuang2022acil} congela una red troncal base y actualiza clasificadores de m\'inimos cuadrados recursivos (RLS) en forma cerrada con memorizaci\'on exacta y cero almacenamiento de im\'agenes crudas.
+Nuestro \textsf{ContinualRGB} integra proyecci\'on ortogonal conjunta $[W\mid b]$, un tallo V1-ZCA no supervisado en Tarea~1, prototipos RLS multiescala ($D{=}1.344$) y ramas din\'amicas autocontroladas de deriva cero entrenadas sin retropropagaci\'on, evaluado cara a cara frente a Backprop-ACIL y Backprop-GPM.
+
+\paragraph{Ingenier\'ia de Kernels en CPU y Verificaci\'on Mecanizada.}
+Lograr paridad real de reloj frente al motor \emph{autograd} en C++ oneDNN/MKL de PyTorch exige eliminar sobrecarga de despacho en Python y transposiciones redundantes; Deep-\pwtp{} acopla identidades exactas de convoluci\'on y atenci\'on sin copias con 7 kernels Rust NHWC C-ABI multihilo sin dependencias.
+Finalmente, los 64 teoremas algebraicos que rigen la inversi\'on de Woodbury, la compresi\'on de condici\'on \textsf{Head-GN}, los jacobianos causales Softmax de suma cero, el olvido cero en \texttt{im2col}, la identificaci\'on de covarianza 0-$W$, la expansi\'on din\'amica sin deriva y los puntos fijos de DTP est\'an verificados mec\'anicamente en Lean~4 aut\'onomo \citep{demoura2021lean4}.
+
+% =============================================================================
+% 3. Arquitectura y Fundamentos Matemáticos
+% =============================================================================
+\section{Arquitectura y Fundamentos Matem\'aticos}
+\label{sec:arch}
+
+Consid\'erese una red de $L$ capas con aplicaciones afines o convolucionales $z_\ell = W_\ell x_\ell + b_\ell$ y no linealidades $h_\ell = \phi_\ell(z_\ell)$.
+Cada tensor de par\'ametros posee \texttt{requires\_grad=False} y todo c\'omputo se ejecuta dentro de \texttt{@torch.no\_grad()}.
+Partiendo del desplazamiento superior de p\'erdida $dY_L = \frac{1}{N}(\operatorname{softmax}(\text{logits}) - \mathbf{1}_y)$, \pwtp{} propaga objetivos locales hacia abajo mediante operadores de cr\'edito no transpuestos $G_\ell \neq W_\ell^\top$, calcula gradientes locales de par\'ametros $g_{W,\ell}$, los precondiciona con curvatura de Woodbury asociativa de rango bajo y aplica actualizaciones ortogonalizadas Polar Express.
+
+\subsection{Asignaci\'on de Cr\'edito Gauss--Newton por Cabeza y Grupo de Canales}
+\label{sec:head_gn}
+Un propagador polar global $G_\ell = \Polar(W_\ell)^\top$ lleva todos los valores singulares activos a la unidad, impidiendo el desvanecimiento exponencial en profundidad ($1^L{=}1$).
+No obstante, en Transformers entrenados de 2 capas medimos una severa anisotrop\'ia en la salida de atenci\'on ($\sigma_{\max}/\sigma_{\min} = 2.553{,}7$ en \texttt{blk1.o} tras 200 pasos): un mapa polar global aplana las cabezas especializadas, perjudicando la perplejidad frente a retropropagaci\'on, mientras que usar $W_\ell^\top$ crudo revertir\'ia a retropropagaci\'on.
+
+\textbf{Deep-PWTP} resuelve esto mediante \emph{Gauss--Newton Amortiguado por Cabeza} (\textsf{Head-GN}) para cada cabeza de atenci\'on $h \in \{1,\dots,H\}$.
+Particionando $W_q, W_k, W_v \in \R^{D \times D}$ en bloques de filas $W_h \in \R^{d_h \times D}$ y $W_o \in \R^{D \times D}$ en bloques de columnas $W_h \in \R^{D \times d_h}$ ($d_h = D/H$), cada partici\'on ($d_{\text{small}} \le d_{\text{large}}$) forma:
+\begin{equation}
+  G_{\text{raw},h}^\top = \bigl(W_h W_h^\top + \lambda_h I\bigr)^{-1} W_h,
+  \qquad
+  \lambda_h = \lambda_{\text{gn}} \cdot \frac{1}{d_{\text{small}}} \tr\!\bigl(W_h W_h^\top\bigr),
+  \label{eq:head_gn}
+\end{equation}
+calculada mediante Cholesky en lote cada $r_{\text{inv}}$ pasos (\texttt{inv\_refresh=3} en \textsf{Exp-TF}).
+Espectralmente, \eqref{eq:head_gn} transforma $\sigma_i \mapsto \sigma_i / (\sigma_i^2 + \lambda_h)$, comprimiendo estrictamente los n\'umeros de condici\'on intracabeza respecto a $W_h^\top$ (Teorema~\ref{thm:head_gn}) mientras mantiene un coseno medio no-backprop $\cos_{\text{all}}(W,G) \le 0{,}955$ con $\lambda_{\text{gn}}{=}0{,}75$ por defecto (y hasta $\cos_{\text{mean3}}{=}0{,}800$, un \'angulo de $36{,}9^\circ$ respecto a $W^\top$, con $\lambda_{\text{gn}}{=}0{,}05$).
+
+\paragraph{Calibraci\'on de Energ\'ia por Alineaci\'on y Group-GN por Canales.}
+El reescalado escalar por partici\'on $G_h^\top = c_h G_{\text{raw},h}^\top$ deja estrictamente invariante a $\cos(W_h, G_h)$ mientras evita la atenuaci\'on geom\'etrica de se\~nal $\cos(W,G)^L$ en profundidad.
+En lugar de igualar normas de Frobenius ($c_{\text{fro},h} = \|W_h\|_F / \|G_{\text{raw},h}\|_F$ en \texttt{v0.4}), \textsf{Exp-TF} aplica \emph{calibraci\'on emparejada por alineaci\'on} (\texttt{align\_match}), imponiendo $\ip{W_h}{G_h} = \|W_h\|_F^2$:
+\begin{equation}
+  c_h = \operatorname{clip}\!\left(\frac{\|W_h\|_F^2}{\max(\ip{W_h}{G_{\text{raw},h}}, 10^{-12})},\; 0{,}95\,c_{\text{fro},h},\; 1{,}28\,c_{\text{fro},h}\right).
+  \label{eq:align_match}
+\end{equation}
+Para filtros convolucionales 2D desplegados $W_{\text{2d}} \in \R^{C_{\text{out}} \times (C_{\text{in}} k^2)}$, \textsf{Group-GN} aplica \eqref{eq:head_gn} sobre $g{=}4$ grupos de salida ($\lambda_{\text{gn}}{=}0{,}35$, reduciendo $16\times$ el costo de inversi\'on Gram); tambi\'en evaluamos \texttt{gn} sin agrupar inalterado de \texttt{v0.4} ($\lambda_{\text{gn}}{=}0{,}75$), que mantiene cada una de las capas convolucionales de ResNet-8 estrictamente por debajo de $\cos \le 0{,}975$ ($\cos_{\text{b0.c1}}{=}0{,}9737$ a 45\,s; $0{,}9616$ a 1.600 pasos).
+
+\subsection{Sinergia de Woodbury Bilateral Asociativo Pre-Cacheado y Polar Express}
+\label{sec:woodbury}
+Para capturar la curvatura bilateral de Kronecker $P_{\text{out}} = (\Sigma_{dY}+\lambda_{\text{out}}I)^{-1/2}$ y $P_{\text{in}} = (\Sigma_X+\lambda_{\text{in}}I)^{-1}$ sin inversi\'on matricial densa, \pwtp{} mantiene bosquejos ortonormales de subespacio de rango $r$, $(Q_{\text{in}}, s_{\text{in}})$ y $(Q_{\text{out}}, s_{\text{out}})$ ($r \in \{16, 20, 32\}$), actualizados por EMA con iteraci\'on de potencias QR aleatorizada cada $16\text{--}32$ pasos.
+Empleando la identidad asociativa exacta
+\begin{equation}
+  \bigl(dY\,P_{\text{out}}\bigr)^\top \bigl(X\,P_{\text{in}}\bigr) \;=\; P_{\text{out}}\,\bigl(dY^\top X\bigr)\,P_{\text{in}},
+  \label{eq:woodbury_assoc}
+\end{equation}
+pre-cacheamos factores de rango bajo $U_{\text{in}} = Q_{\text{in}}\operatorname{diag}\!\bigl(\frac{s_{\text{in}}}{\lambda_{\text{in}}+s_{\text{in}}}\bigr)$ y $U_{\text{out}} = Q_{\text{out}}\operatorname{diag}\!\bigl(1 - \sqrt{\frac{\lambda_{\text{out}}}{\lambda_{\text{out}}+s_{\text{out}}}}\bigr)$ con normalizadores de referencia $\alpha_{\text{in}}, \alpha_{\text{out}}$.
+Aplicar \emph{ambos} precondicionadores de curvatura a $g_W = dY^\top X$ se reduce a dos llamadas BLAS \texttt{addmm} de costo $O(d_{\text{out}} d_{\text{in}} r)$ ($0{,}80$\,ms en total en las 13 proyecciones del Transformer de 2 capas):
+\begin{equation}
+  \tilde{g}_W^{(1)} = \alpha_{\text{in}}\bigl(g_W - (g_W U_{\text{in}})Q_{\text{in}}^\top\bigr),
+  \qquad
+  \tilde{g}_W = \alpha_{\text{out}}\bigl(\tilde{g}_W^{(1)} - U_{\text{out}}(Q_{\text{out}}^\top \tilde{g}_W^{(1)})\bigr).
+  \label{eq:woodbury_apply}
+\end{equation}
+En bloques de pesos 2D/4D ocultos (cuando $Q_{\text{cons}}$ de aprendizaje continuo est\'a inactivo), formamos el momento de Nesterov $V_{\text{nes}} = \tilde{g}_W + \beta v_W$ y ejecutamos $K \in \{1,2,3,4\}$ iteraciones qu\'inticas de Newton--Schulz / Polar Express \citep{jordan2024muon,amsel2025polarexpress} sobre $X_0 = V_{\text{nes}}/(\|V_{\text{nes}}\|_F+\epsilon)$ (transpuesto si $d_{\text{out}}>d_{\text{in}}$):
+\begin{equation}
+  A_k = X_k X_k^\top, \qquad X_{k+1} = 3{,}4445\,X_k + \bigl(-4{,}7750\,A_k + 2{,}0315\,A_k^2\bigr)X_k,
+  \label{eq:polar_express}
+\end{equation}
+con escalado de forma $\sqrt{\max(1, d_{\text{out}}/d_{\text{in}})}$ y decaimiento de pesos desacoplado.
+Como Woodbury pre-blanquea el espectro de la actualizaci\'on, bastan $1\text{--}2$ iteraciones en CNNs/MLPs poco profundas y $3\text{--}4$ igualan o superan a \textsf{Muon} de 5 iteraciones en Transformers y ResNets profundos.
+Los \emph{embeddings} dispersos \emph{one-hot} y las cabezas de salida emplean \textsf{LocalRMS} diagonal sin \emph{autograd}.
+El Lookahead r\'apido-lento \citep{zhang2019lookahead} interpola los pesos lentos cada $k{=}6$ pasos ($\alpha \in \{0{,}60, 0{,}75\}$), y el Benchmark~13 otorga exactamente la misma planificaci\'on y Lookahead a cada l\'inea base con retropropagaci\'on.
+
+\subsection{Identidades Arquitect\'onicas sin Copias y Kernels Rust NHWC C-ABI}
+\label{sec:rust_ops}
+Para alcanzar aceleraciones reales de reloj en CPU frente al motor \emph{autograd} oneDNN/MKL de PyTorch sin aproximaciones matem\'aticas, \textsf{Turbo-PWTP} y \textsf{Deep-PWTP} explotan cuatro optimizaciones exactas de sistemas (resumidas en el Algoritmo~\ref{alg:deep_pwtp}):
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Convoluciones 2D sin Copias:} Los gradientes de pesos se calculan directamente mediante \texttt{F.conv2d} de MKL sobre vistas transpuestas lote/canal (hibridado con \texttt{im2col+addmm} en NHWC para $H \ge 16$), la propagaci\'on de cr\'edito sustituye \texttt{conv\_transpose2d} lento por \texttt{F.conv2d} exacto con kernel invertido ($G_{\text{flip}}^\top$), y la conmutatividad exacta $\MaxPool(\LeakyReLU(z)) = \LeakyReLU(\MaxPool(z))$ recorta $4\times$ la compuerta de activaci\'on (reduciendo la latencia de CIFAR-10 3-Conv de $58{,}52$ a $25{,}26\text{--}29{,}65$\,ms/paso).
+  \item \textbf{Atenci\'on Causal Fusionada y Jacobianos Locales:} Las matrices empaquetadas $W_{\text{qkv}}, G_{\text{qkv}} \in \R^{3D\times D}$ ejecutan el paso directo, el cr\'edito ($dQKV\,G_{\text{qkv}}$) y los gradientes de pesos ($dQKV^\top x_{n1}$) en una sola llamada \texttt{sgemm}; el Softmax causal usa el jacobiano local exacto de suma cero $dS = A\odot(dA - \sum_j A_j dA_j)/\sqrt{d_h}$ (Teorema~\ref{thm:softmax}), y RMSNorm emplea $dX = r(dY - \frac{1}{D}\ip{dY}{\hat{x}}\hat{x})$.
+  \item \textbf{Estabilizaci\'on de Ganancia en Profundidad (\textsf{WTPDepthBalanced}):} En MLPs de 10--20 capas sin normalizaci\'on con $\LeakyReLU(0{,}2)$, normalizar el cr\'edito compuerteado $dZ_\ell$ de cada capa por $\sqrt{\operatorname{media}(\text{slope}_\ell^2)}$ elimina la atenuaci\'on geom\'etrica $0{,}721^L$ sin BatchNorm ni conexiones residuales.
+  \item \textbf{7 Kernels Rust NHWC C-ABI Multihilo (\texttt{resnet\_ops.rs}):} El entrenamiento de ResNet-8 en formato \texttt{channels\_last} (NHWC) de extremo a extremo despacha 7 kernels en Rust sin dependencias sobre un grupo persistente de hilos \texttt{Condvar} ($\approx 5\,\mu$s de despacho, 852 l\'ineas, Ap\'endice~\ref{app:rust}): Channel-RMSNorm + LeakyReLU directo fusionado, Channel-RMSNorm + suma residual directa fusionada, MaxPool2$\times$2 + LeakyReLU fusionado con \'indices locales \texttt{u8} ($8\times$ menos ancho de banda de \'indices que \texttt{i64}), LeakyReLU + MaxUnpool2$\times$2 inverso fusionado, compuerta LeakyReLU + proyecci\'on Channel-RMSNorm + acumulaci\'on en registro de $g_b$ en una sola pasada en pila, \texttt{im2col} $3{\times}3$ NHWC por filas contiguas y compuerta plana LeakyReLU.
+\end{itemize}
+
+\begin{algorithm}[t]
+\caption{Un Paso de Entrenamiento de Deep-\pwtp{} (\textsf{Exp-TF} / \textsf{Turbo-ResNet}, Cero Autograd)}
+\label{alg:deep_pwtp}
+\small
+\begin{algorithmic}[1]
+\Require Mini-lote $(x, y)$, paso $t$, par\'ametros $\{W_\ell, b_\ell\}$ con \texttt{requires\_grad=False}, cr\'edito cacheado $\{G_\ell^\top\}$, Woodbury cacheado $\{U_{\text{in},\ell}, Q_{\text{in},\ell}, U_{\text{out},\ell}, Q_{\text{out},\ell}\}$, planificaci\'on $\eta_t$, Lookahead $(k, \alpha)$.
+\State \textbf{Contexto:} Ejecutar globalmente en \texttt{@torch.no\_grad()} (afirmar $\neg\texttt{torch.is\_grad\_enabled()}$).
+\State \textbf{Pase directo:} Calcular \emph{logits} $\hat{y}$ y guardar entradas locales $x_\ell$, $r_\ell$ y m\'ascaras (ops fusionados Rust NHWC en ResNet-8).
+\State \textbf{Objetivo superior:} $dY_L \leftarrow \frac{1}{N}(\operatorname{softmax}(\hat{y}) - \mathbf{1}_y)$.
+\For{$\ell = L, L-1, \dots, 1$}
+  \State Calcular $g_{W,\ell} \leftarrow dY_\ell^\top x_\ell$ local (o \texttt{conv2d} NHWC/MKL sin copias).
+  \If{$Q_{\text{cons},\ell} \neq \varnothing$} \Comment{Proyecci\'on en espacio nulo para aprendizaje continuo}
+    \State $[g_{W,\ell} \mid g_{b,\ell}] \leftarrow [g_{W,\ell} \mid g_{b,\ell}](I - Q_{\text{cons},\ell} Q_{\text{cons},\ell}^\top)$.
+  \EndIf
+  \If{$t \bmod r_{\text{sketch}} = 0$ o $t \le 2$}
+    \State Refrescar bosquejos de subespacio de rango $r$ y pre-cachear $U_{\text{in},\ell}, U_{\text{out},\ell}$.
+  \EndIf
+  \State Aplicar Woodbury bilateral asociativo $\tilde{g}_{W,\ell} \leftarrow P_{\text{out},\ell}\,g_{W,\ell}\,P_{\text{in},\ell}$ mediante \eqref{eq:woodbury_apply}.
+  \State Actualizar $W_\ell$ v\'ia Nesterov + Polar Express de $K$ pasos \eqref{eq:polar_express} (bloques ocultos) o \textsf{LocalRMS} (\emph{embeddings}/cabeza).
+  \State Propagar objetivo $dX_\ell \leftarrow dY_\ell\,G_\ell^\top$ (sin usar nunca $W_\ell^\top$) y aplicar jacobiano local exacto (RMSNorm / LeakyReLU / Softmax causal / GAP / atajo residual).
+\EndFor
+\If{$t \bmod r_{\text{inv}} = 0$}
+  \State Refrescar $\{G_\ell^\top\}$ v\'ia Cholesky en lote \textsf{Head-GN} / \textsf{Group-GN} \eqref{eq:head_gn}--\eqref{eq:align_match} (o \textsf{FwdOnly} 0-$W$ \eqref{eq:fwdonly_gn}).
+\EndIf
+\If{Lookahead activo y $t \bmod k = 0$}
+  \State $\theta_{\text{slow}} \leftarrow \theta_{\text{slow}} + \alpha(\theta_{\text{fast}} - \theta_{\text{slow}})$; $\theta_{\text{fast}} \leftarrow \theta_{\text{slow}}$.
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Aprendizaje Profundo Puramente Directo (Cero Backprop, Cero Lecturas de \texorpdfstring{$W$}{W})}
+\label{sec:fwdonly}
+Aunque el operador Gauss--Newton amortiguado $G_\ell \neq W_\ell^\top$ no es retropropagaci\'on, calcular \eqref{eq:head_gn} a\'un inspecciona la matriz local de pesos $W_\ell$.
+Para eliminar \emph{por completo el transporte de pesos}, nuestros estimadores de covarianza \textsf{FwdOnly} (\texttt{\_FwdOnlyCovEstimator}) mantienen \emph{cero punteros o referencias a $W_\ell$}---un invariante arquitect\'onico auditado corrompiendo $W_\ell$ con \texttt{NaN} inmediatamente antes de \texttt{refresh\_G\_fwd()} y verificando una diferencia de $0{,}0$.
+Dadas \'unicamente activaciones directas centradas $(H, Z)$ y (en modo \textsf{Probe}) pares de perturbaci\'on directa contrastiva $(E, \Delta Z_p)$ evaluados estrictamente a trav\'es del mapa directo de la capa $\text{forward}(H_{\text{sub}}+\sigma E) - \text{forward}(H_{\text{sub}})$, el estimador rastrea covarianzas EMA corregidas por sesgo $(\hat{C}_{HZ}, \hat{C}_{ZZ})$ y la traza de entrada $\tr(\hat{C}_{HH})$ para formar:
+\begin{equation}
+  G_{\text{fwd,raw}}^\top = \bigl(\hat{C}_{ZZ} + \lambda I\bigr)^{-1} \hat{C}_{HZ}^\top,
+  \quad
+  \widehat{\|W\|}_F = \sqrt{\frac{d_{\text{in}}\,\tr(\hat{C}_{ZZ})}{\tr(\hat{C}_{HH}) + \epsilon}},
+  \quad
+  G_{\text{fwd}}^\top = \frac{\widehat{\|W\|}_F}{\|G_{\text{fwd,raw}}^\top\|_F + \epsilon}\, G_{\text{fwd,raw}}^\top.
+  \label{eq:fwdonly_gn}
+\end{equation}
+El Teorema~\ref{thm:fwdonly_energy} demuestra que $\widehat{\|W\|}_F = \|W\|_F$ \emph{id\'enticamente} para activaciones isotr\'opicas sin leer jam\'as $W$.
+La estimaci\'on de covarianza agrupada por filas en $Q, K, V$ y la correcci\'on de varianza de entrada por cabeza en $O$ escalan limpiamente \textsf{FwdOnly-6L(Probe)} a Transformers de 6 capas y 1{,}01M de par\'ametros.
+
+\subsection{Aprendizaje Continuo sin Repaso: Proyecci\'on Conjunta \texorpdfstring{$[W\mid b]$}{[W|b]} y ContinualRGB}
+\label{sec:continual}
+Proyectar \'unicamente los gradientes de pesos deja desprotegida la deriva del sesgo ($\Delta b \neq 0$).
+Nuestra consolidaci\'on continua construye una base ortonormal $Q_{\text{cons}} \in \R^{(d_{\text{in}}+1)\times r_c}$ sobre entradas aumentadas $[X\mid \mathbf{1}]$---insertando primero la direcci\'on media $[\mu, 1]$, seguida por los vectores singulares dominantes del residuo centrado hasta el $95\%$ de energ\'ia---y proyecta las actualizaciones conjuntas $[g_W \mid g_b](I - Q_{\text{cons}}Q_{\text{cons}}^\top)$, imponiendo $\Delta W v + \Delta b = 0$ (verificado hasta $1{,}19\times 10^{-7}$ en \texttt{Conv2d}).
+
+En Split-CIFAR-10 RGB natural (5 tareas $\times$ 2 clases, cabeza \'unica de 10 clases, sin ID de tarea en evaluaci\'on, 0 repaso), la proyecci\'on ingenua falla porque \texttt{Conv1} abarca solo $3{\times}3{\times}3 = 27$ dimensiones de parche compartidas por todas las fotograf\'ias naturales, generando deriva de filtros y sesgo de recencia en entrop\'ia cruzada.
+\textbf{ContinualRGB} (con retroalimentaci\'on honesta Polar+FA donde $\cos(W,G) \le 0{,}88$ por construcci\'on) supera este obst\'aculo mediante tres mecanismos 0-BP y sin repaso:
+(1)~\textbf{\textsf{StemDamp}}: sustituye \texttt{Conv1} al inicializar Tarea~1 por 24 filtros anal\'iticos RGB Gabor/borde $\times$ oponentes de color blanqueados con el ZCA $27{\times}27$ de parches de Tarea~1 \'unicamente (no supervisado, 0 etiquetas), congela la red troncal base tras Tarea~1 al acoplarse con \textsf{CosProto} y desactiva pasos polares cuando $Q_{\text{cons}}$ est\'a activo;
+(2)~\textbf{\textsf{CosProto}}: calcula prototipos \emph{ridge} recursivos en forma cerrada $W_{\text{cls}} = (\Sigma + \lambda\tr(\Sigma)I)^{-1}M$ sobre caracter\'isticas multiescala normalizadas en L2 $u(x) = \operatorname{norm}([\GAP_4(\text{Conv2})\mid \operatorname{flat}(\text{Conv3})\mid h_1]) \in \R^{1344}$, almacenando solo estad\'isticas acumuladas de segundo orden ($1.819.786$ flotantes $= 6{,}942$\,MB FP32, \emph{cero im\'agenes crudas}); y
+(3)~\textbf{\textsf{DynExpand}}: a\~nade una rama liviana de contraste 0-BP ($+35.162$ par\'ametros/rama; 4 ramas totales: $171.290 \to 311.938$ par\'ametros) por cada tarea posterior sin tocar los pesos base (deriva base exactamente cero), controlada estrictamente por la masa softmax del propio modelo base sobre las clases de esa tarea (cero ID de tarea).
+
+% =============================================================================
+% 4. Verificación Formal en Lean 4 Autónomo
+% =============================================================================
+\section{Verificaci\'on Formal en Lean~4 Aut\'onomo}
+\label{sec:lean}
+
+Cada invariante algebraico central de \pwtp{}, Modern \pwtp{}, Deep-\pwtp{}, identificaci\'on Forward-Only, expansi\'on din\'amica sin deriva y consistencia de punto fijo de DTP est\'a verificado mec\'anicamente en \textbf{Lean~4.36.0 aut\'onomo} \citep{demoura2021lean4} sobre aritm\'etica exacta de enteros y naturales (\textbf{0 Mathlib}, \textbf{0 \texttt{sorryAx}}, \textbf{0 \texttt{native\_decide}}, \textbf{0 advertencias}).
+Cada teorema se audita mediante comprobaciones expl\'icitas de \texttt{\#print axioms}, confirmando dependencia exclusiva en axiomas est\'andar de Lean (\texttt{propext}, \texttt{Quot.sound} y opcionalmente \texttt{Classical.choice}).
+Para garantizar la no vacuidad, \textbf{12 archivos de control negativo falsificados intencionalmente} (\texttt{NegControl*.lean}) violan hip\'otesis esenciales y son \textbf{rechazados 12/12} por el n\'ucleo de Lean~4 (\texttt{exit=1}).
+La Tabla~\ref{tab:lean} y la Figura~\ref{fig:lean4} resumen el corpus de 64 teoremas (el inventario completo de los 64 identificadores se presenta en el Ap\'endice~\ref{app:lean}).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccc>{\raggedright\arraybackslash}p{8.6cm}@{}}
+\toprule
+\textbf{Archivo de Prueba} & \textbf{Total} & \textbf{Princ.} & \textbf{Ctrl.\ Neg.} & \textbf{Invariantes Certificados por M\'aquina (0 Mathlib $\cdot$ 0 \texttt{sorryAx} $\cdot$ 0 \texttt{native\_decide})} \\
+\midrule
+\texttt{WTP.lean} & 19 & 10 & 4/4 rech. & \texttt{wtp\_woodbury\_exact\_left/right\_inverse}, \texttt{wtp\_woodbury\_orthogonal\_pass\_through}, \texttt{wtp\_woodbury\_sketch\_suppression}, $\kappa_{\text{WTP}} < \kappa_{\text{BP}}$, ganancia polar unitaria $1^L{=}1$, descenso estricto alineado, costo de rango bajo $2dr{+}r^2 < d^2$. \\
+\texttt{WTP\_Modern.lean} & 11 & 5 & 3/3 rech. & \texttt{wtp\_residual\_polar\_never\_vanishes} ($(1{+}\alpha g)^L \ge 1$), \texttt{wtp\_residual\_polar\_step\_bounded}, \texttt{wtp\_attention\_softmax\_zero\_sum}, \texttt{wtp\_attention\_constant\_shift\_annihilated}, \texttt{wtp\_conv2d\_orthogonal\_zero\_forgetting}. \\
+\texttt{WTP\_Deep.lean} & 8 & 8 & 3/3 rech. & \texttt{head\_aware\_preserves\_head\_hierarchy}, \texttt{head\_aware\_exact\_ratio\_invariance}, \texttt{head\_gn\_strictly\_compresses\_condition\_ratio}, cota inferior de Bernoulli $1{+}Lg \le (1{+}g)^L$, conservaci\'on exacta del producto interno GAP, aditividad de cr\'edito residual. \\
+\texttt{WTP\_SwarmExp.lean} & 26 & 11 & 2/2 rech. & \'Algebra matricial finita $m{\times}n$ en \texttt{Int} (15 lemas), \texttt{fwd\_only\_exact\_right\_inverse} ($WG_{\text{fwd}}{=}\det\cdot I$, 0 lecturas de $W$), \texttt{fwd\_only\_frobenius\_energy\_calibration}, \texttt{dynamic\_expansion\_post\_update\_zero\_drift}, crecimiento de rango, \texttt{dtp\_exact\_fixed\_point\_zero\_shift}. \\
+\midrule
+\textbf{Total} & \textbf{64} & \textbf{34} & \textbf{12/12 rech.} & \textbf{4 suites aut\'onomas en Lean~4.36.0 $\cdot$ 0 advertencias $\cdot$ 0 axiomas propios} \\
+\bottomrule
+\end{tabular}
+\caption{Registro completo de verificaci\'on formal mecanizada a trav\'es de los cuatro m\'odulos aut\'onomos en Lean~4.36.0 (\texttt{lean/lean\_verificado\_wtp*.txt}).}
+\label{tab:lean}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig8_lean4_verification_ledger.pdf}
+  \caption{Registro visual de verificaci\'on de los 64 teoremas aut\'onomos en Lean~4.36.0 en cuatro m\'odulos (\texttt{WTP.lean} 19, \texttt{WTP\_Modern.lean} 11, \texttt{WTP\_Deep.lean} 8, \texttt{WTP\_SwarmExp.lean} 26), 12/12 controles negativos rechazados, 16/16 pruebas unitarias aprobadas y el certificado verificado de corrupci\'on NaN sin lecturas de $W$.}
+  \label{fig:lean4}
+\end{figure}
+
+A continuaci\'on registramos cinco teoremas insignia en correspondencia directa con sus enunciados exactos sin denominadores en Lean~4:
+
+\begin{theorem}[Inversi\'on Exacta de Woodbury, Plasticidad Ortogonal y Complejidad --- \texttt{WTP.lean}]
+\label{thm:woodbury}
+Para $\lambda \in \Z$ y vectores de igual longitud $u, x, v \in \Z^d$, sean $A(x) = \lambda x + (u\cdot x)u$ y $W_{\text{num}}(y) = (\lambda + u\cdot u)y - (u\cdot y)u$. Entonces $W_{\text{num}}(A(x)) = A(W_{\text{num}}(x)) = \lambda(\lambda + u\cdot u)x$; si $u\cdot v = 0$ entonces $W_{\text{num}}(v) = (\lambda+u\cdot u)v$; $W_{\text{num}}(u) = \lambda u$; y para $r>0$ con $3r < d$, se cumple $2dr + r^2 < d^2$.
+\end{theorem}
+
+\begin{theorem}[Jerarqu\'ia Head-Aware GN y Compresi\'on Estricta de Condici\'on --- \texttt{WTP\_Deep.lean}]
+\label{thm:head_gn}
+Para energ\'ias de cabeza $a_1 > a_2 > 0$, factor unitario $u > 0$, valores singulares $\sigma_{\max} > \sigma_{\min} > 0$ y $\lambda \in \N$: $a_2 u < a_1 u$, $a_1(a_2 u) = a_2(a_1 u)$ y $\sigma_{\min}(\sigma_{\max}(\sigma_{\min}^2 + \lambda)) < \sigma_{\max}(\sigma_{\min}(\sigma_{\max}^2 + \lambda))$.
+\end{theorem}
+
+\begin{theorem}[Suma Cero en Softmax Causal y Olvido Cero en Conv2d --- \texttt{WTP\_Modern.lean}]
+\label{thm:softmax}
+Para toda fila de atenci\'on $a \in \Z^T$ con suma $S = \sum_j a_j$ y objetivo $d \in \Z^T$, el jacobiano local escalado $(J_a d)_j = a_j(S d_j - \ip{a}{d})$ satisface $\sum_j (J_a d)_j = 0$ y se anula id\'enticamente para $d = c\mathbf{1}$ constante. Para cualquier banco de filtros Conv2d $W_{\text{conv}}$ y conjunto de parches consolidados $\mathcal{P}$ con $\ip{k}{p} = 0\;\forall p\in\mathcal{P}$, la actualizaci\'on $W_{\text{conv}} + g k^\top$ deja id\'enticamente invariantes todas las salidas \texttt{im2col} sobre $\mathcal{P}$.
+\end{theorem}
+
+\begin{theorem}[Inversa Derecha Exacta Forward-Only y Calibraci\'on --- \texttt{WTP\_SwarmExp.lean}]
+\label{thm:fwdonly_energy}
+Para $H \in \Z^{N\times d_{\text{in}}}$, $W \in \Z^{d_{\text{out}}\times d_{\text{in}}}$, $Z = H W^\top$ y el operador estrictamente libre de $W$ dado por $G_{\text{fwd}}(H,Z,M) = (H^\top Z)M$: si $(Z^\top Z)M = \det\cdot I$, entonces $W G_{\text{fwd}} = \det\cdot I$; y si $H^\top H = s I$, entonces $H^\top Z = s W^\top$ y $d_{\text{in}}\cdot\tr(Z^\top Z) = \tr(H^\top H)\cdot \|W\|_F^2$.
+\end{theorem}
+
+\begin{theorem}[Expansi\'on Din\'amica de Deriva Cero y Puntos Fijos DTP --- \texttt{WTP\_SwarmExp.lean}]
+\label{thm:dyn_dtp}
+A\~nadir $d_{\text{add}}>0$ columnas $W_{\text{new}}$ a $W_{\text{old}}+\Delta W_{\text{old}}$ produce deriva exactamente cero sobre $(h_{\text{old}}, h_{\text{new}})$ consolidados siempre que $\Delta W_{\text{old}} h_{\text{old}} = 0$ y $W_{\text{new}} h_{\text{new}} = 0$, incrementando estrictamente el rango ortogonal libre de $d_{\text{old}}-r_{\text{cons}}$ a $d_{\text{old}}+d_{\text{add}}-r_{\text{cons}}$. Para cualquier mapa inverso $g$, el desplazamiento DTP $\Delta t = g(z) - g(z-dz)$ se anula en $dz{=}0$, se reduce a $G\,dz$ si es lineal y recupera $h^*$ en un paso cuando $g\circ f = \mathrm{id}$.
+\end{theorem}
+
+% =============================================================================
+% 5. Diseño Experimental y Protocolo Estricto de Paridad de Planificación
+% =============================================================================
+\section{Dise\~no Experimental y Protocolo Estricto de Paridad de Planificaci\'on}
+\label{sec:setup}
+
+\paragraph{Hardware, Entorno y Disciplina de Cronometraje sin Contenci\'on.}
+Todos los experimentos corren en una \'unica CPU de consumo de 12 n\'ucleos (\texttt{torch\_num\_threads=10}, MKL, \textbf{cero GPUs}) bajo Python~3.15.2 (\texttt{uv}), PyTorch~2.16.0+cpu, NumPy~2.5.5 y Lean~4.36.0.
+Las comparativas en tiempo de reloj (Benchmarks~8--13) se ejecutan \emph{100\% sin contenci\'on} (sin procesos concurrentes) con arquitecturas id\'enticas, inicializaci\'on compartida bit a bit por semilla ($[42, 77, 113]$ en suites de 3 semillas; $[42, 77]$ en curvas multi-\'epoca de pasos fijos; 5 semillas en Split-MNIST y pruebas sint\'eticas de estr\'es de 12L--20L) y flujos deterministas de lotes id\'enticos para cada competidor.
+
+\paragraph{Auditor\'ias de Integridad Previas y Pruebas Estad\'isticas.}
+El Benchmark~13 (archivo \texttt{bench13\_paper\_parity\_uncontended.json} en \texttt{results/}, duraci\'on total sin contenci\'on de $2.080{,}4$\,s) ejecuta aserciones autom\'aticas previas al cronometraje:
+(a)~equivalencia directa exacta frente a los modelos de referencia de PyTorch: m\'aximo $|\Delta\text{logits}| = 2{,}86\times 10^{-6}$ en el Transformer 6L de 1{,}01M ($1.011.009$ par\'ametros) y $1{,}19\times 10^{-6}$ en ResNet-8 Profunda ($493.610$ par\'ametros);
+(b)~\texttt{zero\_autograd\_verified = True} incluso bajo \texttt{torch.enable\_grad()};
+(c)~\texttt{resnet8\_rust\_ops\_active = True}; y
+(d)~\texttt{exact\_schedule\_parity\_verified = True} (discrepancia m\'axima de escala de tasa de aprendizaje $<10^{-12}$ en todos los envoltorios de retropropagaci\'on PyTorch, verificando actualizaciones vivas en \texttt{muon\_opt.lr\_muon} y \texttt{adam.param\_groups}).
+La incertidumbre se reporta mediante intervalos de confianza al 95\% por \emph{bootstrap} pareado de 2.000 r\'eplicas ($\text{IC}_{95} = [\text{LCB}_{95}, \text{UCB}_{95}]$) sobre las diferencias pareadas por semilla.
+
+\paragraph{Separaci\'on Estricta entre Igualdad de Pasos y Tiempo Real, y 13 Suites.}
+Separamos deliberadamente la \emph{eficiencia por paso fijo} (\texttt{st=120}/\texttt{st=1.000} en 6L TF; \texttt{st=210}/\texttt{st=1.600} en ResNet-8) de la \emph{eficiencia en tiempo real de reloj} (30\,s TF, 45\,s ResNet-8, 20\,s CIFAR-10 CNN, 12\,s 2L TF, 6\,s Fashion-MNIST) para que las ganancias de velocidad nunca se confundan con la convergencia por paso.
+A lo largo de los Benchmarks~1--13 y \texttt{exp\_paper\_*}, evaluamos:
+(1)~Transformer Causal de 6 capas ($1.011.009$p, \textsc{WikiText-2}, $T{=}64$);
+(2)~ResNet-8 Profunda ($493.610$p, 9 Conv2d + 3 Skip $1{\times}1$ + GAP, CIFAR-10 con aumento recorte/volteo, prueba completa 10K);
+(3)~Arquitecturas est\'andar (Bench~8: 2L TF $188.353$p, CIFAR-10 CNN 3-Conv $171.290$p, MLP 3L Fashion-MNIST/MNIST $269.322$p);
+(4)~Redes ultraprofundas sin normalizaci\'on (Bench~1, 7, 11: 10L MNIST, regresi\'on sint\'etica 12L/16L/20L con $\kappa{=}1.000$);
+(5)~Entrenamiento profundo Forward-Only puro sin lecturas de $W$ (Bench~12D, 13A); y
+(6)~Aprendizaje continuo incremental por clase sin repaso (Bench~3 Split-MNIST; Bench~5B Continual LM; Bench~6B, 12C, \texttt{exp\_paper\_continual\_lit} Split-CIFAR-10 frente a Backprop-ACIL \citep{zhuang2022acil} y Backprop-GPM \citep{saha2021gradient}).
+
+% =============================================================================
+% 6. Resultados Empíricos
+% =============================================================================
+\section{Resultados Emp\'iricos}
+\label{sec:results}
+
+\subsection{Transformer Causal 6L de 1{,}01M: Paridad de Planificaci\'on y Convergencia a 1.000 Pasos}
+\label{sec:res_tf}
+La Tabla~\ref{tab:tf_parity} y la Figura~\ref{fig:tf_parity} eval\'uan el Transformer Causal de 6 capas y 1.011.009 par\'ametros en \textsc{WikiText-2} ($T{=}64$) tanto bajo paridad de 30{,}0\,s en CPU sin contenci\'on (Bench~13a, 3 semillas) como en convergencia multi-\'epoca a 1.000 pasos ($2{,}05$M de tokens, $2{,}29$ \'epocas, \texttt{exp\_paper\_tf\_parity.json}, 2 semillas).
+
+\begin{table}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccrrrrrl@{}}
+\toprule
+\multicolumn{9}{@{}l}{\textbf{(a) Bench 13a: Paridad Estricta de Planificaci\'on+Lookahead en Transformer 6L 1{,}01M (30{,}0\,s CPU sin Contenci\'on, 3 Semillas)}} \\
+\midrule
+\textbf{Modelo} & \textbf{0-BP} & \textbf{0-$W$} & \textbf{st=120} & \textbf{PPL 30\,s ($\pm$std) $\downarrow$} & \textbf{Exact.\ 30\,s ($\pm$std) $\uparrow$} & \textbf{Pasos} & \textbf{ms/p} & \textbf{$\cos(W,G)$} \\
+\midrule
+\textsf{Muon-5NS+LA(0.75,lr=0.022)} (BP) & no & no & \textbf{8{,}329} & \textbf{7{,}181 $\pm$ 0{,}078} & 43{,}86\% $\pm$ 0{,}31\% & 193{,}0 & 155{,}82 & --- \\
+\rowcolor{rowtint}
+\textbf{\textsf{Exp-TF(A'+B+C+LA)}} (0-BP) & \textbf{s\'i} & no & 8{,}752 & \textbf{7{,}218 $\pm$ 0{,}118} & \textbf{44{,}56\% $\pm$ 0{,}09\%} & \textbf{230{,}0} & \textbf{130{,}70} & m3=0{,}9418 (tot=0{,}9517) \\
+\textsf{Muon-5NS(const)} (BP) & no & no & 8{,}379 & 7{,}276 $\pm$ 0{,}127 & 43{,}64\% $\pm$ 0{,}37\% & 193{,}3 & 155{,}51 & --- \\
+\textsf{Exp-TF(A'+B+C)} (0-BP, sin LA) & \textbf{s\'i} & no & 8{,}813 & 7{,}351 $\pm$ 0{,}116 & 43{,}97\% $\pm$ 0{,}27\% & 230{,}7 & 130{,}45 & m3=0{,}9424 (tot=0{,}9513) \\
+\textsf{Muon-5NS+WarmupCos+LA(0.028)} (BP) & no & no & 8{,}619 & 7{,}606 $\pm$ 0{,}163 & 42{,}09\% $\pm$ 0{,}58\% & 194{,}3 & 154{,}69 & --- \\
+\rowcolor{rowtint}
+\textbf{\textsf{FwdOnly-6L(Probe)}} (0-BP, 0-$W$) & \textbf{s\'i} & \textbf{s\'i} & 10{,}246 & \textbf{8{,}667 $\pm$ 0{,}059} & \textbf{38{,}82\% $\pm$ 0{,}07\%} & 202{,}7 & 148{,}52 & 0{,}0002$\to$0{,}8281 (m\'ax 0{,}8769) \\
+\textsf{AdamW-1e3(const)} (BP) & no & no & 11{,}145 & 9{,}489 $\pm$ 0{,}202 & 35{,}44\% $\pm$ 0{,}70\% & 251{,}0 & 119{,}81 & --- \\
+\textsf{AdamW-1e3+WarmupCos+LA} (BP) & no & no & 10{,}716 & 10{,}066 $\pm$ 0{,}179 & 34{,}02\% $\pm$ 0{,}42\% & 247{,}7 & 121{,}62 & --- \\
+\midrule
+\multicolumn{9}{@{}l}{\textbf{(b) Convergencia de Horizonte Largo a Pasos Fijos: 1.000 Pasos (2{,}05M Tokens, 2{,}29 \'Epocas, 2 Semillas, PPL de Validaci\'on $\downarrow$)}} \\
+\midrule
+\textbf{Modelo} & \textbf{0-BP} & \textbf{0-$W$} & \textbf{st=120} & \textbf{st=250} & \textbf{st=500} & \textbf{st=750} & \textbf{st=1.000 (Exact.)} & \textbf{$\cos_{\text{m3}}$ (st=1k)} \\
+\midrule
+\textsf{Muon-5NS+LA(0.75,lr=0.022)} (BP) & no & no & 8{,}267 & 6{,}746 & 5{,}816 & 5{,}526 & \textbf{5{,}455} (\textbf{53{,}26\%}) & --- \\
+\textsf{Muon-5NS(const)} (BP) & no & no & 8{,}351 & 6{,}850 & 6{,}061 & 5{,}754 & 5{,}647 (51{,}81\%) & --- \\
+\rowcolor{rowtint}
+\textbf{\textsf{Exp-TF(A'+B+C+LA\_0.75)}} (0-BP) & \textbf{s\'i} & no & 8{,}732 & 7{,}058 & 6{,}141 & 5{,}809 & \textbf{5{,}662} (\textbf{52{,}11\%}) & 0{,}9539 \\
+\textsf{Exp-TF(A'+B+C)} (0-BP, sin LA) & \textbf{s\'i} & no & 8{,}821 & 7{,}202 & 6{,}272 & 5{,}921 & 5{,}727 (51{,}41\%) & 0{,}9507 \\
+\rowcolor{rowtint}
+\textbf{\textsf{FwdOnly-6L(Probe)}} (0-BP, 0-$W$) & \textbf{s\'i} & \textbf{s\'i} & 10{,}306 & 8{,}275 & 7{,}054 & 6{,}680 & \textbf{6{,}448} (\textbf{47{,}53\%}) & 0{,}8258 \\
+\textsf{AdamW-1e3+WarmupCos(1000)+LA} & no & no & 10{,}584 & 9{,}379 & 7{,}579 & 6{,}742 & 6{,}486 (47{,}35\%) & --- \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Resultados en el Transformer Causal 6L de 1{,}01M sobre \textsc{WikiText-2} ($T{=}64$): (a)~paridad estricta de planificaci\'on+Lookahead en 30\,s sin contenci\'on (\texttt{bench13\_paper\_parity\_uncontended.json}, 3 semillas) y (b)~convergencia de horizonte largo a 1.000 pasos (\texttt{exp\_paper\_tf\_parity.json}, 2 semillas).}
+\label{tab:tf_parity}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig2_transformer_parity_and_convergence.pdf}
+  \caption{Panel~A: Duelo de reloj en 30\,s sin contenci\'on en el Transformer Causal 6L de 1{,}01M bajo paridad estricta de planificaci\'on+Lookahead (Bench~13a, 3 semillas), destacando el \#1 en exactitud Top-1 de \textsf{Exp-TF} 0-BP ($44{,}56\%$, $1{,}19\times$ mayor rendimiento) y a \textsf{FwdOnly-6L} 0-$W$ venciendo a \textsf{AdamW}. Panel~B: Curvas de convergencia de horizonte largo a 1.000 pasos ($2{,}05$M tokens) sin colapso tard\'io.}
+  \label{fig:tf_parity}
+\end{figure}
+
+Bajo paridad exacta de \texttt{inv\_decay} y Lookahead en 30\,s, la variante 0-BP \textsf{Exp-TF(A'+B+C+LA)} ($130{,}70$\,ms/paso, \textbf{$1{,}19\times$ m\'as r\'apido} que \textsf{Muon-5NS+LA}) \textbf{empata estad\'isticamente} con el competidor de retropropagaci\'on m\'as fuerte \textsf{Muon-5NS+\allowbreak LA(0.75, lr=0.022)} en perplejidad ($\Delta = +0{,}0374$, $\text{IC}_{95}=[-0{,}0444,{+}0{,}1192]$, diferencias por semilla $[+0{,}1933, -0{,}0289, -0{,}0522]$, ganando 2/3 semillas) y \textbf{gana estrictamente 3/3 semillas en exactitud} ($+0{,}70$\,pp, $\text{LCB}_{95}=+0{,}46$\,pp, $\text{IC}_{95}=[{+}0{,}46,{+}0{,}95]$\,pp).
+Frente a \textsf{Muon-5NS+\allowbreak WarmupCos+\allowbreak LA(0.028)}, 0-BP gana por $-0{,}3873$\,PPL ($\text{IC}_{95}=[-0{,}5245,-0{,}2500]$) y $+2{,}48$\,pp ($\text{LCB}_{95}=+2{,}12$\,pp); frente a \textsf{AdamW-1e3+\allowbreak WarmupCos+\allowbreak LA}, 0-BP vence por $-2{,}8475$\,PPL ($\text{IC}_{95}=[-3{,}0023,-2{,}6927]$) y $+10{,}55$\,pp ($\text{LCB}_{95}=+10{,}23$\,pp).
+\textsf{FwdOnly-6L(Probe)} estrictamente 0-$W$ supera tanto a \textsf{AdamW-1e3(const)} ($-0{,}8218$\,PPL, $\text{IC}_{95}=[-0{,}9336,-0{,}7100]$; $+3{,}38$\,pp, $\text{LCB}_{95}=+2{,}91$\,pp) como a \textsf{AdamW+WC+LA} ($-1{,}3983$\,PPL; $+4{,}80$\,pp) en 3/3 semillas.
+En 1.000 pasos fijos ($2{,}29$ \'epocas), \textsf{Exp-TF} alcanza $5{,}662$\,PPL ($52{,}11\%$ de exactitud, superando el $51{,}81\%$ de \textsf{Muon} constante y quedando a $+0{,}207$\,PPL de \textsf{Muon+LA} a igualdad de pasos), mientras \textsf{FwdOnly-6L(Probe)} 0-$W$ ($6{,}448$\,PPL / $47{,}53\%$) conserva su ventaja sobre \textsf{AdamW+WC+LA} ($6{,}486$\,PPL / $47{,}35\%$).
+
+\subsection{ResNet-8 Profunda: Victoria en Tiempo Real y 80\%+ en CIFAR-10 a 1.600 Pasos}
+\label{sec:res_resnet}
+La Tabla~\ref{tab:resnet8} y la Figura~\ref{fig:resnet8} presentan la paridad en 45{,}0\,s de reloj sin contenci\'on (Bench~13b, 3 semillas, prueba completa 10K de CIFAR-10) y la convergencia multi-\'epoca a 1.600 pasos ($102{,}4$K im\'agenes aumentadas, $2{,}05$ \'epocas, \texttt{exp\_paper\_resnet\_parity.json}, 2 semillas) en ResNet-8 Profunda de 9 convoluciones ($493.610$ par\'ametros).
+
+\begin{table}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcrrrrrl@{}}
+\toprule
+\multicolumn{8}{@{}l}{\textbf{(a) Bench 13b: Paridad Estricta de Planificaci\'on+Lookahead en ResNet-8 Profunda (45{,}0\,s CPU sin Contenci\'on, Prueba 10K CIFAR-10, 3 Semillas)}} \\
+\midrule
+\textbf{Modelo} & \textbf{0-BP} & \textbf{Acel.} & \textbf{st=210 (2{,}5K)} & \textbf{Prueba 10K 45\,s ($\pm$std) $\uparrow$} & \textbf{Pasos} & \textbf{ms/p} & \textbf{$\cos_{\text{conv}}$ / \textsf{b0.c1}} \\
+\midrule
+\rowcolor{rowtint}
+\textbf{\textsf{Turbo-ResNet(Spd+OptLA)}} (\texttt{gn 0.75}) & \textbf{s\'i} & \textbf{1{,}41$\times$} & 60{,}41\% & \textbf{64{,}95\% $\pm$ 0{,}17\%} & \textbf{311{,}3} & \textbf{144{,}81} & 0{,}9437 / \textbf{0{,}9737 $\le$ 0{,}975} \\
+\rowcolor{rowtint}
+\textbf{\textsf{Turbo-ResNet(Spd+GGN+OptLA+4NS)}} & \textbf{s\'i} & 1{,}33$\times$ & 60{,}83\% & \textbf{64{,}84\% $\pm$ 0{,}24\%} & 293{,}7 & 153{,}64 & 0{,}9437 / 0{,}9891 \\
+\textsf{Muon-5NS+WC(T=340)+LA(0.032)} (BP) & no & 1{,}03$\times$ & \textbf{63{,}53\%} & 63{,}00\% $\pm$ 0{,}98\% & 228{,}7 & 197{,}75 & --- \\
+\textsf{Muon-5NS+WC(T=255)+LA(0.032)} (BP) & no & 1{,}00$\times$ & 61{,}99\% & 62{,}57\% $\pm$ 0{,}84\% & 221{,}3 & 204{,}10 & --- \\
+\textsf{Turbo-ResNet(Spd-ConstLR)} (0-BP) & \textbf{s\'i} & \textbf{1{,}42$\times$} & 56{,}91\% & 61{,}38\% $\pm$ 0{,}66\% & 313{,}3 & 143{,}78 & 0{,}9293 / 0{,}9640 \\
+\textsf{Muon-5NS(const)} (BP, \texttt{lr=0.020}) & no & 1{,}00$\times$ & 58{,}80\% & 60{,}14\% $\pm$ 1{,}81\% & 222{,}7 & 203{,}94 & --- \\
+\textsf{AdamW-3e3+WarmupCos+LA} (BP) & no & 1{,}08$\times$ & 42{,}21\% & 42{,}31\% $\pm$ 2{,}01\% & 240{,}0 & 189{,}18 & --- \\
+\textsf{SGD-Mom(0.05)+WarmupCos} (BP) & no & 1{,}15$\times$ & 35{,}03\% & 39{,}25\% $\pm$ 1{,}15\% & 254{,}3 & 177{,}53 & --- \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{(b) Convergencia de Horizonte Largo a Pasos Fijos: 1.600 Pasos (102{,}4K Im\'agenes Aumentadas, 2{,}05 \'Epocas, Prueba 10K, 2 Semillas)}} \\
+\midrule
+\textbf{Modelo} & \textbf{0-BP} & \textbf{st=200} & \textbf{st=400} & \textbf{st=800} & \textbf{st=1.200} & \textbf{st=1.600 ($\pm$std)} & \textbf{$\cos_{\text{conv}}$ / \textsf{b0.c1} (1{,}6k)} \\
+\midrule
+\textsf{Muon-5NS+WarmupCos+LA(0.032)} (BP) & no & 56{,}87\% & 67{,}96\% & 75{,}00\% & 80{,}39\% & \textbf{82{,}18\% $\pm$ 0{,}07\%} & --- \\
+\rowcolor{rowtint}
+\textbf{\textsf{Turbo-ResNet(Spd+GGN+OptLA+4NS)}} & \textbf{s\'i} & 57{,}42\% & 66{,}32\% & 73{,}90\% & 78{,}28\% & \textbf{80{,}28\% $\pm$ 0{,}29\%} & 0{,}9321 / 0{,}9791 \\
+\rowcolor{rowtint}
+\textbf{\textsf{Turbo-ResNet(Spd+OptLA)}} (\texttt{gn 0.75}) & \textbf{s\'i} & 55{,}62\% & 66{,}15\% & 73{,}87\% & 78{,}53\% & \textbf{80{,}23\% $\pm$ 0{,}52\%} & 0{,}9299 / \textbf{0{,}9616 $\le$ 0{,}975} \\
+\textsf{AdamW-3e3+WarmupCos+LA} (BP) & no & 36{,}11\% & 51{,}16\% & 61{,}80\% & 69{,}29\% & 71{,}44\% $\pm$ 0{,}18\% & --- \\
+\textsf{SGD-Mom(0.05)+WarmupCos} (BP) & no & 30{,}65\% & 36{,}33\% & 39{,}96\% & 49{,}23\% & 54{,}29\% $\pm$ 1{,}20\% & --- \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Resultados en ResNet-8 Profunda (493.610 par\'ametros) sobre CIFAR-10 + aumento de datos (prueba completa 10K): (a)~paridad estricta de planificaci\'on+Lookahead en 45\,s sin contenci\'on (\texttt{bench13\_paper\_parity\_uncontended.json}, 3 semillas; $\cos(W,G) \le 0{,}975$ en todas las capas convolucionales para \textsf{Spd+OptLA}) y (b)~convergencia de horizonte largo a 1.600 pasos (\texttt{exp\_paper\_resnet\_parity.json}, 2 semillas).}
+\label{tab:resnet8}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig3_resnet8_wallclock_and_convergence.pdf}
+  \caption{Panel~A: Duelo de reloj en 45\,s sin contenci\'on en ResNet-8 Profunda bajo paridad estricta de planificaci\'on+Lookahead (Bench~13b, 3 semillas), mostrando a \textsf{Spd+OptLA} 0-BP (\#1 con $64{,}95\%$, $+1{,}95$\,pp sobre \textsf{Muon+WC+LA} emparejado en planificaci\'on, $\text{LCB}_{95}=+1{,}37$\,pp, $1{,}41\times$ m\'as r\'apido). Panel~B: Convergencia larga a 1.600 pasos ($102{,}4$K im\'agenes) superando el hito del 80\% en CIFAR-10 ($80{,}23\%$ / $80{,}28\%$).}
+  \label{fig:resnet8}
+\end{figure}
+
+Incluso cuando PyTorch \textsf{Muon-5NS} recibe exactamente el mismo \textsf{WarmupCosine}+Lookahead en ambos horizontes ($T{=}340$ y $T{=}255$) m\'as tasa de aprendizaje elevada ($0{,}032/0{,}0055$), \textbf{ambas variantes 0-BP de Turbo-ResNet vencen estrictamente a \textsf{Muon} en 3/3 semillas en 45\,s de reloj}.
+De manera decisiva, \textsf{Turbo-ResNet(Spd+OptLA)}---usando \texttt{gn} sin agrupar inalterado de \texttt{v0.4} ($\lambda_{\text{gn}}{=}0{,}75$) de modo que \emph{todas} las capas convolucionales permanecen bajo $0{,}975$ ($\cos_{\text{b0.c1}}{=}0{,}9737$)---se corona \textbf{\#1 global con $64{,}95\% \pm 0{,}17\%$}: $+1{,}95$\,pp sobre \textsf{Muon+WC(T=340)+LA(0.032)} ($\text{LCB}_{95}=+1{,}37$\,pp, $\text{IC}_{95}=[{+}1{,}37,{+}2{,}54]$\,pp), $+2{,}39$\,pp sobre \textsf{T=255} ($\text{LCB}_{95}=+1{,}91$\,pp) y $+22{,}65$\,pp sobre \textsf{AdamW+WC+LA} ($\text{LCB}_{95}=+21{,}38$\,pp).
+\textsf{Spd+GGN+OptLA+4NS} ($64{,}84\% \pm 0{,}24\%$) vence igualmente por $+1{,}84$\,pp ($\text{LCB}_{95}=+1{,}08$\,pp) frente a $T{=}340$, $+4{,}71$\,pp frente a \textsf{Muon(const)} y $+25{,}60$\,pp frente a \textsf{SGD+WC}.
+Bajo paridad pura de tasa constante (sin Lookahead), \textsf{Spd-ConstLR} 0-BP ($61{,}38\%$) supera a \textsf{Muon(const)} ($60{,}14\%$) por $+1{,}24$\,pp ($\text{LCB}_{95}=+0{,}02$\,pp).
+A 1.600 pasos, ambas variantes 0-BP superan el 80\% (\textbf{$80{,}23\%$} para \textsf{Spd+OptLA} con $\cos_{\text{b0.c1}}{=}0{,}9616 \le 0{,}975$; \textbf{$80{,}28\%$} para \textsf{GGN+4NS}), venciendo a \textsf{AdamW+WC+LA} ($71{,}44\%$) por $+8{,}79\text{--}8{,}84$\,pp y a \textsf{SGD+WC} ($54{,}29\%$) por $+25{,}94\text{--}25{,}99$\,pp, mientras quedan a $-1{,}90\text{--}1{,}95$\,pp de \textsf{Muon+WC+LA} ($82{,}18\%$) a igualdad de pasos.
+
+\FloatBarrier
+\subsection{Frontera Pareto Multi-Arquitectura, Aceleraciones Rust NHWC, Profundidad y Ablaciones}
+\label{sec:res_pareto}
+La Tabla~\ref{tab:pareto_depth}, la Figura~\ref{fig:pareto_depth} y la Figura~\ref{fig:rust_ablations} sintetizan el Benchmark~8 (CIFAR-10 CNN 3-Conv, Fashion-MNIST MLP, Transformer 2L), los Benchmarks~9--10 (escalamiento en profundidad), los Benchmarks~1, 7 y 11 (redes de 10L--20L sin normalizaci\'on) y el registro de ablaciones positivas y negativas (\texttt{exp\_tf\_credit.json}, \texttt{exp\_resnet\_turbo.json}).
+
+\begin{table}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\multicolumn{6}{@{}l}{\textbf{(a) Benchmark 8: Duelo de Reloj en CPU sin Contenci\'on en Arquitecturas Est\'andar (3 Semillas)}} \\
+\midrule
+\textbf{Tarea / Presupuesto / Par\'am.} & \textbf{\textsf{Turbo-PWTP} (0-BP)} & \textbf{\textsf{Muon-5NS} (BP)} & \textbf{\textsf{AdamW-1e3} (BP)} & \textbf{\textsf{AdamW-3e3} (BP)} & \textbf{\textsf{SGD-Mom} (BP)} \\
+\midrule
+8B: CIFAR-10 CNN (20\,s, 171K) & \textbf{68{,}27$\pm$1{,}53\%} (29{,}65\,ms) & 66{,}23$\pm$1{,}08\% (31{,}10\,ms) & 64{,}64$\pm$0{,}80\% (24{,}73\,ms) & 64{,}34$\pm$2{,}41\% (26{,}81\,ms) & 64{,}51$\pm$0{,}97\% (23{,}01\,ms) \\
+8C: Fashion-MNIST (6\,s, 269K) & \textbf{88{,}23$\pm$0{,}23\%} (3{,}83\,ms) & 87{,}01$\pm$0{,}49\% (12{,}70\,ms) & 87{,}33$\pm$0{,}50\% (3{,}31\,ms) & 86{,}45$\pm$0{,}23\% (3{,}31\,ms) & 87{,}36$\pm$0{,}09\% (2{,}57\,ms) \\
+8A: WikiText-2 2L (12\,s, 188K) & 7{,}429$\pm$0{,}106 (43{,}92\%) & \textbf{7{,}054$\pm$0{,}023} (44{,}97\%) & 7{,}745$\pm$0{,}188 (42{,}15\%) & 7{,}677$\pm$0{,}083 (42{,}30\%) & 8{,}283$\pm$0{,}330 (40{,}09\%) \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{(b) Ley de Escalamiento en Profundidad (Transformer 2L $\to$ 6L y ResNet-8 3-Conv $\to$ 9-Conv)}} \\
+\midrule
+\textbf{Profundidad de Arquitectura} & \textbf{0-BP vs.\ \textsf{AdamW}} & \textbf{0-BP vs.\ \textsf{SGD-Mom}} & \textbf{0-BP vs.\ \textsf{Muon-5NS}} & \textbf{Acel.\ vs.\ Muon} & \textbf{Fuente} \\
+\midrule
+2L TF (188K, $T{=}32$, 12\,s) & $+1{,}62$\,pp ($-0{,}25$ PPL) & $+3{,}83$\,pp ($-0{,}85$) & $-0{,}375$ PPL & $1{,}23\times$ (29{,}7 vs.\ 36{,}6\,ms) & Bench~8A \\
+6L TF (1{,}01M, $T{=}64$, 30\,s) & $+7{,}51\text{--}10{,}55$\,pp & $+10{,}88$\,pp ($-4{,}59$) & $+0{,}70$\,pp / empate PPL & $1{,}19\times$ (130{,}7 vs.\ 155{,}8\,ms) & Bench~9 / 13A \\
+3-Conv CNN (171K, 20\,s) & $+3{,}63\text{--}3{,}93$\,pp & $+3{,}76$\,pp & \textbf{$+2{,}04$\,pp} & $1{,}05\times$ (29{,}7 vs.\ 31{,}1\,ms) & Bench~8B \\
+9-Conv ResNet-8 (494K, 45\,s) & \textbf{$+18{,}47\text{--}22{,}65$\,pp} & \textbf{$+19{,}89\text{--}25{,}60$\,pp} & \textbf{$+1{,}95\text{--}4{,}20$\,pp} & $1{,}41\times$ (144{,}8 vs.\ 204{,}1\,ms) & Bench~10/12B/13B \\
+\midrule
+\multicolumn{6}{@{}l}{\textbf{(c) Redes Ultraprofundas sin Normalizaci\'on (Bench~1, 7, 11: 10L MNIST y 12L--20L $\kappa{=}1.000$, 5 Semillas)}} \\
+\midrule
+\textbf{Escenario} & \textbf{\textsf{PWTP v0.1 / DFA}} & \textbf{\textsf{DepthBal/Deep} (0-BP)} & \textbf{\textsf{Muon-5NS} (BP)} & \textbf{\textsf{AdamW-1e3 / 3e3}} & \textbf{\textsf{SGD-Mom} (BP)} \\
+\midrule
+10L MNIST (8\,s, Exact.\ $\uparrow$) & 92{,}19\% / 80{,}00\%$^*$ & 96{,}09\% $\pm$ 0{,}13\% & --- & 96{,}29\% / --- & \textbf{97{,}00\%} $\pm$ 0{,}32\% \\
+12L $\kappa{=}1.000$ (25 \'ep., MSE $\downarrow$) & 0{,}3712 / $1{,}5{\times}10^{12}$ & 0{,}2904 $\pm$ 0{,}0288 & --- & 0{,}3182 / \textbf{0{,}2900} & 0{,}3135 $\pm$ 0{,}0300 \\
+16L $\kappa{=}1.000$ (25 \'ep., MSE $\downarrow$) & 0{,}4373 / $1{,}9{\times}10^{7}$ & 0{,}3125 $\pm$ 0{,}0284 & --- & 0{,}3287 / \textbf{0{,}3018} & 0{,}3271 $\pm$ 0{,}0267 \\
+20L $\kappa{=}1.000$ (25 \'ep., MSE $\downarrow$) & --- & 0{,}3314 $\pm$ 0{,}0301 (10{,}1\,s) & \textbf{0{,}2814 $\pm$ 0{,}0300} (12{,}3\,s) & 0{,}3316 / 0{,}3250 & 0{,}3455 $\pm$ 0{,}0280 \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Duelo de reloj multi-arquitectura (Bench~8), resumen de escalamiento en profundidad (Bench~8--13) y pruebas de estr\'es de 10L--20L sin normalizaci\'on (Bench~1, 7, 11). $^*$Referencia \textsc{Dfa} 10L de Bench~2 ($[784,160{\times}8,10]$); divergencia de \textsc{Dfa} en 12L/16L de \texttt{bench1\_deep\_illcond.json}.}
+\label{tab:pareto_depth}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig4_pareto_throughput_and_depth.pdf}
+  \caption{Panel~A: Frontera Pareto de rendimiento por paso frente a exactitud en CIFAR-10 CNN 3-Conv, Fashion-MNIST MLP, ResNet-8 Profunda y Transformer 6L. Panel~B: Escalamiento en profundidad en redes mal condicionadas de 12L/16L/20L sin normalizaci\'on ($\kappa{=}1.000$), mostrando convergencia estable 0-BP donde \textsc{Dfa} diverge.}
+  \label{fig:pareto_depth}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig7_rust_speedup_and_ablations.pdf}
+  \caption{Panel~A: Aceleraciones de rendimiento por paso en CPU ($1{,}41\times$ Rust NHWC ResNet-8, $1{,}19\times$ 6L TF, $3{,}32\times$ Fashion-MNIST) junto a una comparativa honesta de igualdad de pasos frente a tiempo real contra \textsf{Muon}. Panel~B: Registro de ablaciones positivas y negativas (ganancias A'/B/C/LA en \textsf{Exp-TF}, degradaci\'on de DTP no lineal, subortogonalizaci\'on agresiva \texttt{2NS} y verificaci\'on de $\cos_{\text{b0.c1}}{=}0{,}9737 \le 0{,}975$).}
+  \label{fig:rust_ablations}
+\end{figure}
+
+En arquitecturas est\'andar (Bench~8), \textsf{Turbo-PWTP} 0-BP logra el \textbf{\#1 global} en CIFAR-10 CNN 3-Conv ($68{,}27\%$, $+2{,}04$\,pp sobre \textsf{Muon-5NS} con menor latencia $29{,}65$ vs.\ $31{,}10$\,ms; alcanzando $69{,}88\%$ en Bench~12D sin contenci\'on) y en Fashion-MNIST MLP ($88{,}23\%$, $3{,}32\times$ m\'as r\'apido que \textsf{Muon-5NS}; \texttt{WTP v0.1} en Bench~2 obtuvo $88{,}51\%$ y $97{,}77\%$ en MNIST frente a \textsf{AdamW-1e3} $97{,}37\%$, \textsc{Dfa} $87{,}64\%$ y \textsc{Ff} $66{,}82\%$).
+Triplicar la profundidad amplifica dr\'asticamente la ventaja de 0-BP sobre la retropropagaci\'on de primer orden: de $+1{,}62$\,pp a $+7{,}51\text{--}10{,}55$\,pp en Transformers y de $+3{,}63$\,pp a $+18{,}47\text{--}22{,}65$\,pp en ResNets.
+En redes de 12L--20L sin normalizaci\'on con $\kappa{=}1.000$, \textsc{Dfa} explota a $1{,}52{\times}10^{12}$ (12L) y $1{,}93{\times}10^{7}$ (16L) MSE, mientras \textsf{PWTP-RegBal} corrige la atenuaci\'on de \texttt{v0.1} ($0{,}3712 \to 0{,}2904$ en 12L; $0{,}4373 \to 0{,}3125$ en 16L) y \textsf{Deep-PWTP} converge de forma estable a 20 capas ($0{,}3314$ MSE, superando a \textsf{AdamW-1e3} $0{,}3316$ y \textsf{SGD-Mom} $0{,}3455$ siendo $17{,}5\%$ m\'as r\'apido que \textsf{Muon-5NS}).
+
+\subsection{Separaci\'on No-Backprop (Barrido \texorpdfstring{$\lambda_{\text{gn}}$}{lambda-gn}) y Forward-Only Deep Puro \texorpdfstring{0-$W$}{0-W}}
+\label{sec:res_0w}
+La Tabla~\ref{tab:sweep_fwdonly} y la Figura~\ref{fig:credit_0w} demuestran que \pwtp{} no depende de acercarse a $W^\top$ y validan el entrenamiento \textsf{FwdOnly} estrictamente sin lecturas de $W$ en Transformers 6L/2L y CNN 2D sobre CIFAR-10.
+
+\begin{table}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\multicolumn{8}{@{}l}{\textbf{(a) Barrido Continuo de Cr\'edito No Transpuesto $\lambda_{\text{gn}}$ en Transformer 6L 1{,}01M (st=200, 2 Semillas, \texttt{exp\_paper\_tf\_parity.json})}} \\
+\midrule
+\textbf{Variante (Todas 0-BP)} & $\lambda_{\text{gn}}$ & \textbf{st=120} & \textbf{PPL st=200 ($\pm$std) $\downarrow$} & \textbf{Exact.\ st=200} & $\cos_{\text{mean3}}$ & $\cos_{\text{all}}$ & \textbf{\'Angulo vs.\ $W^\top$} \\
+\midrule
+\textsf{Sweep\_lam\_0.05} & 0{,}05 & 9{,}998 & 8{,}588 $\pm$ 0{,}147 & 39{,}20\% & \textbf{0{,}8002} & 0{,}8358 & $36{,}9^\circ$ \\
+\textsf{Sweep\_lam\_0.15} & 0{,}15 & 9{,}450 & 8{,}165 $\pm$ 0{,}045 & 41{,}11\% & 0{,}8493 & 0{,}8744 & $31{,}9^\circ$ \\
+\textsf{Sweep\_lam\_0.35} & 0{,}35 & 9{,}069 & 7{,}761 $\pm$ 0{,}165 & 42{,}08\% & 0{,}8991 & 0{,}9157 & $26{,}0^\circ$ \\
+\rowcolor{rowtint}
+\textsf{Exp-TF(A'+B+C)} (defecto) & 0{,}75 & 8{,}821 & 7{,}573 $\pm$ 0{,}095 & 42{,}56\% & 0{,}9422 & 0{,}9515 & $19{,}6^\circ$ \\
+\textsf{Sweep\_A'BC\_wbOFF} (sin WB) & 0{,}75 & 8{,}973 & 7{,}546 $\pm$ 0{,}080 & 42{,}54\% & 0{,}9223 & 0{,}9418 & $22{,}7^\circ$ \\
+\textsf{Sweep\_lam\_1.50} & 1{,}50 & 8{,}629 & 7{,}388 $\pm$ 0{,}079 & 43{,}10\% & 0{,}9714 & 0{,}9760 & $13{,}7^\circ$ \\
+\textsf{Sweep\_PurePolar} (\emph{rech.\ $>0{,}975$}) & $\infty$ & 9{,}146 & 7{,}849 $\pm$ 0{,}059 & 41{,}31\% & \emph{0{,}9810} & 0{,}9849 & $11{,}2^\circ$ \\
+\rowcolor{rowtint}
+\textsf{FwdOnly-6L(Probe)} (0 lect.\ $W$) & --- & 10{,}306 & 8{,}678 $\pm$ 0{,}142 & 38{,}67\% & \textbf{0{,}7970} & 0{,}8280 & $37{,}2^\circ$ \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{(b) Forward-Only Deep Puro sin Contenci\'on (0 Backprop Y 0 Lecturas de $W$) vs.\ DFA y Retropropagaci\'on (Bench~12D)}} \\
+\midrule
+\textbf{Evaluaci\'on} & \multicolumn{2}{c}{\textbf{\textsf{FwdOnly(Probe)} (0-$W$)}} & \multicolumn{2}{c}{\textbf{\textsf{FwdOnly(Passive)} (0-$W$)}} & \textbf{\textsf{DFA} (0-$W$)} & \textbf{\textsf{AdamW} (BP)} & \textbf{\textsf{PWTP} (0-BP)} \\
+\midrule
+CIFAR-10 CNN (20\,s, 3 sem.) & \multicolumn{2}{c}{\textbf{63{,}01$\pm$0{,}73\%} ($\cos\,0{\to}0{,}811$)} & \multicolumn{2}{c}{\textbf{61{,}78$\pm$0{,}67\%} ($\cos\,0{\to}0{,}396$)} & 33{,}53$\pm$4{,}09\% & 67{,}29$\pm$0{,}75\% & \textbf{69{,}88$\pm$0{,}73\%} \\
+WikiText-2 6L TF (30\,s, 3 sem.) & \multicolumn{2}{c}{\textbf{8{,}752} / 38{,}48\% ($\cos\,0{\to}0{,}826$)} & \multicolumn{2}{c}{11{,}310 / 32{,}24\% ($\cos\,0{\to}0{,}491$)} & 15{,}675 / 27{,}81\% & 9{,}780 / 11{,}086 & \textbf{7{,}365} (v0.5) \\
+WikiText-2 2L TF (180\,st, 2 sem.) & \multicolumn{2}{c}{\textbf{8{,}468} / 38{,}95\% ($\cos\,0{\to}0{,}851$)} & \multicolumn{2}{c}{9{,}136 / 37{,}82\% ($\cos\,0{\to}0{,}566$)} & 15{,}054 / 28{,}79\% & 8{,}969 / 9{,}595 & \textbf{7{,}904} / 40{,}82\% \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Barrido de cr\'edito no transpuesto ($\lambda_{\text{gn}} \leftrightarrow \cos(W,G)$) en el Transformer 6L y evaluaciones \textsf{FwdOnly} sin contenci\'on 0-$W$ en CIFAR-10 CNN y Transformers \textsc{WikiText-2}.}
+\label{tab:sweep_fwdonly}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig5_credit_tradeoff_and_0w_probes.pdf}
+  \caption{Panel~A: Barrido de $\lambda_{\text{gn}}$ graficando $\cos_{\text{mean3}}(W,G)$ frente a la PPL de validaci\'on en \textsc{WikiText-2} en \texttt{st=200}; 0-BP vence a \textsf{AdamW} incluso a $37^\circ$ de $W^\top$ mientras \textsf{PurePolar} m\'as cercano ($\cos{=}0{,}9810$) empeora la PPL. Panel~B: Crecimiento de alineaci\'on de \textsf{FwdOnly-6L(Probe)} 0-BP + 0-$W$ ($0{,}0002 \to 0{,}8281$, diferencia $0{,}0$ verificada con corrupci\'on NaN) y victoria en PPL sobre \textsf{AdamW} y \textsc{Dfa-6L}.}
+  \label{fig:credit_0w}
+\end{figure}
+
+Incluso en $\lambda_{\text{gn}}{=}0{,}05$ ($\cos_{\text{mean3}}{=}0{,}8002$, a $36{,}9^\circ$ de $W^\top$) y para \textsf{FwdOnly-6L(Probe)} estrictamente 0-$W$ ($\cos_{\text{mean3}}{=}0{,}7970$), 0-BP supera a \textsf{AdamW-1e3+WC+LA} con retropropagaci\'on ($9{,}823$\,PPL en \texttt{st=200}) por m\'as de $1{,}14$\,PPL.
+De forma crucial, \textsf{Sweep\_PurePolar} presenta la \emph{mayor} similitud coseno con $W^\top$ ($\cos{=}0{,}9810$, marcado por encima de nuestro umbral no-BP de $0{,}975$) pero \emph{empeora} la PPL a $7{,}849$, demostrando que el condicionamiento de curvatura Gauss--Newton amortiguado---y no la cercan\'ia angular a $W^\top$---impulsa la calidad de optimizaci\'on.
+En CIFAR-10 CNN (20\,s sin contenci\'on), \textsf{FwdOnly-CNN(Probe)} ($63{,}01\%$) y \textsf{Passive} ($61{,}78\%$) superan a \textsc{Dfa-CNN} ($33{,}53\%$) por $+29{,}48$\,pp ($\text{LCB}_{95}=+26{,}75$\,pp) y $+28{,}24$\,pp ($\text{LCB}_{95}=+25{,}35$\,pp), respectivamente.
+
+\subsection{Aprendizaje Continuo Incremental por Clase sin Repaso frente a Backprop-ACIL y Backprop-GPM}
+\label{sec:res_continual}
+La Tabla~\ref{tab:continual} y la Figura~\ref{fig:continual} presentan evaluaciones estrictas incrementales por clase con cabeza \'unica (cero ID de tarea en prueba, cero im\'agenes almacenadas) en Split-MNIST (Bench~3, 5 semillas) y Split-CIFAR-10 RGB (\texttt{exp\_paper\_continual\_lit.json}, 3 semillas, prueba completa 10K) frente a Backprop-ACIL \citep{zhuang2022acil} (en $\text{lr} \in \{10^{-3}, 3{\times}10^{-3}\}$, tres cabezas \texttt{ms1344}/\texttt{fc128}/\texttt{rp1344}, cota superior \texttt{+V1ZCA} y rejilla completa $\lambda \in \{0{,}01,0{,}03,0{,}1,0{,}3,0{,}8\}$) y Backprop-GPM \citep{saha2021gradient} (error de ortonormalidad de base verificado $4{,}8{\times}10^{-7}$ y fuga de proyecci\'on $1{,}4{\times}10^{-6}$).
+
+\begin{table}[htbp]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcrrrrrr@{}}
+\toprule
+\multicolumn{8}{@{}l}{\textbf{(a) Split-MNIST Incremental por Clase (5 Tareas $\times$ 2 D\'igitos, 0 Repaso, Prueba 10K, 5 Semillas, Bench~3)}} \\
+\midrule
+\textbf{Modelo} & \textbf{0-BP} & \textbf{$\mathrm{ACC}_{\text{avg}}$ ($\pm$std) $\uparrow$} & \textbf{BWT} & \textbf{Ret.\ T1} & \textbf{Exact.\ T5} & \textbf{Reloj (s)} & \textbf{$\mathrm{LCB}_{95}$ (WTP$-$rival)} \\
+\midrule
+\rowcolor{rowtint}
+\textbf{\textsf{WTP} (Conjunta $[W\mid b]$ $Q_{\text{cons}}$)} & \textbf{s\'i} & \textbf{76{,}24\% $\pm$ 0{,}85\%} & $-22{,}50$\,pp & \textbf{66{,}87\%} & 81{,}62\% & 7{,}73 & --- \\
+\textsf{Forward-Forward} & \textbf{s\'i} & 44{,}41\% $\pm$ 3{,}75\% & $-17{,}03$\,pp & 66{,}48\% & 39{,}69\% & 2{,}65 & $+29{,}47$\,pp \\
+\textsf{AdamW+EWC} (BP) & no & 19{,}73\% $\pm$ 0{,}06\% & $-99{,}36$\,pp & 0{,}00\% & 98{,}61\% & 3{,}76 & $+55{,}94$\,pp \\
+\textsf{AdamW / SGD-Mom / DFA} & no/s\'i & 19{,}33\%--19{,}71\% & $-97{,}4$ a $-99{,}3$ & 0{,}00\% & 96{,}6--98{,}5\% & 1{,}8--6{,}6 & $+55{,}94$ a $+56{,}29$\,pp \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{(b) Split-CIFAR-10 Incremental por Clase (5 Tareas $\times$ 2 Clases RGB, 0 Repaso, Prueba Completa 10K, 3 Semillas)}} \\
+\midrule
+\textbf{Modelo} & \textbf{0-BP} & \textbf{Par\'am.} & \textbf{Mem.\ Aux.} & \textbf{$\lambda{=}0{,}03$ $\mathrm{ACC}_{\text{avg}}$ $\uparrow$} & \textbf{$\lambda{=}0{,}8$} & \textbf{BWT / T1 ($\lambda{=}0{,}03$)} & \textbf{$\mathrm{LCB}_{95}$ vs.\ ALL} \\
+\midrule
+\rowcolor{rowtint}
+\textbf{\textsf{ContinualRGB-ALL}} ($\lambda{=}0{,}01$: \textbf{59{,}02\%}) & \textbf{s\'i} & 311.938 & 6{,}942\,MB & \textbf{58{,}54\% $\pm$ 0{,}29\%} & 51{,}95\% & $-17{,}41$ / 69{,}23\% & --- \\
+\rowcolor{rowtint}
+\textbf{\textsf{ContinualRGB-StemDamp+CosProto}} & \textbf{s\'i} & 171.290 & 6{,}942\,MB & \textbf{58{,}03\% $\pm$ 0{,}29\%} & 50{,}88\% & $-17{,}36$ / \textbf{70{,}57\%} & $+0{,}46$\,pp \\
+\textsf{BP-AdamW-3e3+V1ZCA+ACIL(ms1344)} & no & 171.290 & 6{,}942\,MB & 57{,}85\% $\pm$ 0{,}25\% & \textbf{54{,}28\%} & $-17{,}70$ / 69{,}30\% & $+0{,}44$\,pp \\
+\textsf{BP-AdamW-3e3+ACIL(ms1344)} & no & 171.290 & 6{,}942\,MB & 57{,}20\% $\pm$ 0{,}29\% & 53{,}05\% & $-17{,}36$ / 68{,}87\% & $+1{,}11$\,pp \\
+\textsf{ContinualRGB (shared Conv1, sin V1)} & \textbf{s\'i} & 171.290 & 6{,}942\,MB & 56{,}17\% $\pm$ 0{,}06\% & 49{,}17\% & $-17{,}86$ / 69{,}93\% & --- \\
+\textsf{BP-AdamW-1e3+ACIL(ms1344)} & no & 171.290 & 6{,}942\,MB & 55{,}51\% $\pm$ 0{,}48\% & 51{,}03\% & $-17{,}71$ / 66{,}83\% & $+2{,}66$\,pp \\
+\textsf{BP-AdamW-3e3+ACIL-RP(rp1344)} & no & 171.290 & 7{,}598\,MB & 45{,}57\% $\pm$ 0{,}99\% & 40{,}00\% & $-19{,}71$ / 63{,}43\% & $+12{,}12$\,pp \\
+\textsf{BP-AdamW-1e3+ACIL(fc128)} & no & 171.290 & 0{,}067\,MB & 41{,}82\% $\pm$ 0{,}14\% & 35{,}87\% & $-17{,}77$ / 65{,}67\% & $+16{,}47$\,pp \\
+\textsf{BP-AdamW-1e3+GPM (CE)} (TIL=70{,}82\%) & no & 171.290 & 3{,}608\,MB & 17{,}40\% $\pm$ 0{,}31\% & --- & $-85{,}22$ / 0{,}00\% & $+40{,}74$\,pp \\
+\textsf{BP-AdamW-1e3+GPM+CosProto} & no & 171.290 & 10{,}550\,MB & 17{,}71\% $\pm$ 0{,}15\% & 17{,}46\% & $-86{,}45$ / 0{,}00\% & $+40{,}57$\,pp \\
+\textsf{PWTP-CNN v0.2} (0-BP, solo $Q_{\text{cons}}$) & \textbf{s\'i} & 171.290 & 1{,}952\,MB & 17{,}81\% $\pm$ 0{,}06\% & --- & $-86{,}18$ / 0{,}00\% & $+40{,}51$\,pp \\
+\textsf{AdamW+EWC} (BP) & no & 171.290 & 6{,}534\,MB & 17{,}02\% $\pm$ 0{,}62\% & --- & $-84{,}13$ / 0{,}00\% & $+41{,}06$\,pp \\
+\textsf{AdamW / SGD-Mom} (BP) & no & 171.290 & 0{,}000\,MB & 17{,}96\% / 17{,}64\% & --- & $-84{,}96$ / $-83{,}95$ & $+40{,}33$ / $+40{,}51$\,pp \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Aprendizaje continuo incremental por clase sin repaso (cabeza \'unica de 10 clases, sin ID de tarea en prueba, 0 im\'agenes almacenadas) en Split-MNIST (Bench~3) y Split-CIFAR-10 (\texttt{exp\_paper\_continual\_lit.json}), incluyendo contabilidad exacta de memoria auxiliar en FP32.}
+\label{tab:continual}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig6_continual_learning_duel.pdf}
+  \caption{Panel~A: Split-MNIST 5$\times$2 CIL (Bench~3: \textsf{WTP} 0-BP $76{,}24\%$ vs.\ \textsc{Ff} $44{,}41\%$ y \textsf{AdamW+EWC} $19{,}73\%$, $+56{,}51$\,pp). Panel~B: Split-CIFAR-10 5$\times$2 RGB CIL (0 repaso, sin ID de tarea) mostrando a \textsf{ContinualRGB-ALL} 0-BP ($58{,}54\%$ en $\lambda{=}0{,}03$, $59{,}02\%$ en $\lambda{=}0{,}01$) y \textsf{StemDamp+CosProto} de par\'ametros exactos ($58{,}03\%$) frente a variantes Backprop-ACIL, Backprop-GPM ($17{,}40\%$ CIL con $70{,}82\%$ TIL diagn\'ostico) y \textsf{AdamW+EWC} ($17{,}02\%$).}
+  \label{fig:continual}
+\end{figure}
+
+Descomponer honestamente los resultados de Split-CIFAR-10 aclara cada mecanismo:
+(1)~Backprop-GPM alcanza $\text{TIL}_{\text{diag}} = \mathbf{70{,}82\%}$ cuando recibe IDs de tarea (confirmando subespacios protegidos intactos), pero colapsa a $17{,}40\text{--}17{,}71\%$ en CIL estricto de cabeza \'unica debido al sesgo de recencia de la cabeza de salida y a la saturaci\'on de \texttt{Conv1} de 27 dimensiones.
+(2)~El salto dominante de $17\%$ a $55\text{--}58\%$ proviene de la cabeza de prototipos RLS multiescala de 1.344 dimensiones ($+13\text{--}16$\,pp sobre ACIL cl\'asico \texttt{fc128}/\texttt{rp1344}) m\'as el tallo V1-ZCA no supervisado en Tarea~1 ($+1{,}86$\,pp para 0-BP; $+0{,}65$\,pp para BP en $\lambda{=}0{,}03$).
+(3)~En el valor \'optimo $\lambda{=}0{,}03$, \textsf{ContinualRGB-ALL} 0-BP ($58{,}54\%$; $59{,}02\%$ en $\lambda{=}0{,}01$) supera a todas las variantes Backprop-ACIL, incluida \textsf{BP-AdamW-3e3+\allowbreak V1ZCA+\allowbreak ACIL} ($+0{,}69$\,pp, $\text{LCB}_{95}=+0{,}44$\,pp), mientras \textsf{StemDamp+\allowbreak CosProto} emparejado en par\'ametros ($171.290$p, $58{,}03\%$) empata estad\'isticamente ese techo ($\Delta=+0{,}18$\,pp, $\text{IC}_{95}=[-0{,}08,{+}0{,}44]$\,pp) y vence a \textsf{BP-AdamW-3e3+\allowbreak ACIL} ($+0{,}83$\,pp, $\text{LCB}_{95}=+0{,}55$\,pp).
+Sin V1-ZCA (\texttt{shared Conv1}), 0-BP ($56{,}17\%$) supera a \textsf{BP-AdamW-1e3} ($+0{,}66$\,pp, $\text{LCB}_{95}=+0{,}34$\,pp) y queda $-1{,}03$\,pp por detr\'as de \textsf{BP-AdamW-3e3} ajustado ($57{,}20\%$); con el $\lambda{=}0{,}8$ por defecto de Bench~12, \textsf{BP-AdamW-3e3+\allowbreak V1ZCA+\allowbreak ACIL} ($54{,}28\%$) supera a \textsf{ContinualRGB-ALL} ($51{,}95\%$).
+
+\FloatBarrier
+% =============================================================================
+% 7. Limitaciones Honestas y Resultados Negativos
+% =============================================================================
+\section{Limitaciones Honestas y Resultados Negativos}
+\label{sec:limitations}
+
+El rigor cient\'ifico exige poner en primer plano cada r\'egimen donde la retropropagaci\'on conserva ventaja o donde fallaron ablaciones experimentales:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2.5pt]
+  \item \textbf{Brecha a Igualdad de Pasos frente a \textsf{Muon+WC+LA} con Retropropagaci\'on:} A igual n\'umero de pasos en lugar de igual tiempo de reloj, \textsf{Muon-5NS} emparejado en planificaci\'on y Lookahead lidera en Transformer 6L (\texttt{st=120}: $8{,}329$ vs.\ $8{,}752$\,PPL; \texttt{st=1.000}: $5{,}455$ vs.\ $5{,}662$\,PPL, $-0{,}207$\,PPL), ResNet-8 Profunda (\texttt{st=210}: $63{,}53\%$ vs.\ $60{,}83\%$; \texttt{st=1.600}: $82{,}18\%$ vs.\ $80{,}28\%$ de \textsf{GGN+4NS} y $80{,}23\%$ de \textsf{Spd+OptLA}, $-1{,}90\text{--}1{,}95$\,pp) y Transformer 2L ($7{,}054$ vs.\ $7{,}429$\,PPL). Nuestras victorias de reloj dependen honestamente de combinar s\'olida convergencia por paso con un rendimiento por paso $1{,}19\text{--}1{,}42\times$ superior.
+  \item \textbf{Cuantificadores de Coseno y Anisotrop\'ia por Capa:} Si bien la alineaci\'on media permanece en $\cos_{\text{all}}(W,G) \le 0{,}955$ en 6L TF y $\le 0{,}974$ en todas las capas convolucionales de \textsf{Turbo-ResNet(Spd+OptLA)} ($\cos_{\text{b0.c1}}{=}0{,}9737$ a 45\,s; $0{,}9616$ a 1.600 pasos), los bloques anchos $8{\times}288$ de \textsf{Group-GN} en \texttt{b0.c1} alcanzan $0{,}9891$ por concentraci\'on de Marchenko--Pastur y la cabeza lineal clasificadora alcanza $0{,}976\text{--}0{,}982$ en \texttt{st=320}. Cabe destacar que \textsf{Spd+OptLA} sin \textsf{Group-GN} gana el \#1 global ($64{,}95\%$) manteniendo cada capa convolucional en $\le 0{,}975$.
+  \item \textbf{Ablaciones Negativas --- DTP No Lineal, \texttt{2NS} Agresivo y Hotelling--Schultz:} En el cribado Etapa~1 del Transformer 6L (\texttt{st=160}, l\'inea base $8{,}340$\,PPL), las cuatro variantes de DTP no lineal local (\texttt{ffn}, \texttt{ffn\_block}, \texttt{attn}, \texttt{both}) degradaron la PPL a $8{,}946\text{--}11{,}107$; en ResNet-8, \texttt{DTP\_Manifold} desplom\'o la exactitud a $45{,}10\%$ ($37{,}56\%$ con \texttt{BlockDeep}, frente a $52{,}38\%$ de base). Reducir agresivamente a \texttt{2NS} en ResNet-8 de 9 convoluciones ahorr\'o solo $1\text{--}8\%$ de tiempo perdiendo $\approx 3\text{--}4$\,pp al subortogonalizar filtros anchos de $128{\times}1.152$. El seguimiento incremental de inversa por Hotelling--Schultz en 1 paso a\~nadi\'o $\approx 8\%$ de sobrecarga frente a Cholesky en lote cada 3 pasos.
+  \item \textbf{Deriva en 20 Capas sin Normalizaci\'on y MNIST 10L:} Sin atajos residuales ni normalizaci\'on a 20 capas ($\kappa{=}1.000$), la deriva angular acumulada deja a \textsf{Deep-PWTP} ($0{,}3314$ MSE) detr\'as de \textsf{Muon-5NS} ($0{,}2814$) y \textsf{AdamW-3e3} ($0{,}3250$); en MNIST de 10 capas sin normalizaci\'on, \textsf{PWTP-DepthBal} ($96{,}09\%$) queda detr\'as de \textsf{SGD-Mom} ($97{,}00\%$).
+  \item \textbf{Memoria en Aprendizaje Continuo ($6{,}942$\,MB Gram) y Congelaci\'on Troncal:} \textsf{ContinualRGB} congela la CNN base tras Tarea~1, almacena $1.819.786$ flotantes ($6{,}942$\,MB FP32; comparable a EWC de 5 tareas $6{,}534$\,MB y menor que GPM+CosProto $10{,}550$\,MB, con 0 im\'agenes crudas) y a\~nade $+140.648$ par\'ametros en \textsf{ALL} ($311.938$ vs.\ $171.290$). En Continual LM (\textsc{WikiText-2} $\to$ Python, Bench~5B), \textsf{PWTP-Transformer} gan\'o en exactitud media ($29{,}66\%$ vs.\ $29{,}26\%$) pero qued\'o detr\'as de \textsf{AdamW+EWC} en PPL geom\'etrica ($19{,}49$ vs.\ $18{,}10$) al saturarse $Q_{\text{cons}}$ fijo en el $60\%$ del flujo de 96 dimensiones.
+  \item \textbf{Brecha de Exactitud y Latencia en Forward-Only 0-$W$:} Aunque \textsf{FwdOnly-6L(Probe)} supera a \textsf{AdamW} en 6L TF, queda detr\'as de \textsf{Muon+LA} ($6{,}448$ vs.\ $5{,}455$\,PPL a 1.000 pasos) y \textsf{Exp-TF} ($5{,}662$); en CIFAR-10 CNN (20\,s), \textsf{FwdOnly-CNN(Probe)} ($63{,}01\%$) queda detr\'as de \textsf{AdamW-2e3} ($67{,}29\%$) por la latencia de \texttt{unfold}+covarianza ($31{,}04$ vs.\ $20{,}47$\,ms/paso), y \textsf{FwdOnly-6L(Passive)} ($11{,}310$\,PPL) requiere sondeo directo contrastivo para superar a \textsf{AdamW-1e3}.
+  \item \textbf{Escala Solo en CPU de $\le 1{,}01$M Par\'ametros:} Todas las evaluaciones corrieron en CPU de consumo hasta $1{,}01$M par\'ametros ($T{=}64$ \textsc{WikiText-2}, CIFAR-10 $32{\times}32$). Portar \textsf{Head-GN} fusionado, Woodbury asociativo, Polar Express y kernels NHWC a CUDA/Triton para evaluar Transformers de $10\text{M}\text{--}100\text{M}+$ y ResNets a escala ImageNet constituye nuestra direcci\'on principal de trabajo futuro.
+\end{enumerate}
+
+% =============================================================================
+% 8. Conclusión y Reproducibilidad
+% =============================================================================
+\section{Conclusi\'on y Reproducibilidad}
+\label{sec:conclusion}
+
+La \textbf{Propagaci\'on de Objetivos Polar-Woodbury (PWTP, \texttt{v0.1--v0.5.1})} demuestra que el entrenamiento estrictamente sin retropropagaci\'on---fundamentado en cr\'edito Gauss--Newton amortiguado por cabeza y por grupo de canales, curvatura bilateral asociativa de Woodbury pre-cacheada, ortogonalizaci\'on Polar Express, kernels Rust NHWC C-ABI multihilo, sondas de covarianza en l\'inea sin lecturas de $W$ y proyecci\'on continua conjunta $[W\mid b]$---puede empatar estad\'isticamente o superar a \textsf{Muon-5NS} emparejado en planificaci\'on y Lookahead en tiempo real sobre CPU de consumo en Transformers 6L de 1{,}01M y ResNet-8 Profunda de 9 convoluciones, superar el $80\%$ en CIFAR-10 en convergencia multi-\'epoca, vencer a \textsf{AdamW} con retropropagaci\'on sin leer un solo peso directo, e igualar o superar a Backprop-ACIL en aprendizaje continuo incremental por clase sin repaso sobre Split-CIFAR-10.
+Cada invariante algebraico fundamental est\'a respaldado por \textbf{64 teoremas verificados por el n\'ucleo de Lean~4.36.0 aut\'onomo} con 12/12 controles negativos rechazados.
+
+Todos los m\'odulos en Python (\texttt{src/wtp/}), los kernels Rust NHWC sin dependencias (\texttt{src/wtp/exp\_rust\_ops/resnet\_ops.rs}, compilados v\'ia \texttt{rustc -O --crate-type=cdylib}), las 16 pruebas unitarias (\texttt{tests/}), los cuatro archivos formales aut\'onomos en Lean~4.36.0 con 12 controles negativos (\texttt{lean/}), las 13 suites deterministas de evaluaci\'on (\texttt{benchmarks/}) con sus registros JSON exactos (\texttt{results/}), el generador determinista de figuras (\texttt{paper/generate\_figures.py}), las 8 figuras vectoriales PDF y PNG a 300~DPI (\texttt{paper/figs/}) y ambas monograf\'ias compiladas en ingl\'es (\texttt{paper/pwtp\_paper\_en.pdf}) y espa\~nol (\texttt{paper/pwtp\_paper\_es.pdf}) son autocontenidos y reproducibles a partir de semillas fijas ($[42, 77, 113]$).
+
+\FloatBarrier
+{\small
+\setlength{\bibsep}{4.5pt plus 1pt minus 1pt}
+\bibliographystyle{plainnat}
+\bibliography{references}
+}
+
+% =============================================================================
+% Apéndices Concisos
+% =============================================================================
+\clearpage
+\appendix
+
+\section{Inventario Completo de los 64 Teoremas en Lean 4.36.0}
+\label{app:lean}
+
+\begin{table}[!ht]
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Archivo (Cant.)} & \textbf{Identificadores de Teoremas / Lemas Verificados (auditados con \texttt{\#print axioms}, 0 \texttt{sorryAx}, 0 \texttt{native\_decide})} \\
+\midrule
+\texttt{WTP.lean} (19) &
+  \textbf{Primitivas vectoriales (9):} \texttt{dot\_nil\_left}, \texttt{dot\_nil\_right}, \texttt{dot\_comm}, \texttt{dot\_scale\_right}, \texttt{dot\_vecAdd\_right}, \texttt{dot\_vecSub\_right}, \texttt{scaleVec\_length}, \texttt{vecAdd\_length}, \texttt{vecSub\_length}. \newline
+  \textbf{Teoremas principales (10):} \texttt{wtp\_woodbury\_exact\_left\_inverse}, \texttt{wtp\_woodbury\_exact\_right\_inverse}, \texttt{wtp\_woodbury\_orthogonal\_pass\_through}, \texttt{wtp\_woodbury\_sketch\_suppression}, \texttt{wtp\_per\_layer\_gain\_strictly\_bounded}, \texttt{wtp\_strictly\_better\_conditioning\_than\_bp}, \texttt{wtp\_polar\_unit\_gain\_any\_depth}, \texttt{wtp\_polar\_strictly\_better\_cond\_than\_bp}, \texttt{wtp\_aligned\_target\_strict\_descent}, \texttt{wtp\_low\_rank\_strictly\_cheaper\_than\_full}. \newline
+  \textbf{Controles negativos (4/4 rechazados):} \texttt{NegControlWTP1..4.lean}. \\
+\midrule
+\texttt{WTP\_Modern.lean} (11) &
+  \textbf{Lemas auxiliares (6):} \texttt{sumList\_softmaxJacScaled\_aux}, \texttt{dot\_constVec}, \texttt{dot\_scaleVec\_left}, \texttt{scaleVec\_length}, \texttt{dot\_vecAdd\_left}, \texttt{conv\_filter\_update\_preserves\_patch}. \newline
+  \textbf{Teoremas principales (5):} \texttt{wtp\_residual\_polar\_never\_vanishes}, \texttt{wtp\_residual\_polar\_step\_bounded}, \texttt{wtp\_attention\_softmax\_zero\_sum}, \texttt{wtp\_attention\_constant\_shift\_annihilated}, \texttt{wtp\_conv2d\_orthogonal\_zero\_forgetting}. \newline
+  \textbf{Controles negativos (3/3 rechazados):} \texttt{NegControlModern1..3.lean}. \\
+\midrule
+\texttt{WTP\_Deep.lean} (8) &
+  \textbf{Teoremas principales (8):} \texttt{head\_aware\_preserves\_head\_hierarchy}, \texttt{head\_aware\_exact\_ratio\_invariance}, \texttt{head\_gn\_strictly\_compresses\_condition\_ratio}, \texttt{deep\_residual\_bernoulli\_lower\_bound}, \texttt{deep\_residual\_monotone\_in\_depth}, \texttt{gap\_uniform\_broadcast\_conserves\_inner\_product}, \texttt{gap\_scaled\_credit\_exact\_conservation}, \texttt{residual\_branch\_credit\_additive}. \newline
+  \textbf{Controles negativos (3/3 rechazados):} \texttt{NegControlDeep1..3.lean}. \\
+\midrule
+\texttt{WTP\_SwarmExp.lean} (26) &
+  \textbf{\'Algebra matricial finita $m{\times}n$ en \texttt{Int} (15):} \texttt{finSum\_zero}, \texttt{finSum\_congr}, \texttt{finSum\_add}, \texttt{finSum\_sub}, \texttt{finSum\_mul\_left}, \texttt{finSum\_mul\_right}, \texttt{finSum\_comm}, \texttt{finSum\_ite\_eq}, \texttt{matMul\_assoc}, \texttt{matTrans\_mul}, \texttt{matTrans\_trans}, \texttt{matMul\_scale\_left}, \texttt{matMul\_id\_left}, \texttt{matMul\_id\_right}, \texttt{finSum\_add\_split}. \newline
+  \textbf{Teoremas principales (11):} \texttt{fwd\_only\_covariance\_identities}, \texttt{fwd\_only\_exact\_right\_inverse}, \texttt{fwd\_only\_isotropic\_recovers\_W\_transpose}, \texttt{fwd\_only\_frobenius\_energy\_calibration}, \texttt{dynamic\_expansion\_output\_split}, \texttt{dynamic\_expansion\_exact\_zero\_drift}, \texttt{dynamic\_expansion\_post\_update\_zero\_drift}, \texttt{dynamic\_expansion\_strictly\_increases\_rank}, \texttt{dtp\_exact\_fixed\_point\_zero\_shift}, \texttt{dtp\_linear\_inverse\_reduces\_to\_G\_dz}, \texttt{dtp\_exact\_left\_inverse\_recovers\_target}. \newline
+  \textbf{Controles negativos (2/2 rechazados):} \texttt{NegControlSwarm1..2.lean}. \\
+\bottomrule
+\end{tabularx}
+\caption{Inventario completo de los 64 teoremas aut\'onomos en Lean~4.36.0 y los 12 archivos de control negativo rechazados.}
+\label{tab:app_lean}
+\end{table}
+
+\clearpage
+\section{Especificaciones de Hiperpar\'ametros y Resumen de Kernels Rust NHWC}
+\label{app:rust}
+
+\begin{table}[!ht]
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Suite / Modelo} & \textbf{Arquitectura (Par\'am.)} & \textbf{Hiperpar\'ametros Clave y Configuraci\'on de Paridad} \\
+\midrule
+\textbf{Transformer 6L} (Bench~9, 12A, 13A, \texttt{exp\_paper\_tf}) &
+  6 bloques pre-RMSNorm, $d{=}128$, $H{=}4$ ($d_h{=}32$), $d_{\text{ff}}{=}384$, $T{=}64$, $V{=}65$, $\LeakyReLU(0{,}2)$ ($1.011.009$p) &
+  $B{=}32$ ($2.048$ tok/paso), 14K secuencias ent.\ / 512 val. \textsf{Exp-TF(A'+B+C+LA)}: $\text{lr}{=}0{,}025$, $\text{lr}_{\text{head}}{=}0{,}0035$, $\beta{=}0{,}95$, $\text{wd}{=}0{,}01$, \texttt{inv\_decay} $0{,}0004$, $r{=}20$, $\lambda_{\text{wb}}{=}0{,}25$, \texttt{sketch=24}, \texttt{inv\_refresh=3}, $\lambda_{\text{gn}}{=}0{,}75$, \texttt{align\_match}, \texttt{jordan\_4ns}, LA $(6, 0{,}75)$. \textsf{Muon+LA}: exactamente el mismo \texttt{inv\_decay}+LA $(6, 0{,}75)$, $\text{lr}_{\text{muon}}{=}0{,}022$, $\text{lr}_{\text{adam}}{=}0{,}003$, 5NS. \\
+\midrule
+\textbf{ResNet-8 Profunda} (Bench~10, 12B, 13B, \texttt{exp\_paper\_resnet}) &
+  Etapas $(32,64,96,128)$, 9 Conv2d $3{\times}3$ + 3 Skip $1{\times}1$ + Channel-RMSNorm + MaxPool2$\times$2 + GAP ($493.610$p) &
+  CIFAR-10 50K/10K + recorte/volteo, $B{=}64$. \textsf{Spd+OptLA}: $\text{lr}_{\text{conv}}{=}0{,}032$, $\text{lr}_{\text{head}}{=}0{,}0055$, $\beta{=}0{,}93$, $\text{wd}{=}0{,}01$, $r{=}32$, $\lambda_{\text{wb}}{=}0{,}20$, \texttt{sketch=32}, \texttt{inv\_refresh=12}, \texttt{gn} $\lambda_{\text{gn}}{=}0{,}75$, 3NS, \textsf{WarmupCosine} $(6, T{=}340, 0{,}15)$, LA $(6, 0{,}60)$. \textsf{GGN+4NS}: \textsf{Group-GN} $(g{=}4, \lambda_{\text{gn}}{=}0{,}35)$ + 4NS. \textsf{Muon+WC+LA}: planificaci\'on id\'entica ($T{=}340$ y $T{=}255$) + LA $(6, 0{,}60)$, $\text{lr}_{\text{muon}}{=}0{,}032$, $\text{lr}_{\text{adam}}{=}0{,}0055$. \\
+\midrule
+\textbf{FwdOnly Deep Puro} (Bench~12D, 13A) &
+  Mismo TF 6L ($1.011.009$p) y CNN 3-Conv ($171.290$p) &
+  0 punteros a $W$; EMA corregida por sesgo $\rho{=}0{,}85$, EMA de sonda $\rho_p{=}0{,}88$, $\lambda_{\text{gn}}{=}0{,}55$, \texttt{probe\_blend=0.85}, calibraci\'on Frobenius exacta del Teorema~\ref{thm:fwdonly_energy}. \\
+\midrule
+\textbf{Split-CIFAR-10 CI} (Bench~12C, \texttt{exp\_paper\_continual}) &
+  CNN 3-Conv ($171.290$p base; $311.938$p con 4 ramas \textsf{DynExpand}) &
+  5$\times$2 clases RGB, 2.500 ent./tarea, 3 \'ep./tarea, $B{=}64$, prueba completa 10K, 0 repaso, sin ID de tarea. Polar+FA ($\text{fa\_mix}{=}0{,}48$, $\cos \le 0{,}88$). \textsf{CosProto}: caracter\'isticas L2 multiescala $D{=}1.344$, $\lambda \in \{0{,}01,0{,}03,0{,}1,0{,}3,0{,}8\}$, $1.819.786$ flotantes ($6{,}942$\,MB FP32). \\
+\bottomrule
+\end{tabularx}
+\caption{Especificaciones exactas de arquitectura e hiperpar\'ametros en las principales suites de evaluaci\'on.}
+\label{tab:app_hparams}
+\end{table}
+
+\noindent\textbf{Kernels Fusionados Rust NHWC (\texttt{src/wtp/exp\_rust\_ops/resnet\_ops.rs}, 852 l\'ineas, 0 crates externos):}
+Compilados mediante \texttt{rustc -O --crate-type=cdylib} (respaldo autom\'atico a PyTorch puro si est\'an ausentes), exponiendo 7 kernels C-ABI multihilo sobre un grupo persistente de hilos \texttt{std::sync::Condvar} ($\approx 5\,\mu$s de despacho):
+(1)~\texttt{rmsnorm\_lrelu\_fwd\_nhwc} (Channel-RMSNorm + LeakyReLU opcional fusionados guardando el escalar $r_p$);
+(2)~\texttt{rmsnorm\_add\_fwd\_nhwc} (Channel-RMSNorm + suma de atajo residual fusionados);
+(3)~\texttt{maxpool2x2\_lrelu\_fwd\_nhwc} (max-pooling $2{\times}2$ + LeakyReLU fusionados con \'indices \texttt{u8}, $8\times$ menos ancho de banda que \texttt{i64});
+(4)~\texttt{lrelu\_maxunpool2x2\_bwd\_nhwc} (compuerta de pendiente + max-unpool fusionados);
+(5)~\texttt{lrelu\_rmsnorm\_proj\_bwd\_nhwc} (compuerta + proyecci\'on RMSNorm + suma $g_b$ en registro en una sola pasada en pila);
+(6)~\texttt{im2col\_3x3\_nhwc} (extracci\'on de parches NHWC $3C_{\text{in}}$ por filas contiguas acoplada a \texttt{addmm} de MKL para $H\ge 16$); y
+(7)~\texttt{lrelu\_bwd\_flat} (compuerta vectorizada plana de cr\'edito LeakyReLU).
+
+\end{document}
