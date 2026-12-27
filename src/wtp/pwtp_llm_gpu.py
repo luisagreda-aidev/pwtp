@@ -247,6 +247,38 @@ def polar_express_gpu_fast(
 
 
 @torch.no_grad()
+def polar_express_gpu_batched(
+    M_batch: torch.Tensor,
+    iters: int = 3,
+    use_fp16: bool = True,
+    eps: float = 1e-7,
+) -> torch.Tensor:
+    """Zero-host-sync batched GPU Polar Express (`jordan_3ns` / `4ns`) via pure `torch.bmm`.
+
+    Mathematically identical to applying `polar_express_gpu_fast` independently to each matrix
+    slice `M_batch[i]`, while fusing 56-84 tiny sequential CUDA GEMM launches per step into
+    3 shape-grouped batched `torch.bmm` launches!
+    """
+    a, b, c = 3.4445, -4.7750, 2.0315
+    # Independent per-matrix Frobenius norm: (K, 1, 1)
+    nrm = M_batch.pow(2).sum(dim=(1, 2), keepdim=True).sqrt().clamp(min=eps)
+    trans = M_batch.shape[1] > M_batch.shape[2]
+    X = (M_batch.transpose(1, 2) if trans else M_batch) / nrm
+    if use_fp16 and M_batch.is_cuda:
+        Xh = X.to(dtype=torch.float16)
+        for _ in range(iters):
+            A = torch.bmm(Xh, Xh.transpose(1, 2))
+            B = torch.baddbmm(A, A, A, beta=b, alpha=c)
+            Xh = torch.baddbmm(Xh, B, Xh, beta=a, alpha=1.0)
+        return (Xh.transpose(1, 2) if trans else Xh).float()
+    for _ in range(iters):
+        A = torch.bmm(X, X.transpose(1, 2))
+        B = torch.baddbmm(A, A, A, beta=b, alpha=c)
+        X = torch.baddbmm(X, B, X, beta=a, alpha=1.0)
+    return X.transpose(1, 2) if trans else X
+
+
+@torch.no_grad()
 def group_gn_hotelling_schultz(
     W: torch.Tensor,
     P_prev: torch.Tensor,
@@ -457,6 +489,39 @@ class _GPUPWTPLinear:
         self.sync_view()
 
     @torch.no_grad()
+    def prepare_preconditioned_momentum(
+        self,
+        raw_gW: torch.Tensor,
+        momentum: float = 0.95,
+        X_2d: torch.Tensor | None = None,
+        dY_2d: torch.Tensor | None = None,
+        upd_sketch: bool = False,
+        nesterov: bool = True,
+    ) -> torch.Tensor:
+        """Apply Woodbury curvature + Nesterov momentum and return matrix to orthogonalize."""
+        gW = raw_gW.float()
+        if self.wb is not None:
+            if upd_sketch and X_2d is not None and dY_2d is not None:
+                self.wb.refresh(X_2d, dY_2d)
+            gW = self.wb.apply_mat(gW)
+        self.M.mul_(momentum).add_(gW)
+        return gW.add(self.M, alpha=momentum) if nesterov else self.M
+
+    @torch.no_grad()
+    def commit_orthogonal_step(
+        self,
+        orth: torch.Tensor,
+        lr: float,
+        weight_decay: float = 0.01,
+    ) -> None:
+        """Apply decoupled weight decay and aspect-scaled orthogonal step to master FP32 `W`."""
+        if weight_decay > 0.0:
+            self.W.mul_(1.0 - lr * weight_decay)
+        self.W.add_(orth, alpha=-(lr * self.aspect_scale))
+        if self.compute_dtype != torch.float32:
+            self.W_view.copy_(self.W)
+
+    @torch.no_grad()
     def apply_update(
         self,
         raw_gW: torch.Tensor,
@@ -468,24 +533,16 @@ class _GPUPWTPLinear:
         upd_sketch: bool = False,
         nesterov: bool = True,
     ) -> None:
-        gW = raw_gW.float()
-        if self.wb is not None:
-            if upd_sketch and X_2d is not None and dY_2d is not None:
-                self.wb.refresh(X_2d, dY_2d)
-            gW = self.wb.apply_mat(gW)
-        self.M.mul_(momentum).add_(gW)
-        upd_in = gW.add(self.M, alpha=momentum) if nesterov else self.M
+        upd_in = self.prepare_preconditioned_momentum(
+            raw_gW, momentum=momentum, X_2d=X_2d, dY_2d=dY_2d, upd_sketch=upd_sketch, nesterov=nesterov
+        )
         if self.polar_mode == "jordan_3ns":
             orth = polar_express_gpu_fast(upd_in, iters=3, use_fp16=(self.compute_dtype == torch.float16))
         elif self.polar_mode == "jordan_4ns":
             orth = polar_express_gpu_fast(upd_in, iters=4, use_fp16=(self.compute_dtype == torch.float16))
         else:
             orth = polar_express_optimal(upd_in, mode=self.polar_mode)
-        if weight_decay > 0.0:
-            self.W.mul_(1.0 - lr * weight_decay)
-        self.W.add_(orth, alpha=-(lr * self.aspect_scale))
-        if self.compute_dtype != torch.float32:
-            self.W_view.copy_(self.W)
+        self.commit_orthogonal_step(orth, lr=lr, weight_decay=weight_decay)
 
     @torch.no_grad()
     def lookahead_sync(self, alpha: float = 0.5) -> None:
@@ -552,8 +609,8 @@ class PWTPModernLLM:
         weight_decay: float = 0.01,
         rank: int = 32,
         lam_woodbury: float = 1.0,
-        lam_gn: float = 0.50,
-        lam_gn_lm: float = 0.50,
+        lam_gn: float = 0.30,
+        lam_gn_lm: float = 0.35,
         polar_mode: str = "jordan_3ns",
         use_woodbury: bool = True,
         sketch_every: int = 24,
@@ -611,19 +668,33 @@ class PWTPModernLLM:
         self.blocks: list[dict[str, Any]] = []
         D = cfg.d_model
         D_kv = cfg.d_kv
+        # Aspect-balanced Group-GN block sizes so EVERY layer (including wide Wd: D x D_ff
+        # and square Wq/Wk/Wv/Wo: D x D) maintains strict non-BP separation cos(W, G) <= 0.975
+        # while staying strictly O(d * g^2) linear in model width.
+        g_attn = cfg.group_size if (D % cfg.group_size == 0 and D_kv % cfg.group_size == 0) else cfg.d_head
+        if cfg.d_ff >= 2 * D and D % (2 * cfg.group_size) == 0:
+            g_down = 2 * cfg.group_size
+        elif cfg.d_ff >= 2 * D and D >= 256 and D % 2 == 0:
+            g_down = D // 2
+        else:
+            g_down = cfg.group_size
+        self.g_attn = g_attn
+        self.g_down = g_down
+        self.polar_mode = polar_mode
+
         for b_init in init["blocks"]:
             n1 = b_init["norm1"].detach().clone().to(device=self.device, dtype=torch.float32).requires_grad_(False)
             n2 = b_init["norm2"].detach().clone().to(device=self.device, dtype=torch.float32).requires_grad_(False)
-            q = _GPUPWTPLinear(b_init["Wq"], cfg.d_head, "rows", self.device, self.compute_dtype,
+            q = _GPUPWTPLinear(b_init["Wq"], g_attn, "rows", self.device, self.compute_dtype,
                                rank=rank, lam_woodbury=lam_woodbury, lam_gn=lam_gn,
                                polar_mode=polar_mode, use_woodbury=use_woodbury)
-            k = _GPUPWTPLinear(b_init["Wk"], cfg.d_head, "rows", self.device, self.compute_dtype,
+            k = _GPUPWTPLinear(b_init["Wk"], g_attn, "rows", self.device, self.compute_dtype,
                                rank=rank, lam_woodbury=lam_woodbury, lam_gn=lam_gn,
                                polar_mode=polar_mode, use_woodbury=use_woodbury)
-            v = _GPUPWTPLinear(b_init["Wv"], cfg.d_head, "rows", self.device, self.compute_dtype,
+            v = _GPUPWTPLinear(b_init["Wv"], g_attn, "rows", self.device, self.compute_dtype,
                                rank=rank, lam_woodbury=lam_woodbury, lam_gn=lam_gn,
                                polar_mode=polar_mode, use_woodbury=use_woodbury)
-            o = _GPUPWTPLinear(b_init["Wo"], cfg.d_head, "cols", self.device, self.compute_dtype,
+            o = _GPUPWTPLinear(b_init["Wo"], g_attn, "cols", self.device, self.compute_dtype,
                                rank=rank, lam_woodbury=lam_woodbury, lam_gn=lam_gn,
                                polar_mode=polar_mode, use_woodbury=use_woodbury)
             g = _GPUPWTPLinear(b_init["Wg"], cfg.group_size, "rows", self.device, self.compute_dtype,
@@ -632,7 +703,7 @@ class PWTPModernLLM:
             u = _GPUPWTPLinear(b_init["Wu"], cfg.group_size, "rows", self.device, self.compute_dtype,
                                rank=rank, lam_woodbury=lam_woodbury, lam_gn=lam_gn,
                                polar_mode=polar_mode, use_woodbury=use_woodbury)
-            d = _GPUPWTPLinear(b_init["Wd"], cfg.group_size, "rows", self.device, self.compute_dtype,
+            d = _GPUPWTPLinear(b_init["Wd"], g_down, "rows", self.device, self.compute_dtype,
                                rank=rank, lam_woodbury=lam_woodbury, lam_gn=lam_gn,
                                polar_mode=polar_mode, use_woodbury=use_woodbury)
 
@@ -731,8 +802,10 @@ class PWTPModernLLM:
         )
         return {
             "blocks_mean": sum(cos_list) / len(cos_list),
+            "blocks_min": min(cos_list),
             "blocks_max": max(cos_list),
             "lm_head": lm_cos,
+            "all_max": max(max(cos_list), lm_cos),
         }
 
     @torch.no_grad()
@@ -972,17 +1045,50 @@ class PWTPModernLLM:
 
         self.opt_norm_f.step(self.norm_f, updates["g_norm_f"], lr_e, weight_decay=0.0)
 
-        for l_idx, blk in enumerate(self.blocks):
-            bu = updates["blocks"][l_idx]
-            blk["opt_norm1"].step(blk["norm1"], bu["g_norm1"], lr_e, weight_decay=0.0)
-            blk["opt_norm2"].step(blk["norm2"], bu["g_norm2"], lr_e, weight_decay=0.0)
-            for k in ("q", "k", "v", "o", "g", "u", "d"):
-                gW, x_sk, dy_sk = bu[k]
-                blk[k].apply_update(
-                    gW, lr_eff, momentum=self.momentum, weight_decay=self.weight_decay,
-                    X_2d=x_sk if upd_sk else None, dY_2d=dy_sk if upd_sk else None, upd_sketch=upd_sk,
+        # Group same-shape matrices across all layers so Polar Express runs in 3 batched `bmm`
+        # calls instead of 56-84 sequential CUDA GEMM launches (exact mathematical equivalence!).
+        use_batched_polar = self.polar_mode in ("jordan_3ns", "jordan_4ns")
+        if use_batched_polar:
+            ns_iters = 3 if self.polar_mode == "jordan_3ns" else 4
+            buckets: dict[tuple[int, int], tuple[list[_GPUPWTPLinear], list[torch.Tensor]]] = {}
+            for l_idx, blk in enumerate(self.blocks):
+                bu = updates["blocks"][l_idx]
+                blk["opt_norm1"].step(blk["norm1"], bu["g_norm1"], lr_e, weight_decay=0.0)
+                blk["opt_norm2"].step(blk["norm2"], bu["g_norm2"], lr_e, weight_decay=0.0)
+                for k in ("q", "k", "v", "o", "g", "u", "d"):
+                    gW, x_sk, dy_sk = bu[k]
+                    lin: _GPUPWTPLinear = blk[k]
+                    upd_in = lin.prepare_preconditioned_momentum(
+                        gW, momentum=self.momentum,
+                        X_2d=x_sk if upd_sk else None, dY_2d=dy_sk if upd_sk else None, upd_sketch=upd_sk,
+                    )
+                    shp = (upd_in.shape[0], upd_in.shape[1])
+                    if shp not in buckets:
+                        buckets[shp] = ([], [])
+                    buckets[shp][0].append(lin)
+                    buckets[shp][1].append(upd_in)
+            for lins, mats in buckets.values():
+                orth_batch = polar_express_gpu_batched(
+                    torch.stack(mats, dim=0),
+                    iters=ns_iters,
+                    use_fp16=(self.compute_dtype == torch.float16),
                 )
-            self._sync_block_fused_views(blk)
+                for idx_m, lin in enumerate(lins):
+                    lin.commit_orthogonal_step(orth_batch[idx_m], lr=lr_eff, weight_decay=self.weight_decay)
+            for blk in self.blocks:
+                self._sync_block_fused_views(blk)
+        else:
+            for l_idx, blk in enumerate(self.blocks):
+                bu = updates["blocks"][l_idx]
+                blk["opt_norm1"].step(blk["norm1"], bu["g_norm1"], lr_e, weight_decay=0.0)
+                blk["opt_norm2"].step(blk["norm2"], bu["g_norm2"], lr_e, weight_decay=0.0)
+                for k in ("q", "k", "v", "o", "g", "u", "d"):
+                    gW, x_sk, dy_sk = bu[k]
+                    blk[k].apply_update(
+                        gW, lr_eff, momentum=self.momentum, weight_decay=self.weight_decay,
+                        X_2d=x_sk if upd_sk else None, dY_2d=dy_sk if upd_sk else None, upd_sketch=upd_sk,
+                    )
+                self._sync_block_fused_views(blk)
 
         if self.lookahead_k > 0 and (self.step_count % self.lookahead_k == 0):
             a = self.lookahead_alpha
@@ -1243,3 +1349,104 @@ def warmup_cosine_scale(step: int, total_steps: int, warmup_steps: int = 50, min
         return max(1e-3, float(step) / float(max(1, warmup_steps)))
     prog = min(1.0, float(step - warmup_steps) / float(max(1, total_steps - warmup_steps)))
     return min_scale + 0.5 * (1.0 - min_scale) * (1.0 + math.cos(math.pi * prog))
+
+
+class DataParallelTorch2GPU:
+    """Symmetric 2x GPU data-parallel runner for PyTorch Backprop (`AdamW` / `Muon-5NS`).
+
+    Mirrors `DataParallelPWTP2GPU` cleanly with ZERO Python thread deadlocks:
+      - Splits global batch `B` equally across `dev0` and `dev1`.
+      - Enqueues async forward + local Cross-Entropy on `dev0` and `dev1` (never gathering
+        massive `(B, T, V)` logits over PCIe — transfers only ONE 4-byte scalar `loss1`!).
+      - Runs `scaler.scale(0.5 * (loss0 + loss1.to(dev0))).backward()`, which PyTorch's native
+        C++ per-device autograd engine executes CONCURRENTLY on both `cuda:0` and `cuda:1`!
+      - Sums scaled gradients onto `dev0`, unscales/clips/steps `optimizer` + `lookahead`, and
+        broadcasts updated weights back to `dev1`.
+    """
+
+    def __init__(
+        self,
+        primary: TorchModernLLM,
+        secondary_device: str | torch.device = "cuda:1",
+        use_amp: bool = True,
+    ) -> None:
+        self.m0 = primary
+        self.dev0 = next(primary.parameters()).device
+        self.dev1 = torch.device(secondary_device)
+        self.use_amp = bool(use_amp and self.dev0.type == "cuda")
+        self.m1 = TorchModernLLM(primary.cfg).to(self.dev1)
+        # Deduplicated parameter lists (crucial for weight-tied tok_emb/lm_head!)
+        self._params0: list[nn.Parameter] = []
+        self._params1: list[nn.Parameter] = []
+        seen: set[int] = set()
+        for p0, p1 in zip(self.m0.parameters(), self.m1.parameters()):
+            if id(p0) not in seen:
+                seen.add(id(p0))
+                self._params0.append(p0)
+                self._params1.append(p1)
+        self.sync_weights_to_secondary()
+
+    @torch.no_grad()
+    def sync_weights_to_secondary(self) -> None:
+        for p0, p1 in zip(self._params0, self._params1):
+            p1.data.copy_(p0.data, non_blocking=True)
+        if self.dev1.type == "cuda":
+            torch.cuda.synchronize(self.dev1)
+
+    def train_batch(
+        self,
+        idx: torch.Tensor,
+        targets: torch.Tensor,
+        optimizer: torch.optim.Optimizer,
+        scaler: torch.amp.GradScaler | None = None,
+        lookahead: Any | None = None,
+        max_grad_norm: float = 1.0,
+    ) -> float:
+        B = idx.shape[0]
+        half = B // 2
+        V = self.m0.cfg.vocab_size
+        idx0, tgt0 = idx[:half].to(self.dev0, non_blocking=True), targets[:half].to(self.dev0, non_blocking=True)
+        idx1, tgt1 = idx[half:].to(self.dev1, non_blocking=True), targets[half:].to(self.dev1, non_blocking=True)
+
+        optimizer.zero_grad(set_to_none=True)
+        for p1 in self._params1:
+            p1.grad = None
+
+        if self.use_amp and scaler is not None:
+            with torch.cuda.device(self.dev0):
+                with torch.amp.autocast("cuda", dtype=torch.float16):
+                    loss0 = F.cross_entropy(self.m0(idx0).view(-1, V), tgt0.view(-1))
+            with torch.cuda.device(self.dev1):
+                with torch.amp.autocast("cuda", dtype=torch.float16):
+                    loss1 = F.cross_entropy(self.m1(idx1).view(-1, V), tgt1.view(-1))
+            loss_tot = 0.5 * (loss0 + loss1.to(self.dev0))
+            scaler.scale(loss_tot).backward()
+        else:
+            loss0 = F.cross_entropy(self.m0(idx0).view(-1, V), tgt0.view(-1))
+            loss1 = F.cross_entropy(self.m1(idx1).view(-1, V), tgt1.view(-1))
+            loss_tot = 0.5 * (loss0 + loss1.to(self.dev0))
+            loss_tot.backward()
+
+        with torch.no_grad():
+            for p0, p1 in zip(self._params0, self._params1):
+                if p0.grad is not None and p1.grad is not None:
+                    p0.grad.add_(p1.grad.to(self.dev0))
+
+        if self.use_amp and scaler is not None:
+            scaler.unscale_(optimizer)
+            if max_grad_norm > 0.0:
+                torch.nn.utils.clip_grad_norm_(self._params0, max_grad_norm)
+            scaler.step(optimizer)
+            scaler.update()
+        else:
+            if max_grad_norm > 0.0:
+                torch.nn.utils.clip_grad_norm_(self._params0, max_grad_norm)
+            optimizer.step()
+
+        if lookahead is not None:
+            lookahead.maybe_sync()
+        self.sync_weights_to_secondary()
+        return float(loss_tot.detach().item())
+
+    def close(self) -> None:
+        pass

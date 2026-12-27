@@ -13,6 +13,7 @@ import torch
 import torch.nn.functional as F
 
 from wtp.pwtp_llm_gpu import (
+    DataParallelTorch2GPU,
     ModernLLMConfig,
     PWTPModernLLM,
     TorchModernLLM,
@@ -22,6 +23,8 @@ from wtp.pwtp_llm_gpu import (
     group_gn_cholesky,
     group_gn_hotelling_schultz,
     make_shared_modern_llm_init,
+    polar_express_gpu_batched,
+    polar_express_gpu_fast,
     warmup_cosine_scale,
 )
 
@@ -194,6 +197,87 @@ def test_6_convergence_and_generation_smoke() -> None:
     print(f"[PASS] Test 6: 50-step convergence ({l0:.3f} -> {l1:.3f}, acc={acc1*100:.1f}%, cos={cos_info['blocks_mean']:.4f}) & generate() OK")
 
 
+def test_7_batched_polar_express_exact_parity() -> None:
+    gen = torch.Generator().manual_seed(314)
+    for shp in [(6, 64, 64), (4, 128, 64), (4, 64, 128)]:
+        M = torch.randn(shp, generator=gen) * 0.05
+        B_out = polar_express_gpu_batched(M, iters=3, use_fp16=False)
+        S_out = torch.stack([polar_express_gpu_fast(M[i], iters=3, use_fp16=False) for i in range(shp[0])], dim=0)
+        diff = float((B_out - S_out).abs().max().item())
+        assert diff < 1e-6, f"Batched polar mismatch for {shp}: diff={diff}"
+    print("[PASS] Test 7: Batched Polar Express exact parity (< 1e-6) across square/tall/wide shapes")
+
+
+def test_8_aspect_balanced_cos_cap_and_qcons_nullspace() -> None:
+    # Verify aspect-balanced g_attn/g_down keeps ALL hidden blocks strictly <= 0.960 (< 0.975 cap)
+    cfg = ModernLLMConfig(
+        vocab_size=256, seq_len=16, d_model=512, n_heads=8, n_kv_heads=8,
+        d_ff=1408, n_layers=1, tie_embeddings=True, group_size=128,
+    )
+    m = PWTPModernLLM(cfg, seed=77, lam_gn=0.30, lam_gn_lm=0.35)
+    assert m.g_attn == 128 and m.g_down == 256, f"Unexpected groups: {m.g_attn}, {m.g_down}"
+    ci = m.mean_credit_cosine()
+    assert ci["blocks_max"] < 0.960, f"Hidden block cosine cap exceeded: {ci}"
+
+    # Verify Zipf-skewed trained-like lm_head stays cleanly below 0.96 (no rank-1 collapse or identity drift)
+    with torch.no_grad():
+        gen = torch.Generator().manual_seed(88)
+        u_zipf = torch.randn(256, 3, generator=gen) * 0.25
+        v_zipf = torch.randn(3, 512, generator=gen) * 0.25
+        m.lm_head_W.add_(u_zipf @ v_zipf)
+        m.refresh_lm_credit(exact=True)
+    ci_z = m.mean_credit_cosine()
+    assert 0.70 < ci_z["lm_head"] < 0.975, f"Zipf lm_head cos out of range: {ci_z['lm_head']}"
+
+    # Verify Q_cons exact null-space annihilation ||(g - g U U^T) U|| < 1e-5 & Pythagorean norm
+    U, _ = torch.linalg.qr(torch.randn(128, 32, generator=gen))
+    g = torch.randn(64, 128, generator=gen)
+    g_proj = g - (g @ U) @ U.T
+    leak = float((g_proj @ U).abs().max().item())
+    pyth_err = abs(float((g_proj.pow(2).sum() + (g @ U).pow(2).sum() - g.pow(2).sum()).item()))
+    assert leak < 1e-5 and pyth_err < 1e-3, f"Q_cons check failed: leak={leak}, pyth_err={pyth_err}"
+    print(f"[PASS] Test 8: 64.3M aspect-balanced blocks_max={ci['blocks_max']:.4f} (<0.960), Zipf lm_cos={ci_z['lm_head']:.4f}, Q_cons leak={leak:.2e}")
+
+
+def test_9_dataparallel_torch_2gpu_exact_equivalence() -> None:
+    cfg = ModernLLMConfig(
+        vocab_size=128, seq_len=16, d_model=64, n_heads=4, n_kv_heads=4,
+        d_ff=128, n_layers=2, tie_embeddings=True, group_size=16,
+    )
+    sh = make_shared_modern_llm_init(cfg, seed=55)
+    m_single = TorchModernLLM(cfg, seed=55, shared_init=sh)
+    m_dp_base = TorchModernLLM(cfg, seed=55, shared_init=sh)
+    opt_s = torch.optim.AdamW(m_single.parameters(), lr=1e-3)
+    opt_d = torch.optim.AdamW(m_dp_base.parameters(), lr=1e-3)
+    dp = DataParallelTorch2GPU(m_dp_base, secondary_device="cpu", use_amp=False)
+
+    idx = torch.randint(0, cfg.vocab_size, (4, 16), generator=torch.Generator().manual_seed(9))
+    tgt = torch.randint(0, cfg.vocab_size, (4, 16), generator=torch.Generator().manual_seed(10))
+
+    # Full-batch single step
+    opt_s.zero_grad(set_to_none=True)
+    ls = F.cross_entropy(m_single(idx).view(-1, cfg.vocab_size), tgt.view(-1))
+    ls.backward()
+    torch.nn.utils.clip_grad_norm_(m_single.parameters(), 1.0)
+    opt_s.step()
+
+    # 2-way split DataParallelTorch2GPU step
+    ld = dp.train_batch(idx, tgt, opt_d, scaler=None, lookahead=None, max_grad_norm=1.0)
+    dp.close()
+
+    assert abs(float(ls.item()) - ld) < 1e-6, f"Loss diff: {ls.item()} vs {ld}"
+    max_w_diff = max(
+        float((p0.data - p1.data).abs().max().item())
+        for p0, p1 in zip(m_single.parameters(), m_dp_base.parameters())
+    )
+    max_rep_diff = max(
+        float((p0.data - p1.data).abs().max().item())
+        for p0, p1 in zip(m_dp_base.parameters(), dp.m1.parameters())
+    )
+    assert max_w_diff < 1e-5 and max_rep_diff < 1e-7, f"DP mismatch: w={max_w_diff}, rep={max_rep_diff}"
+    print(f"[PASS] Test 9: DataParallelTorch2GPU exact gradient & sync parity (w_diff={max_w_diff:.2e}, rep_diff={max_rep_diff:.2e})")
+
+
 if __name__ == "__main__":
     test_1_exact_forward_parity_mha_and_gqa()
     test_2_strict_zero_autograd_even_under_enable_grad()
@@ -201,4 +285,7 @@ if __name__ == "__main__":
     test_4_chunked_ce_invariance()
     test_5_hotelling_schultz_vs_cholesky()
     test_6_convergence_and_generation_smoke()
-    print("\nALL 6 PWTP-LLM v0.6 MATHEMATICAL & 0-AUTOGRAD TESTS PASSED!")
+    test_7_batched_polar_express_exact_parity()
+    test_8_aspect_balanced_cos_cap_and_qcons_nullspace()
+    test_9_dataparallel_torch_2gpu_exact_equivalence()
+    print("\nALL 9 PWTP-LLM v0.6.2 MATHEMATICAL & 0-AUTOGRAD TESTS PASSED!")

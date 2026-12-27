@@ -1,0 +1,50 @@
+=== Lean 4.36.0 Verification: lean/WTP_GPU.lean (exit=0) ===
+'WTPGPU.finSum_zero' depends on axioms: [propext]
+'WTPGPU.finSum_congr' does not depend on any axioms
+'WTPGPU.finSum_add' depends on axioms: [propext, Quot.sound]
+'WTPGPU.finSum_sub' depends on axioms: [propext, Quot.sound]
+'WTPGPU.finSum_mul_left' depends on axioms: [propext]
+'WTPGPU.finSum_mul_right' depends on axioms: [propext]
+'WTPGPU.finSum_comm' depends on axioms: [propext, Quot.sound]
+'WTPGPU.finSum_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WTPGPU.finSum_ite_eq' depends on axioms: [propext, Quot.sound]
+'WTPGPU.int_sq_nonneg' depends on axioms: [propext, Quot.sound]
+'WTPGPU.frobNormSq_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WTPGPU.frobNormSq_eq_trace_mul_trans' does not depend on any axioms
+'WTPGPU.matMul_assoc' depends on axioms: [propext, Quot.sound]
+'WTPGPU.matMul_vec_assoc' depends on axioms: [propext, Quot.sound]
+'WTPGPU.matTrans_mul' depends on axioms: [propext, Quot.sound]
+'WTPGPU.matTrans_sub' depends on axioms: [Quot.sound]
+'WTPGPU.matTrans_id' depends on axioms: [propext, Quot.sound]
+'WTPGPU.matTrans_scale' depends on axioms: [Quot.sound]
+'WTPGPU.matTrans_trans' depends on axioms: [Quot.sound]
+'WTPGPU.matMul_id_left' depends on axioms: [propext, Quot.sound]
+'WTPGPU.matMul_id_right' depends on axioms: [propext, Quot.sound]
+'WTPGPU.matMul_sub_left' depends on axioms: [propext, Quot.sound]
+'WTPGPU.matMul_sub_right' depends on axioms: [propext, Quot.sound]
+'WTPGPU.matMul_scale_right' depends on axioms: [propext, Quot.sound]
+'WTPGPU.matTrace_add' depends on axioms: [propext, Quot.sound]
+'WTPGPU.rope_inv_left_scaled' depends on axioms: [propext, Quot.sound]
+'WTPGPU.rope_inv_left_unit' depends on axioms: [propext, Quot.sound]
+'WTPGPU.rope_inv_right_unit' depends on axioms: [propext, Quot.sound]
+'WTPGPU.rope_preserves_norm_sq' depends on axioms: [propext, Quot.sound]
+'WTPGPU.rope_adjoint_inner_product' depends on axioms: [propext, Quot.sound]
+'WTPGPU.rope_head_block_adjoint' depends on axioms: [propext, Quot.sound]
+'WTPGPU.norm_woodbury_exact_scale_invariance' depends on axioms: [propext]
+'WTPGPU.norm_woodbury_strict_pos_and_le_one' does not depend on any axioms
+'WTPGPU.norm_woodbury_universal_rank_r_lower_bound' depends on axioms: [propext]
+'WTPGPU.norm_woodbury_isotropic_lower_bound' depends on axioms: [propext]
+'WTPGPU.hs_matrix_quadratic_contraction' depends on axioms: [propext, Quot.sound]
+'WTPGPU.hs_preserves_symmetry' depends on axioms: [propext, Quot.sound]
+'WTPGPU.hs_scalar_strict_contraction' does not depend on any axioms
+'WTPGPU.hs_scalar_iter_pow2' depends on axioms: [propext, Quot.sound]
+'WTPGPU.qcons_annihilates_protected_subspace' depends on axioms: [propext, Quot.sound]
+'WTPGPU.qcons_zero_drift_on_domain_A' depends on axioms: [propext, Quot.sound]
+'WTPGPU.qcons_idempotent' depends on axioms: [propext, Quot.sound]
+'WTPGPU.qcons_pythagorean_and_nonexpansive' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+=== Negative Controls (all 4 MUST fail with non-zero exit code) ===
+[REJECTED exit=1] NegControlGPU1.lean
+[REJECTED exit=1] NegControlGPU2.lean
+[REJECTED exit=1] NegControlGPU3.lean
+[REJECTED exit=1] NegControlGPU4.lean
