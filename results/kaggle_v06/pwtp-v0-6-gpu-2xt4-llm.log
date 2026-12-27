@@ -1,0 +1,102 @@
+[{"stream_name":"stderr","time":7.487542761,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.48759458,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.48760067,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.4876049,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.05563604,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.055662968,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.055667961,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.055671955,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":14.587884837,"data":"Python: 3.13.16 | PyTorch: 2.11.0+cu130 | CUDA: 13.0\n"}
+,{"stream_name":"stdout","time":14.587911885,"data":"Detected GPUs: 2\n"}
+,{"stream_name":"stderr","time":14.590029181,"data":"[W1227 20:43:47.077286620 Context.cpp:444] Warning: torch.backends.cuda.preferred_linalg_library is an experimental feature. If you see any error or unexpected behavior when this flag is set please file an issue on GitHub. (function operator())\n"}
+,{"stream_name":"stdout","time":14.79348994,"data":"  GPU 0: Tesla T4 | 15.64 GB VRAM | sm_75\n"}
+,{"stream_name":"stdout","time":14.793513322,"data":"  GPU 1: Tesla T4 | 15.64 GB VRAM | sm_75\n"}
+,{"stream_name":"stdout","time":14.793518859,"data":"  Package `tiktoken`: already installed\n"}
+,{"stream_name":"stderr","time":14.794452271,"data":"[W1227 20:43:47.077286620 Context.cpp:444] Warning: torch.backends.cuda.preferred_linalg_library is an experimental feature. If you see any error or unexpected behavior when this flag is set please file an issue on GitHub. (function operator())\n"}
+,{"stream_name":"stderr","time":14.794474526,"data":"\n"}
+,{"stream_name":"stderr","time":14.794478619,"data":"[W1227 20:43:47.077286620 Context.cpp:444] Warning: torch.backends.cuda.preferred_linalg_library is an experimental feature. If you see any error or unexpected behavior when this flag is set please file an issue on GitHub. (function operator())\n"}
+,{"stream_name":"stdout","time":17.71726334,"data":"  Package `datasets`: already installed\n"}
+,{"stream_name":"stdout","time":17.717305844,"data":"Environment ready!\n"}
+,{"stream_name":"stdout","time":19.157932153,"data":"[PREFLIGHT PASS] Forward diff vs PyTorch = 4.77e-07 (\u003c 1e-5) | 0-autograd clean = True | Group-GN cos = {'blocks_mean': 0.9032413558561544, 'blocks_max': 0.9226013737935073, 'lm_head': 0.9114619602406879}\n"}
+,{"stream_name":"stdout","time":20.826257788,"data":"GPT-2 BPE tokenizer ready | vocab_size=50257\n"}
+,{"stream_name":"stdout","time":20.826292398,"data":"Loading Domain A (TinyStories real English narratives)...\n"}
+,{"stream_name":"stderr","time":20.862311963,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":20.862330067,"data":"\n"}
+,{"stream_name":"stderr","time":20.862334153,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":44.990193951,"data":"Domain A ready in 24.2s | train=6,000,000 tok | val=284,645 tok\n"}
+,{"stream_name":"stdout","time":44.990225074,"data":"Loading Domain B (WikiText-2 encyclopedic English for Continual Adaptation)...\n"}
+,{"stream_name":"stdout","time":51.323980369,"data":"Domain B ready in 6.4s | train=2,000,000 tok | val=200,000 tok\n"}
+,{"stream_name":"stdout","time":51.845955115,"data":"=== EXPERIMENT 1: 33.5M Modern LLM GPU Parity Showdown (120.0s each, cuda:0 uncontended) ===\n"}
+,{"stream_name":"stdout","time":76.950043684,"data":"  [ADAMW] st= 100 | wall= 16.7s | val_ppl= 56.18 | acc=29.88%\n"}
+,{"stream_name":"stdout","time":94.507964637,"data":"  [ADAMW] st= 200 | wall= 32.6s | val_ppl= 31.69 | acc=36.20%\n"}
+,{"stream_name":"stdout","time":120.657390688,"data":"  [ADAMW] st= 350 | wall= 57.0s | val_ppl= 22.36 | acc=40.07%\n"}
+,{"stream_name":"stdout","time":148.028878108,"data":"  [ADAMW] st= 500 | wall= 82.6s | val_ppl= 18.59 | acc=42.25%\n"}
+,{"stream_name":"stdout","time":187.796308414,"data":"==\u003e DONE Backprop-ADAMW+WC+LA: st=723 | 166.07 ms/st | 24664.7 tok/s | VRAM=3790.1 MB | FINAL val_ppl=15.901 (44.6%)\n"}
+,{"stream_name":"stdout","time":210.988163061,"data":"  [MUON ] st= 100 | wall= 20.0s | val_ppl= 49.17 | acc=30.46%\n"}
+,{"stream_name":"stdout","time":232.887704699,"data":"  [MUON ] st= 200 | wall= 40.2s | val_ppl= 26.00 | acc=38.41%\n"}
+,{"stream_name":"stdout","time":264.605469546,"data":"  [MUON ] st= 350 | wall= 70.2s | val_ppl= 17.93 | acc=42.85%\n"}
+,{"stream_name":"stdout","time":296.360756076,"data":"  [MUON ] st= 500 | wall=100.3s | val_ppl= 14.82 | acc=45.19%\n"}
+,{"stream_name":"stdout","time":318.423684847,"data":"==\u003e DONE Backprop-MUON+WC+LA: st=599 | 200.44 ms/st | 20434.9 tok/s | VRAM=4001.4 MB | FINAL val_ppl=13.531 (46.61%)\n"}
+,{"stream_name":"stdout","time":348.679700843,"data":"  [PWTP ] st= 100 | wall= 27.3s | val_ppl=10943.70 | acc= 3.85% | cos=0.9130\n"}
+,{"stream_name":"stdout","time":377.38101732,"data":"  [PWTP ] st= 200 | wall= 54.3s | val_ppl=206.56 | acc=20.04% | cos=0.8704\n"}
+,{"stream_name":"stdout","time":419.327770764,"data":"  [PWTP ] st= 350 | wall= 94.5s | val_ppl= 56.90 | acc=28.39% | cos=0.8299\n"}
+,{"stream_name":"stdout","time":446.956778526,"data":"==\u003e DONE 0-BP PWTP-LLM v0.6 (Group-GN+HS+WB+3NS+LA): st=445 | 269.94 ms/st | 15173.5 tok/s | VRAM=2573.9 MB | FINAL val_ppl=40.061 (32.84%) | cos=0.8301\n"}
+,{"stream_name":"stdout","time":446.956817221,"data":"\n"}
+,{"stream_name":"stdout","time":446.956822751,"data":"--- EXP 1 SUMMARY ---\n"}
+,{"stream_name":"stdout","time":446.95682715,"data":"  0-BP PWTP-LLM v0.6 (Group-GN+HS+WB+3NS+LA)    | PPL= 40.06 | Acc=32.84% |  269.9 ms/st | 15173.5 tok/s | VRAM=2574 MB\n"}
+,{"stream_name":"stdout","time":446.95683161,"data":"  Backprop-MUON+WC+LA                           | PPL= 13.53 | Acc=46.61% |  200.4 ms/st | 20434.9 tok/s | VRAM=4001 MB\n"}
+,{"stream_name":"stdout","time":446.956836432,"data":"  Backprop-ADAMW+WC+LA                          | PPL= 15.90 | Acc=44.60% |  166.1 ms/st | 24664.7 tok/s | VRAM=3790 MB\n"}
+,{"stream_name":"stdout","time":453.814048588,"data":"[PRE-ADAPT]  AdamW: DomA PPL=15.969 | DomB PPL=13375.956\n"}
+,{"stream_name":"stdout","time":453.814088683,"data":"[PRE-ADAPT]  PWTP : DomA PPL=40.378 | DomB PPL=168563.105\n"}
+,{"stream_name":"stdout","time":454.632012011,"data":"Built Domain-A orthogonal null-space projectors Q_cons for all 8 layers (0 stored Domain-A text!).\n"}
+,{"stream_name":"stdout","time":526.945354582,"data":"\n"}
+,{"stream_name":"stdout","time":526.945390413,"data":"--- EXP 3: ZERO-REPLAY CONTINUAL LLM ADAPTATION (TinyStories -\u003e WikiText-2) ---\n"}
+,{"stream_name":"stdout","time":526.9453953,"data":"  Backprop AdamW     : DomA PPL 15.969 -\u003e 1929.0 (forgetting +1913.03) | DomB PPL 13375.956 -\u003e 656.413\n"}
+,{"stream_name":"stdout","time":526.945399016,"data":"  0-BP PWTP + Q_cons : DomA PPL 40.378 -\u003e 131.847 (forgetting +91.47) | DomB PPL 168563.105 -\u003e 1658.128\n"}
+,{"stream_name":"stdout","time":527.972911825,"data":"Instantiated 0-BP PWTP-NanoLLM: 64,279,552 parameters (64.28M)\n"}
+,{"stream_name":"stdout","time":532.531128007,"data":"  1x T4 throughput (B=16): 8,368.0 tok/s\n"}
+,{"stream_name":"stdout","time":538.236046804,"data":"  2x T4 throughput (B=32): 15,901.4 tok/s (scaling = 1.90x)\n"}
+,{"stream_name":"stdout","time":593.346318406,"data":"  [64.3M 0-BP] st= 100/1000 | tok=0.82M | t= 52.6s | val_ppl=59447.34 | acc= 6.36% | cos=0.9404\n"}
+,{"stream_name":"stdout","time":674.83340456,"data":"  [64.3M 0-BP] st= 250/1000 | tok=2.05M | t=134.0s | val_ppl=105.58 | acc=22.88% | cos=0.8641\n"}
+,{"stream_name":"stdout","time":808.210692042,"data":"  [64.3M 0-BP] st= 500/1000 | tok=4.10M | t=267.4s | val_ppl= 27.80 | acc=37.15% | cos=0.8434\n"}
+,{"stream_name":"stdout","time":942.305392722,"data":"  [64.3M 0-BP] st= 750/1000 | tok=6.14M | t=401.5s | val_ppl= 18.51 | acc=42.14% | cos=0.8458\n"}
+,{"stream_name":"stdout","time":1076.185301001,"data":"  [64.3M 0-BP] st=1000/1000 | tok=8.19M | t=535.3s | val_ppl= 16.46 | acc=43.67% | cos=0.8481\n"}
+,{"stream_name":"stdout","time":1076.185331334,"data":"\n"}
+,{"stream_name":"stdout","time":1076.185338297,"data":"=== LIVE AUTOREGRESSIVE GENERATION (64.3M 0-Backprop PWTP-LLM) ===\n"}
+,{"stream_name":"stdout","time":1077.452049268,"data":"\n"}
+,{"stream_name":"stdout","time":1077.452086196,"data":"[PROMPT] Once upon a time, a little girl named Lily found a\n"}
+,{"stream_name":"stdout","time":1077.452091656,"data":"[OUTPUT] Once upon a time, a little girl named Lily found a pretty dress. She loved to play with her friends. One day, Lily's mommy took her to the park to play with. She asked her for a little puppy, \"What is your doll?\" Lily said, \"I told you a little brother.\" She took her doll and started to draw pictures. Her mommy smiled and said, \"Hello, I'm Lily. Can we make a\n"}
+,{"stream_name":"stdout","time":1077.452108514,"data":"------------------------------------------------------------------------\n"}
+,{"stream_name":"stdout","time":1078.540235777,"data":"\n"}
+,{"stream_name":"stdout","time":1078.54026971,"data":"[PROMPT] One sunny morning, the small dog ran to the park and\n"}
+,{"stream_name":"stdout","time":1078.540293941,"data":"[OUTPUT] One sunny morning, the small dog ran to the park and tried to open. He was so excited! He ran up to his house, he started to cry.\n"}
+,{"stream_name":"stdout","time":1078.540300956,"data":"\n"}
+,{"stream_name":"stdout","time":1078.540304942,"data":"He was so excited that he saw the big, green ball. As he ran home, he laughed and played with his new friend. He knew that the boy would never forget all of the new game.\n"}
+,{"stream_name":"stdout","time":1078.540309398,"data":"\n"}
+,{"stream_name":"stdout","time":1078.540313271,"data":"The little boy was so happy to have the new friend to play with\n"}
+,{"stream_name":"stdout","time":1078.540317448,"data":"------------------------------------------------------------------------\n"}
+,{"stream_name":"stdout","time":1079.605159542,"data":"\n"}
+,{"stream_name":"stdout","time":1079.605194686,"data":"[PROMPT] Tim wanted to build a big castle with his blocks, so he\n"}
+,{"stream_name":"stdout","time":1079.605201157,"data":"[OUTPUT] Tim wanted to build a big castle with his blocks, so he went to the house and started to pick up the castle.\n"}
+,{"stream_name":"stdout","time":1079.605206617,"data":"\n"}
+,{"stream_name":"stdout","time":1079.605211865,"data":"When Tim got there, he saw the tower with lots of colorful colors and shapes. She was happy to see who had each other. She hugged him and said, \"Thank you, Timmy. You are the best friend ever!\" They played with the blocks and had a lot of fun.\u003c|endoftext|\u003eOnce upon a time, there\n"}
+,{"stream_name":"stdout","time":1079.605238524,"data":"------------------------------------------------------------------------\n"}
+,{"stream_name":"stdout","time":1080.529788603,"data":"\n"}
+,{"stream_name":"stdout","time":1080.529821318,"data":"[PROMPT] The brave little bird looked up at the blue sky and\n"}
+,{"stream_name":"stdout","time":1080.529827119,"data":"[OUTPUT] The brave little bird looked up at the blue sky and the sky was shining with its wings. The bird was happy to find him and everyone was very happy.\u003c|endoftext|\u003eOnce upon a time, there was a little girl named Jane. Her name was Lucy and she was very sad. She wanted to go on an adventure.\n"}
+,{"stream_name":"stdout","time":1080.52983215,"data":"\n"}
+,{"stream_name":"stdout","time":1080.529835803,"data":"One day, Daisy decided to find a special day on the ground. She opened the door and looked out and saw that it\n"}
+,{"stream_name":"stdout","time":1080.529840193,"data":"------------------------------------------------------------------------\n"}
+,{"stream_name":"stdout","time":1080.734888749,"data":"Saved complete audit JSON -\u003e /kaggle/working/pwtp_v06_kaggle_2xt4_results.json (7,965 bytes)\n"}
+,{"stream_name":"stdout","time":1081.935068616,"data":"Saved figure -\u003e /kaggle/working/pwtp_v06_gpu_results.png\n"}
+,{"stream_name":"stderr","time":1088.207245901,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1088.207287936,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1088.345961831,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1088.346000764,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1089.058040265,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":1089.172926103,"data":"[NbConvertApp] Writing 681263 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":1091.671928654,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1092.639940634,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":1092.639968378,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1092.640350931,"data":"[NbConvertApp] Writing 1024490 bytes to __results__.html\n"}
+]
