@@ -439,9 +439,9 @@ def run_pwtp_gpu_arm():
     model = PWTPModernLLM(
         cfg_exp1, seed=42, device=dev0, use_fp16=True,
         lr=0.015, lr_embed=0.002, momentum=0.95, weight_decay=0.01,
-        rank=32, lam_woodbury=0.25, lam_gn=0.25, polar_mode="pe_3ns",
-        use_woodbury=True, sketch_every=24, inv_refresh=4, chol_refresh=24,
-        lookahead_k=6, lookahead_alpha=0.5, ce_chunk_tokens=512, shared_init=shared_exp1,
+        rank=32, lam_woodbury=1.0, lam_gn=0.50, lam_gn_lm=0.50, polar_mode="jordan_3ns",
+        use_woodbury=True, sketch_every=24, inv_refresh=8, chol_refresh=32,
+        lookahead_k=6, lookahead_alpha=0.5, ce_chunk_tokens=1024, shared_init=shared_exp1,
     )
     rng = torch.Generator().manual_seed(1234)
     # Warmup cuBLAS (2 steps), then recreate clean byte-identical model
@@ -455,9 +455,9 @@ def run_pwtp_gpu_arm():
     model = PWTPModernLLM(
         cfg_exp1, seed=42, device=dev0, use_fp16=True,
         lr=0.015, lr_embed=0.002, momentum=0.95, weight_decay=0.01,
-        rank=32, lam_woodbury=0.25, lam_gn=0.25, polar_mode="pe_3ns",
-        use_woodbury=True, sketch_every=24, inv_refresh=4, chol_refresh=24,
-        lookahead_k=6, lookahead_alpha=0.5, ce_chunk_tokens=512, shared_init=shared_exp1,
+        rank=32, lam_woodbury=1.0, lam_gn=0.50, lam_gn_lm=0.50, polar_mode="jordan_3ns",
+        use_woodbury=True, sketch_every=24, inv_refresh=8, chol_refresh=32,
+        lookahead_k=6, lookahead_alpha=0.5, ce_chunk_tokens=1024, shared_init=shared_exp1,
     )
     rng = torch.Generator().manual_seed(1234)
     ckpts = {}
@@ -476,14 +476,14 @@ def run_pwtp_gpu_arm():
         if step in CHECKPOINT_STEPS:
             val_m = eval_fixed_val(model, val_A, B_EXP1, cfg_exp1.seq_len, 24, dev0, is_pwtp=True)
             ci = model.mean_credit_cosine()
-            ckpts[str(step)] = {**val_m, "wall_s": round(train_time, 2), "cos_mean": round(ci["blocks_mean"], 4)}
-            print(f"  [PWTP ] st={step:4d} | wall={train_time:5.1f}s | val_ppl={val_m['ppl']:6.2f} | acc={val_m['acc']:5.2f}% | cos={ci['blocks_mean']:.4f}")
+            ckpts[str(step)] = {**val_m, "wall_s": round(train_time, 2), "cos_mean": round(ci["blocks_mean"], 4), "cos_lm": round(ci["lm_head"], 4)}
+            print(f"  [PWTP ] st={step:4d} | wall={train_time:5.1f}s | val_ppl={val_m['ppl']:6.2f} | acc={val_m['acc']:5.2f}% | cos={ci['blocks_mean']:.4f} | lm={ci['lm_head']:.4f}")
 
     final_val = eval_fixed_val(model, val_A, B_EXP1, cfg_exp1.seq_len, 32, dev0, is_pwtp=True)
     ci_end = model.mean_credit_cosine()
     peak_mb = torch.cuda.max_memory_allocated(dev0) / (1024 ** 2)
     res = {
-        "arm": "0-BP PWTP-LLM v0.6 (Group-GN+HS+WB+3NS+LA)",
+        "arm": "0-BP PWTP-LLM v0.6.1 (Group-GN+HS+NormWB+FP16-3NS+LA)",
         "params": model.param_count(),
         "steps": step,
         "wall_s": round(train_time, 2),
@@ -624,10 +624,10 @@ cfg_64m = ModernLLMConfig(
 )
 m_64m = PWTPModernLLM(
     cfg_64m, seed=2026, device="cuda:0", use_fp16=True,
-    lr=0.014, lr_embed=0.002, momentum=0.95, weight_decay=0.01,
-    rank=32, lam_woodbury=0.25, lam_gn=0.25, polar_mode="pe_3ns",
-    use_woodbury=True, sketch_every=24, inv_refresh=4, chol_refresh=24,
-    lookahead_k=6, lookahead_alpha=0.5, ce_chunk_tokens=512,
+    lr=0.015, lr_embed=0.002, momentum=0.95, weight_decay=0.01,
+    rank=32, lam_woodbury=1.0, lam_gn=0.50, lam_gn_lm=1.5, polar_mode="jordan_3ns",
+    use_woodbury=True, sketch_every=24, inv_refresh=8, chol_refresh=32,
+    lookahead_k=6, lookahead_alpha=0.5, ce_chunk_tokens=1024,
 )
 print(f"Instantiated 0-BP PWTP-NanoLLM: {m_64m.param_count():,} parameters ({m_64m.param_count()/1e6:.2f}M)")
 
@@ -724,7 +724,7 @@ import matplotlib.pyplot as plt
 
 out_json = Path("/kaggle/working/pwtp_v06_kaggle_2xt4_results.json")
 full_report = {
-    "version": "PWTP-LLM v0.6",
+    "version": "PWTP-LLM v0.6.1",
     "hardware": gpu_info,
     "preflight": {"fwd_diff_vs_pytorch": _fwd_diff, "zero_autograd_verified": True},
     "exp1_33m_gpu_parity": exp1_summary,
