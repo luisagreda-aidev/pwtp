@@ -1,0 +1,301 @@
+{
+  "version": "PWTP-LLM v0.6.1",
+  "hardware": [
+    {
+      "id": 0,
+      "name": "Tesla T4",
+      "vram_gb": 15.64,
+      "cc": "sm_75"
+    },
+    {
+      "id": 1,
+      "name": "Tesla T4",
+      "vram_gb": 15.64,
+      "cc": "sm_75"
+    }
+  ],
+  "preflight": {
+    "fwd_diff_vs_pytorch": 4.76837158203125e-07,
+    "zero_autograd_verified": true
+  },
+  "exp1_33m_gpu_parity": {
+    "config": {
+      "vocab_size": 50257,
+      "seq_len": 256,
+      "d_model": 384,
+      "n_heads": 6,
+      "n_kv_heads": 6,
+      "d_ff": 1024,
+      "n_layers": 8,
+      "rope_theta": 10000.0,
+      "rmsnorm_eps": 1e-06,
+      "tie_embeddings": true,
+      "group_size": 128
+    },
+    "wall_sec": 120.0,
+    "arms": [
+      {
+        "arm": "0-BP PWTP-LLM v0.6.1 (Group-GN+HS+NormWB+FP16-3NS+LA)",
+        "params": 33460992,
+        "steps": 550,
+        "wall_s": 120.06,
+        "ms_per_step": 218.29,
+        "tok_per_sec": 18763.8,
+        "peak_vram_mb": 2814.5,
+        "final_val": {
+          "loss": 2.7527,
+          "ppl": 15.686,
+          "acc": 44.26
+        },
+        "credit_cosine": {
+          "blocks_mean": 0.9192,
+          "blocks_max": 0.9656,
+          "lm_head": 0.9561
+        },
+        "checkpoints": {
+          "100": {
+            "loss": 3.9989,
+            "ppl": 54.537,
+            "acc": 29.32,
+            "wall_s": 22.04,
+            "cos_mean": 0.9401,
+            "cos_lm": 0.8607
+          },
+          "200": {
+            "loss": 3.3966,
+            "ppl": 29.862,
+            "acc": 36.64,
+            "wall_s": 43.86,
+            "cos_mean": 0.9321,
+            "cos_lm": 0.8833
+          },
+          "350": {
+            "loss": 2.9939,
+            "ppl": 19.964,
+            "acc": 41.43,
+            "wall_s": 76.48,
+            "cos_mean": 0.9212,
+            "cos_lm": 0.9321
+          },
+          "500": {
+            "loss": 2.8007,
+            "ppl": 16.457,
+            "acc": 43.8,
+            "wall_s": 109.17,
+            "cos_mean": 0.9193,
+            "cos_lm": 0.9532
+          }
+        }
+      },
+      {
+        "arm": "Backprop-MUON+WC+LA",
+        "params": 33460992,
+        "steps": 613,
+        "wall_s": 120.0,
+        "ms_per_step": 195.77,
+        "tok_per_sec": 20923.0,
+        "peak_vram_mb": 4001.4,
+        "final_val": {
+          "loss": 2.5884,
+          "ppl": 13.308,
+          "acc": 46.79
+        },
+        "checkpoints": {
+          "100": {
+            "loss": 3.8952,
+            "ppl": 49.166,
+            "acc": 30.46,
+            "wall_s": 19.6
+          },
+          "200": {
+            "loss": 3.2582,
+            "ppl": 26.002,
+            "acc": 38.41,
+            "wall_s": 39.25
+          },
+          "350": {
+            "loss": 2.8863,
+            "ppl": 17.926,
+            "acc": 42.85,
+            "wall_s": 68.61
+          },
+          "500": {
+            "loss": 2.6963,
+            "ppl": 14.825,
+            "acc": 45.19,
+            "wall_s": 97.94
+          }
+        }
+      },
+      {
+        "arm": "Backprop-ADAMW+WC+LA",
+        "params": 33460992,
+        "steps": 755,
+        "wall_s": 120.16,
+        "ms_per_step": 159.15,
+        "tok_per_sec": 25737.3,
+        "peak_vram_mb": 3790.1,
+        "final_val": {
+          "loss": 2.7583,
+          "ppl": 15.773,
+          "acc": 44.77
+        },
+        "checkpoints": {
+          "100": {
+            "loss": 4.0285,
+            "ppl": 56.177,
+            "acc": 29.88,
+            "wall_s": 15.45
+          },
+          "200": {
+            "loss": 3.4561,
+            "ppl": 31.693,
+            "acc": 36.2,
+            "wall_s": 31.07
+          },
+          "350": {
+            "loss": 3.1072,
+            "ppl": 22.358,
+            "acc": 40.07,
+            "wall_s": 54.89
+          },
+          "500": {
+            "loss": 2.9224,
+            "ppl": 18.586,
+            "acc": 42.25,
+            "wall_s": 79.2
+          }
+        }
+      }
+    ]
+  },
+  "exp2_64m_2xt4_nanollm": {
+    "params": 64279552,
+    "use_2gpu": true,
+    "global_batch": 32,
+    "tok_per_sec_1gpu": 10830.3,
+    "tok_per_sec_2gpu": 20115.3,
+    "gpu_scaling_x": 1.86,
+    "history": [
+      {
+        "step": 100,
+        "tokens": 819200,
+        "elapsed_s": 41.6,
+        "loss": 3.8058,
+        "ppl": 44.961,
+        "acc": 30.74,
+        "cos_mean": 0.9542,
+        "cos_max": 0.9713
+      },
+      {
+        "step": 250,
+        "tokens": 2048000,
+        "elapsed_s": 106.7,
+        "loss": 2.9247,
+        "ppl": 18.628,
+        "acc": 41.25,
+        "cos_mean": 0.941,
+        "cos_max": 0.9681
+      },
+      {
+        "step": 500,
+        "tokens": 4096000,
+        "elapsed_s": 213.1,
+        "loss": 2.4843,
+        "ppl": 11.993,
+        "acc": 47.12,
+        "cos_mean": 0.9324,
+        "cos_max": 0.9733
+      },
+      {
+        "step": 750,
+        "tokens": 6144000,
+        "elapsed_s": 320.1,
+        "loss": 2.2942,
+        "ppl": 9.917,
+        "acc": 49.7,
+        "cos_mean": 0.9326,
+        "cos_max": 0.9768
+      },
+      {
+        "step": 1000,
+        "tokens": 8192000,
+        "elapsed_s": 426.9,
+        "loss": 2.223,
+        "ppl": 9.235,
+        "acc": 50.74,
+        "cos_mean": 0.9334,
+        "cos_max": 0.9783
+      }
+    ],
+    "samples": [
+      {
+        "prompt": "Once upon a time, a little girl named Lily found a",
+        "generated": "Once upon a time, a little girl named Lily found a big, heavy box in the woods. She had never seen an envelope before, so she decided to use the box to open her box.\n\nAs she was walking, she saw something strange. It was a big, scary truck. Lily was so excited to see it! She asked her mommy if she could go in. Her mommy said yes, but be careful.\n\nL"
+      },
+      {
+        "prompt": "One sunny morning, the small dog ran to the park and",
+        "generated": "One sunny morning, the small dog ran to the park and looked for something fun to do. He found a stick. He wanted to play with it, so he began to dig it up.\n\nThe small dog was happy to see the big dog playing outside. He thought to himself, \"I can play with the big ball together!\"\n\nThe big dog was very grateful and said, \"You can play with my new ball. You can play"
+      },
+      {
+        "prompt": "Tim wanted to build a big castle with his blocks, so he",
+        "generated": "Tim wanted to build a big castle with his blocks, so he went to the castle and started to build a sail. He worked so hard that the castle was not there for him.\n\nWhen they got to the castle, the castle was very dark. Timmy and his mom said they could help. They put on their hats and coats and went outside to play. Timmy was happy because he had a shiny bow and a lot of fun with his treasure"
+      },
+      {
+        "prompt": "The brave little bird looked up at the blue sky and",
+        "generated": "The brave little bird looked up at the blue sky and the air. He saw the sun on the ground, and he wanted to pick it. \n\nThe little bird flew down to the ground and put it in his pocket. He felt so happy and proud that he had found the perfect spot. \n\nThe little bird was now so happy to have found something from the nest. From then on, he made sure to keep his journey in"
+      }
+    ]
+  },
+  "exp3_zero_replay_continual": {
+    "adapt_steps": 150,
+    "adamw": {
+      "pre_A": {
+        "loss": 2.763,
+        "ppl": 15.847,
+        "acc": 44.55
+      },
+      "post_A": {
+        "loss": 7.5174,
+        "ppl": 1839.763,
+        "acc": 5.25
+      },
+      "pre_B": {
+        "loss": 9.3545,
+        "ppl": 11550.175,
+        "acc": 5.79
+      },
+      "post_B": {
+        "loss": 6.5103,
+        "ppl": 672.053,
+        "acc": 17.82
+      },
+      "forgetting_delta_ppl_A": 1823.916,
+      "gain_delta_ppl_B": 10878.122
+    },
+    "pwtp_qcons": {
+      "pre_A": {
+        "loss": 2.7569,
+        "ppl": 15.751,
+        "acc": 44.13
+      },
+      "post_A": {
+        "loss": 3.8856,
+        "ppl": 48.695,
+        "acc": 28.91
+      },
+      "pre_B": {
+        "loss": 9.7505,
+        "ppl": 17162.828,
+        "acc": 5.8
+      },
+      "post_B": {
+        "loss": 6.4889,
+        "ppl": 657.767,
+        "acc": 18.02
+      },
+      "forgetting_delta_ppl_A": 32.944,
+      "gain_delta_ppl_B": 16505.061
+    }
+  }
+}
