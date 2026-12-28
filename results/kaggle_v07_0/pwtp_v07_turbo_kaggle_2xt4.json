@@ -1,0 +1,1161 @@
+{
+  "version": "PWTP-LLM v0.7.0 Turbo-GPU",
+  "hardware": [
+    {
+      "id": 0,
+      "name": "Tesla T4",
+      "vram_gb": 15.64,
+      "cc": "sm_75"
+    },
+    {
+      "id": 1,
+      "name": "Tesla T4",
+      "vram_gb": 15.64,
+      "cc": "sm_75"
+    }
+  ],
+  "preflight": {
+    "triton_status": {
+      "ce": {
+        "ok": true,
+        "loss_diff": 0.0,
+        "dlog_diff": 0.0,
+        "pt_ms": 11.83,
+        "triton_ms": 1.65,
+        "speedup": 7.18
+      },
+      "swiglu": {
+        "ok": true,
+        "fwd_diff": 0.001953,
+        "cred_diff": 0.000977
+      },
+      "softmax": {
+        "ok": true,
+        "fwd_diff": 0.000244,
+        "cred_diff": 2e-06
+      },
+      "rmsnorm": {
+        "ok": true,
+        "fwd_diff": 0.001953,
+        "dx_diff": 0.001953,
+        "gg_rel": 0.0
+      },
+      "rope": {
+        "ok": false,
+        "fwd_diff": 0.003906,
+        "inv_diff": 0.003906
+      }
+    },
+    "triton_flags_enabled": {
+      "ce": true,
+      "swiglu": true,
+      "softmax": true,
+      "rmsnorm": true,
+      "rope": false
+    },
+    "int8_imma_status": {
+      "ok": true,
+      "cos": 0.999938,
+      "rel_err": 0.01115,
+      "fp16_ms": 0.224,
+      "int8_ms": 1.621,
+      "speedup": 0.14
+    },
+    "fwd_diff_v7": 4.76837158203125e-07,
+    "fwd_diff_sdpa": 4.76837158203125e-07,
+    "zero_autograd_verified": true
+  },
+  "exp0_gpu_micro_profiler": [
+    {
+      "label": "0-BP PWTP v0.6.2 (anchor)",
+      "ms_per_step": 208.52,
+      "tok_per_sec": 19642.8,
+      "peak_vram_mb": 2565.9,
+      "breakdown": null
+    },
+    {
+      "label": "0-BP PWTP v0.7.0 (3D-Stack+DualStream)",
+      "ms_per_step": 197.79,
+      "tok_per_sec": 20708.8,
+      "peak_vram_mb": 2285.0,
+      "breakdown": {
+        "forward_ms": 24.57,
+        "ce_plus_credit_ms": 149.11,
+        "opt_3d_ms": 21.32,
+        "total_step_ms": 195.0
+      }
+    },
+    {
+      "label": "0-BP PWTP v0.7.0 Turbo (Full Triton+3D)",
+      "ms_per_step": 114.73,
+      "tok_per_sec": 35700.9,
+      "peak_vram_mb": 1901.7,
+      "breakdown": {
+        "forward_ms": 16.49,
+        "ce_plus_credit_ms": 71.24,
+        "opt_3d_ms": 21.9,
+        "total_step_ms": 109.62
+      }
+    },
+    {
+      "label": "0-BP PWTP v0.7.0 Turbo + INT8 IMMA",
+      "ms_per_step": 153.43,
+      "tok_per_sec": 26695.5,
+      "peak_vram_mb": 1943.8,
+      "breakdown": {
+        "forward_ms": 13.31,
+        "ce_plus_credit_ms": 115.84,
+        "opt_3d_ms": 21.45,
+        "total_step_ms": 150.6
+      }
+    },
+    {
+      "label": "Backprop AdamW (v0.6.2 eager)",
+      "ms_per_step": 158.13,
+      "tok_per_sec": 25903.2,
+      "peak_vram_mb": 3535.8,
+      "breakdown": null
+    },
+    {
+      "label": "Backprop AdamW-Fused + SDPA (fair fast)",
+      "ms_per_step": 133.45,
+      "tok_per_sec": 30693.6,
+      "peak_vram_mb": 3251.3,
+      "breakdown": null
+    },
+    {
+      "label": "Backprop Muon-5NS (v0.6.2 eager)",
+      "ms_per_step": 188.87,
+      "tok_per_sec": 21686.9,
+      "peak_vram_mb": 3481.6,
+      "breakdown": null
+    },
+    {
+      "label": "Backprop Muon-5NS-Batched + SDPA (fair fast)",
+      "ms_per_step": 154.33,
+      "tok_per_sec": 26540.3,
+      "peak_vram_mb": 3196.8,
+      "breakdown": null
+    }
+  ],
+  "exp1_33m_3seed_fair_fast": {
+    "seeds": [
+      42,
+      77,
+      113
+    ],
+    "wall_sec": 120.0,
+    "aggregate": {
+      "pwtp_v07": {
+        "arm": "0-BP PWTP-LLM v0.7.0 Turbo",
+        "steps": {
+          "mean": 978.0,
+          "std": 1.0
+        },
+        "ms_per_step": {
+          "mean": 122.757,
+          "std": 0.119
+        },
+        "tok_per_sec": {
+          "mean": 33366.4,
+          "std": 32.353
+        },
+        "peak_vram_mb": {
+          "mean": 1894.7,
+          "std": 0.0
+        },
+        "final_ppl": {
+          "mean": 13.2,
+          "std": 0.049
+        },
+        "final_acc": {
+          "mean": 46.637,
+          "std": 0.16
+        },
+        "st500_ppl": {
+          "mean": 17.307,
+          "std": 0.05
+        },
+        "st500_acc": {
+          "mean": 43.063,
+          "std": 0.065
+        },
+        "cos_mean_end": {
+          "mean": 0.86,
+          "std": 0.002
+        },
+        "cos_max_all_seeds": 0.9248
+      },
+      "muon_fast": {
+        "arm": "Backprop-Muon5NS(Batched+SDPA)+WC+LA",
+        "steps": {
+          "mean": 761.667,
+          "std": 0.577
+        },
+        "ms_per_step": {
+          "mean": 157.67,
+          "std": 0.121
+        },
+        "tok_per_sec": {
+          "mean": 25977.7,
+          "std": 19.745
+        },
+        "peak_vram_mb": {
+          "mean": 3454.2,
+          "std": 0.0
+        },
+        "final_ppl": {
+          "mean": 12.254,
+          "std": 0.127
+        },
+        "final_acc": {
+          "mean": 47.663,
+          "std": 0.216
+        },
+        "st500_ppl": {
+          "mean": 15.072,
+          "std": 0.133
+        },
+        "st500_acc": {
+          "mean": 44.86,
+          "std": 0.125
+        }
+      },
+      "adamw_fast": {
+        "arm": "Backprop-AdamW(Fused+SDPA)+WC+LA",
+        "steps": {
+          "mean": 864.667,
+          "std": 1.155
+        },
+        "ms_per_step": {
+          "mean": 138.853,
+          "std": 0.207
+        },
+        "tok_per_sec": {
+          "mean": 29498.2,
+          "std": 44.372
+        },
+        "peak_vram_mb": {
+          "mean": 3511.8,
+          "std": 0.0
+        },
+        "final_ppl": {
+          "mean": 14.489,
+          "std": 0.097
+        },
+        "final_acc": {
+          "mean": 45.723,
+          "std": 0.076
+        },
+        "st500_ppl": {
+          "mean": 18.509,
+          "std": 0.154
+        },
+        "st500_acc": {
+          "mean": 42.473,
+          "std": 0.095
+        }
+      }
+    },
+    "paired_stats": {
+      "v07_vs_adamw_fast_120s": {
+        "pwtp_wins_seeds": 3,
+        "block_bootstrap_ppl": {
+          "n_blocks": 96,
+          "delta_ppl": -1.2888,
+          "delta_ppl_ci95": [
+            -1.3423,
+            -1.2365
+          ],
+          "delta_ppl_ucb95": -1.2455
+        },
+        "block_bootstrap_acc_pp": {
+          "n": 96,
+          "mean": 0.9123,
+          "std": 0.55029,
+          "ci95": [
+            0.80496,
+            1.023
+          ],
+          "lcb95": 0.8215,
+          "ucb95": 1.00518
+        }
+      },
+      "v07_vs_adamw_fast_st500": {
+        "pwtp_wins_seeds": 3,
+        "block_bootstrap_ppl": {
+          "n_blocks": 96,
+          "delta_ppl": -1.2014,
+          "delta_ppl_ci95": [
+            -1.2633,
+            -1.1418
+          ],
+          "delta_ppl_ucb95": -1.1516
+        },
+        "block_bootstrap_acc_pp": {
+          "n": 96,
+          "mean": 0.58901,
+          "std": 0.49987,
+          "ci95": [
+            0.4903,
+            0.68971
+          ],
+          "lcb95": 0.50562,
+          "ucb95": 0.67344
+        }
+      },
+      "v07_vs_muon_fast_120s": {
+        "pwtp_wins_seeds": 0,
+        "block_bootstrap_ppl": {
+          "n_blocks": 96,
+          "delta_ppl": 0.9461,
+          "delta_ppl_ci95": [
+            0.903,
+            0.9897
+          ],
+          "delta_ppl_ucb95": 0.9826
+        },
+        "block_bootstrap_acc_pp": {
+          "n": 96,
+          "mean": -1.02465,
+          "std": 0.51617,
+          "ci95": [
+            -1.12894,
+            -0.91992
+          ],
+          "lcb95": -1.11284,
+          "ucb95": -0.93773
+        }
+      }
+    },
+    "seed42_anchors": {
+      "pwtp_v062": {
+        "seed": 42,
+        "arm": "0-BP PWTP-LLM v0.6.2 (anchor)",
+        "steps": 550,
+        "wall_s": 120.14,
+        "ms_per_step": 218.44,
+        "tok_per_sec": 18751.3,
+        "peak_vram_mb": 2563.9,
+        "credit_cosine": {
+          "blocks_mean": 0.8603,
+          "blocks_min": 0.8204,
+          "blocks_max": 0.9137,
+          "lm_head": 0.9288,
+          "all_max": 0.9288
+        },
+        "max_blocks_cos_observed": 0.9137,
+        "final_val": {
+          "loss": 2.79529,
+          "ppl": 16.367,
+          "acc": 43.46
+        },
+        "checkpoints": {
+          "100": {
+            "loss": 4.06592,
+            "ppl": 58.319,
+            "acc": 28.35,
+            "wall_s": 22.09,
+            "cos_mean": 0.887,
+            "cos_max": 0.9047
+          },
+          "250": {
+            "loss": 3.31159,
+            "ppl": 27.429,
+            "acc": 37.46,
+            "wall_s": 54.81,
+            "cos_mean": 0.8715,
+            "cos_max": 0.9038
+          },
+          "500": {
+            "loss": 2.83383,
+            "ppl": 17.01,
+            "acc": 43.28,
+            "wall_s": 109.21,
+            "cos_mean": 0.8608,
+            "cos_max": 0.912
+          }
+        }
+      },
+      "pwtp_v07_int8": {
+        "seed": 42,
+        "arm": "0-BP PWTP-LLM v0.7.0 Turbo+INT8",
+        "steps": 752,
+        "wall_s": 120.18,
+        "ms_per_step": 159.82,
+        "tok_per_sec": 25628.8,
+        "peak_vram_mb": 1939.2,
+        "credit_cosine": {
+          "blocks_mean": 0.8592,
+          "blocks_min": 0.8215,
+          "blocks_max": 0.9208,
+          "lm_head": 0.9427,
+          "all_max": 0.9427
+        },
+        "max_blocks_cos_observed": 0.9208,
+        "final_val": {
+          "loss": 2.65268,
+          "ppl": 14.192,
+          "acc": 45.66
+        },
+        "checkpoints": {
+          "100": {
+            "loss": 4.0672,
+            "ppl": 58.393,
+            "acc": 28.42,
+            "wall_s": 16.26,
+            "cos_mean": 0.8872,
+            "cos_max": 0.9045
+          },
+          "250": {
+            "loss": 3.33046,
+            "ppl": 27.951,
+            "acc": 37.2,
+            "wall_s": 40.21,
+            "cos_mean": 0.867,
+            "cos_max": 0.8999
+          },
+          "500": {
+            "loss": 2.84792,
+            "ppl": 17.252,
+            "acc": 43.04,
+            "wall_s": 80.06,
+            "cos_mean": 0.8587,
+            "cos_max": 0.9124
+          },
+          "750": {
+            "loss": 2.66981,
+            "ppl": 14.437,
+            "acc": 45.44,
+            "wall_s": 119.84,
+            "cos_mean": 0.859,
+            "cos_max": 0.9205
+          }
+        }
+      }
+    },
+    "per_seed": {
+      "pwtp_v07": [
+        {
+          "seed": 42,
+          "arm": "0-BP PWTP-LLM v0.7.0 Turbo",
+          "steps": 977,
+          "wall_s": 120.02,
+          "ms_per_step": 122.84,
+          "tok_per_sec": 33342.9,
+          "peak_vram_mb": 1894.7,
+          "credit_cosine": {
+            "blocks_mean": 0.8603,
+            "blocks_min": 0.8214,
+            "blocks_max": 0.9229,
+            "lm_head": 0.9473,
+            "all_max": 0.9473
+          },
+          "max_blocks_cos_observed": 0.9229,
+          "final_val": {
+            "loss": 2.576,
+            "ppl": 13.144,
+            "acc": 46.79
+          },
+          "checkpoints": {
+            "100": {
+              "loss": 4.06564,
+              "ppl": 58.302,
+              "acc": 28.35,
+              "wall_s": 12.47,
+              "cos_mean": 0.887,
+              "cos_max": 0.9047
+            },
+            "250": {
+              "loss": 3.32718,
+              "ppl": 27.86,
+              "acc": 37.19,
+              "wall_s": 30.84,
+              "cos_mean": 0.8667,
+              "cos_max": 0.8999
+            },
+            "500": {
+              "loss": 2.84782,
+              "ppl": 17.25,
+              "acc": 43.13,
+              "wall_s": 61.51,
+              "cos_mean": 0.8585,
+              "cos_max": 0.9113
+            },
+            "750": {
+              "loss": 2.66967,
+              "ppl": 14.435,
+              "acc": 45.5,
+              "wall_s": 92.22,
+              "cos_mean": 0.8588,
+              "cos_max": 0.9191
+            }
+          }
+        },
+        {
+          "seed": 77,
+          "arm": "0-BP PWTP-LLM v0.7.0 Turbo",
+          "steps": 979,
+          "wall_s": 120.05,
+          "ms_per_step": 122.62,
+          "tok_per_sec": 33403.3,
+          "peak_vram_mb": 1894.7,
+          "credit_cosine": {
+            "blocks_mean": 0.8579,
+            "blocks_min": 0.8201,
+            "blocks_max": 0.9203,
+            "lm_head": 0.9467,
+            "all_max": 0.9467
+          },
+          "max_blocks_cos_observed": 0.9203,
+          "final_val": {
+            "loss": 2.58186,
+            "ppl": 13.222,
+            "acc": 46.47
+          },
+          "checkpoints": {
+            "100": {
+              "loss": 4.06853,
+              "ppl": 58.471,
+              "acc": 28.47,
+              "wall_s": 12.45,
+              "cos_mean": 0.8845,
+              "cos_max": 0.904
+            },
+            "250": {
+              "loss": 3.32179,
+              "ppl": 27.71,
+              "acc": 37.32,
+              "wall_s": 30.83,
+              "cos_mean": 0.8649,
+              "cos_max": 0.8994
+            },
+            "500": {
+              "loss": 2.85285,
+              "ppl": 17.337,
+              "acc": 43.0,
+              "wall_s": 61.42,
+              "cos_mean": 0.8561,
+              "cos_max": 0.9083
+            },
+            "750": {
+              "loss": 2.68493,
+              "ppl": 14.657,
+              "acc": 45.11,
+              "wall_s": 92.02,
+              "cos_mean": 0.8564,
+              "cos_max": 0.9164
+            }
+          }
+        },
+        {
+          "seed": 113,
+          "arm": "0-BP PWTP-LLM v0.7.0 Turbo",
+          "steps": 978,
+          "wall_s": 120.11,
+          "ms_per_step": 122.81,
+          "tok_per_sec": 33353.0,
+          "peak_vram_mb": 1894.7,
+          "credit_cosine": {
+            "blocks_mean": 0.8615,
+            "blocks_min": 0.8243,
+            "blocks_max": 0.9248,
+            "lm_head": 0.9477,
+            "all_max": 0.9477
+          },
+          "max_blocks_cos_observed": 0.9248,
+          "final_val": {
+            "loss": 2.58274,
+            "ppl": 13.233,
+            "acc": 46.65
+          },
+          "checkpoints": {
+            "100": {
+              "loss": 4.04903,
+              "ppl": 57.342,
+              "acc": 28.9,
+              "wall_s": 12.53,
+              "cos_mean": 0.8879,
+              "cos_max": 0.9055
+            },
+            "250": {
+              "loss": 3.30544,
+              "ppl": 27.261,
+              "acc": 37.55,
+              "wall_s": 30.91,
+              "cos_mean": 0.8681,
+              "cos_max": 0.8975
+            },
+            "500": {
+              "loss": 2.85274,
+              "ppl": 17.335,
+              "acc": 43.06,
+              "wall_s": 61.54,
+              "cos_mean": 0.86,
+              "cos_max": 0.913
+            },
+            "750": {
+              "loss": 2.68651,
+              "ppl": 14.68,
+              "acc": 45.4,
+              "wall_s": 92.13,
+              "cos_mean": 0.8601,
+              "cos_max": 0.9208
+            }
+          }
+        }
+      ],
+      "muon_fast": [
+        {
+          "seed": 42,
+          "arm": "Backprop-Muon5NS(Batched+SDPA)+WC+LA",
+          "steps": 762,
+          "wall_s": 120.09,
+          "ms_per_step": 157.6,
+          "tok_per_sec": 25989.1,
+          "peak_vram_mb": 3454.2,
+          "final_val": {
+            "loss": 2.49785,
+            "ppl": 12.156,
+            "acc": 47.91
+          },
+          "checkpoints": {
+            "100": {
+              "loss": 3.91738,
+              "ppl": 50.268,
+              "acc": 30.78,
+              "wall_s": 15.93
+            },
+            "250": {
+              "loss": 3.16571,
+              "ppl": 23.706,
+              "acc": 39.05,
+              "wall_s": 39.63
+            },
+            "500": {
+              "loss": 2.70527,
+              "ppl": 14.958,
+              "acc": 44.9,
+              "wall_s": 78.89
+            },
+            "750": {
+              "loss": 2.52325,
+              "ppl": 12.469,
+              "acc": 47.52,
+              "wall_s": 118.21
+            }
+          }
+        },
+        {
+          "seed": 77,
+          "arm": "Backprop-Muon5NS(Batched+SDPA)+WC+LA",
+          "steps": 762,
+          "wall_s": 120.09,
+          "ms_per_step": 157.6,
+          "tok_per_sec": 25989.1,
+          "peak_vram_mb": 3454.2,
+          "final_val": {
+            "loss": 2.50208,
+            "ppl": 12.208,
+            "acc": 47.57
+          },
+          "checkpoints": {
+            "100": {
+              "loss": 3.91086,
+              "ppl": 49.942,
+              "acc": 30.38,
+              "wall_s": 15.78
+            },
+            "250": {
+              "loss": 3.16683,
+              "ppl": 23.732,
+              "acc": 39.27,
+              "wall_s": 39.52
+            },
+            "500": {
+              "loss": 2.71073,
+              "ppl": 15.04,
+              "acc": 44.96,
+              "wall_s": 78.96
+            },
+            "750": {
+              "loss": 2.53293,
+              "ppl": 12.59,
+              "acc": 47.18,
+              "wall_s": 118.22
+            }
+          }
+        },
+        {
+          "seed": 113,
+          "arm": "Backprop-Muon5NS(Batched+SDPA)+WC+LA",
+          "steps": 761,
+          "wall_s": 120.09,
+          "ms_per_step": 157.81,
+          "tok_per_sec": 25954.9,
+          "peak_vram_mb": 3454.2,
+          "final_val": {
+            "loss": 2.51755,
+            "ppl": 12.398,
+            "acc": 47.51
+          },
+          "checkpoints": {
+            "100": {
+              "loss": 3.90313,
+              "ppl": 49.558,
+              "acc": 30.72,
+              "wall_s": 15.83
+            },
+            "250": {
+              "loss": 3.16129,
+              "ppl": 23.601,
+              "acc": 39.32,
+              "wall_s": 39.46
+            },
+            "500": {
+              "loss": 2.72257,
+              "ppl": 15.219,
+              "acc": 44.72,
+              "wall_s": 78.88
+            },
+            "750": {
+              "loss": 2.5434,
+              "ppl": 12.723,
+              "acc": 47.32,
+              "wall_s": 118.36
+            }
+          }
+        }
+      ],
+      "adamw_fast": [
+        {
+          "seed": 42,
+          "arm": "Backprop-AdamW(Fused+SDPA)+WC+LA",
+          "steps": 864,
+          "wall_s": 120.13,
+          "ms_per_step": 139.04,
+          "tok_per_sec": 29458.5,
+          "peak_vram_mb": 3511.8,
+          "final_val": {
+            "loss": 2.66783,
+            "ppl": 14.409,
+            "acc": 45.81
+          },
+          "checkpoints": {
+            "100": {
+              "loss": 4.0396,
+              "ppl": 56.804,
+              "acc": 29.64,
+              "wall_s": 13.79
+            },
+            "250": {
+              "loss": 3.35602,
+              "ppl": 28.675,
+              "acc": 37.1,
+              "wall_s": 35.0
+            },
+            "500": {
+              "loss": 2.90906,
+              "ppl": 18.34,
+              "acc": 42.58,
+              "wall_s": 69.84
+            },
+            "750": {
+              "loss": 2.73002,
+              "ppl": 15.333,
+              "acc": 44.83,
+              "wall_s": 104.27
+            }
+          }
+        },
+        {
+          "seed": 77,
+          "arm": "Backprop-AdamW(Fused+SDPA)+WC+LA",
+          "steps": 866,
+          "wall_s": 120.05,
+          "ms_per_step": 138.63,
+          "tok_per_sec": 29546.1,
+          "peak_vram_mb": 3511.8,
+          "final_val": {
+            "loss": 2.67142,
+            "ppl": 14.46,
+            "acc": 45.69
+          },
+          "checkpoints": {
+            "100": {
+              "loss": 4.01528,
+              "ppl": 55.439,
+              "acc": 29.98,
+              "wall_s": 13.91
+            },
+            "250": {
+              "loss": 3.34969,
+              "ppl": 28.494,
+              "acc": 37.41,
+              "wall_s": 34.79
+            },
+            "500": {
+              "loss": 2.92038,
+              "ppl": 18.548,
+              "acc": 42.4,
+              "wall_s": 69.48
+            },
+            "750": {
+              "loss": 2.74124,
+              "ppl": 15.506,
+              "acc": 44.77,
+              "wall_s": 104.02
+            }
+          }
+        },
+        {
+          "seed": 113,
+          "arm": "Backprop-AdamW(Fused+SDPA)+WC+LA",
+          "steps": 864,
+          "wall_s": 120.01,
+          "ms_per_step": 138.89,
+          "tok_per_sec": 29490.0,
+          "peak_vram_mb": 3511.8,
+          "final_val": {
+            "loss": 2.68084,
+            "ppl": 14.597,
+            "acc": 45.67
+          },
+          "checkpoints": {
+            "100": {
+              "loss": 4.03634,
+              "ppl": 56.619,
+              "acc": 29.94,
+              "wall_s": 13.95
+            },
+            "250": {
+              "loss": 3.36716,
+              "ppl": 28.996,
+              "acc": 36.89,
+              "wall_s": 34.84
+            },
+            "500": {
+              "loss": 2.92531,
+              "ppl": 18.64,
+              "acc": 42.44,
+              "wall_s": 69.44
+            },
+            "750": {
+              "loss": 2.75438,
+              "ppl": 15.711,
+              "acc": 44.71,
+              "wall_s": 104.18
+            }
+          }
+        }
+      ]
+    }
+  },
+  "exp2_64m_2xt4_fair_fast": {
+    "config": {
+      "vocab_size": 50257,
+      "seq_len": 256,
+      "d_model": 512,
+      "n_heads": 8,
+      "n_kv_heads": 8,
+      "d_ff": 1408,
+      "n_layers": 12,
+      "rope_theta": 10000.0,
+      "rmsnorm_eps": 1e-06,
+      "tie_embeddings": true,
+      "group_size": 128
+    },
+    "steps": 1000,
+    "tokens_total": 8192000,
+    "arms": [
+      {
+        "arm": "0-BP PWTP-LLM v0.7.0 Turbo (2x T4)",
+        "params": 64279552,
+        "use_2gpu": true,
+        "global_batch": 32,
+        "train_wall_s": 244.9,
+        "ms_per_step": 244.9,
+        "tok_per_sec_1gpu": 17838.6,
+        "tok_per_sec_2gpu": 32382.6,
+        "gpu_scaling_x": 1.82,
+        "peak_vram": {
+          "gpu0_mb": 3332.7,
+          "gpu1_mb": 3284.5
+        },
+        "max_blocks_cos_observed": 0.9388,
+        "cos_cap_0975_passed": true,
+        "history": [
+          {
+            "step": 100,
+            "tokens": 819200,
+            "elapsed_s": 24.8,
+            "loss": 3.81702,
+            "ppl": 45.469,
+            "acc": 30.73,
+            "cos_mean": 0.9069,
+            "cos_max": 0.9278,
+            "cos_lm": 0.8449
+          },
+          {
+            "step": 250,
+            "tokens": 2048000,
+            "elapsed_s": 61.6,
+            "loss": 2.97597,
+            "ppl": 19.609,
+            "acc": 40.72,
+            "cos_mean": 0.8886,
+            "cos_max": 0.924,
+            "cos_lm": 0.8001
+          },
+          {
+            "step": 500,
+            "tokens": 4096000,
+            "elapsed_s": 122.8,
+            "loss": 2.5408,
+            "ppl": 12.69,
+            "acc": 46.29,
+            "cos_mean": 0.8798,
+            "cos_max": 0.933,
+            "cos_lm": 0.8895
+          },
+          {
+            "step": 750,
+            "tokens": 6144000,
+            "elapsed_s": 183.8,
+            "loss": 2.35697,
+            "ppl": 10.559,
+            "acc": 48.87,
+            "cos_mean": 0.8797,
+            "cos_max": 0.9365,
+            "cos_lm": 0.9117
+          },
+          {
+            "step": 1000,
+            "tokens": 8192000,
+            "elapsed_s": 244.9,
+            "loss": 2.28307,
+            "ppl": 9.807,
+            "acc": 49.99,
+            "cos_mean": 0.8812,
+            "cos_max": 0.9388,
+            "cos_lm": 0.9193
+          }
+        ],
+        "samples": [
+          {
+            "prompt": "Once upon a time, a little girl named Lily found a",
+            "generated": "Once upon a time, a little girl named Lily found a pretty dress. She wanted to play, but it was too hard. So, she went outside to play with her friends.\n\nLily put on her dress, a big smile on her face. Lily felt happy too. She ran to her room and started to play with her friends. Her friends tried to play hide and seek, but she couldn't find her friends. They found her in"
+          },
+          {
+            "prompt": "One sunny morning, the small dog ran to the park and",
+            "generated": "One sunny morning, the small dog ran to the park and saw a big tree. He wanted to climb it, so he climbed up the tree and tried to reach the top. But the small tree was too strong!\n\nThe big dog tried to climb the tree. He climbed higher and higher, but the little boy was too small. He was too small to touch the top. He could not reach the top anymore. He felt sad and scared."
+          },
+          {
+            "prompt": "Tim wanted to build a big castle with his blocks, so he",
+            "generated": "Tim wanted to build a big castle with his blocks, so he tried to make a castle with his blocks. He worked hard and worked until his castle was all done.\n\nTim played all day and his blocks were very tired. He had a bad day and his castle was not good. He dreamed of all the animals in the castle wanted to keep them safe.<|endoftext|>Once upon a time, there was a little girl named Lily. She loved to help her"
+          },
+          {
+            "prompt": "The brave little bird looked up at the blue sky and",
+            "generated": "The brave little bird looked up at the blue sky and the blue sky. He had a beautiful blue sky, and he was proud of his sight.\n\nThe little bird flew around the sky for a long time until it was time for a look. Suddenly, he heard a loud noise coming from the sky. He smiled and was scared.\n\nHe slowly opened his eyes and saw a giant. He was so excited and he ran over to get"
+          }
+        ]
+      },
+      {
+        "arm": "Backprop-Muon5NS(Batched+SDPA) (2x T4)",
+        "params": 64279552,
+        "use_2gpu": true,
+        "global_batch": 32,
+        "train_wall_s": 329.08,
+        "ms_per_step": 329.08,
+        "tok_per_sec_1gpu": 15037.2,
+        "tok_per_sec_2gpu": 25169.5,
+        "gpu_scaling_x": 1.67,
+        "peak_vram": {
+          "gpu0_mb": 4887.1,
+          "gpu1_mb": 3774.4
+        },
+        "history": [
+          {
+            "step": 100,
+            "tokens": 819200,
+            "elapsed_s": 33.4,
+            "loss": 3.68264,
+            "ppl": 39.751,
+            "acc": 32.2
+          },
+          {
+            "step": 250,
+            "tokens": 2048000,
+            "elapsed_s": 82.6,
+            "loss": 2.80342,
+            "ppl": 16.501,
+            "acc": 43.17
+          },
+          {
+            "step": 500,
+            "tokens": 4096000,
+            "elapsed_s": 164.8,
+            "loss": 2.39873,
+            "ppl": 11.009,
+            "acc": 48.41
+          },
+          {
+            "step": 750,
+            "tokens": 6144000,
+            "elapsed_s": 246.9,
+            "loss": 2.21616,
+            "ppl": 9.172,
+            "acc": 51.04
+          },
+          {
+            "step": 1000,
+            "tokens": 8192000,
+            "elapsed_s": 329.1,
+            "loss": 2.14446,
+            "ppl": 8.537,
+            "acc": 52.3
+          }
+        ],
+        "samples": [
+          {
+            "prompt": "Once upon a time, a little girl named Lily found a",
+            "generated": "Once upon a time, a little girl named Lily found a big, heavy box in the house. She had never seen some before and wanted to play with it.\n\nLily asked her mommy to help her find the key. They searched under the box, but it was nowhere to be found. Then, they had an idea.\n\nThey found a big box and a shiny red box fell out. Inside, they found a treasure box in"
+          },
+          {
+            "prompt": "One sunny morning, the small dog ran to the park and",
+            "generated": "One sunny morning, the small dog ran to the park and saw a big tree. He wanted to climb it, so he climbed up the tree and climbed up. The tree was very high up, but he was very strong.\n\nAs the little dog climbed, he saw a little bird. The bird was sad and lost. The bird could not fly down to help. The little dog wanted to help the little bird, so they decided to help the"
+          },
+          {
+            "prompt": "Tim wanted to build a big castle with his blocks, so he",
+            "generated": "Tim wanted to build a big castle with his blocks, so he went to the park with his crayons and paper. He painted a big castle with a long, white blocks. He was very proud of his castle and showed it to his mom.\n\n\"Look, mom, I made a nice castle with the blocks,\" Tim said. \"Can I make something with it?\"\n\n\"Of course, Tim,\" his mom said. \"But be"
+          },
+          {
+            "prompt": "The brave little bird looked up at the blue sky and",
+            "generated": "The brave little bird looked up at the blue sky and said, \"I think I know how to make a special thing for my friend!\"\n\nThe bird flew down and flew, but then it saw a big lake. It flew down to the lake and spread out a piece of leaves, but the water was too strong.\n\nThe bird picked up the bird and brought it some seeds. He put them in the nest and watched it until it"
+          }
+        ]
+      },
+      {
+        "arm": "Backprop-AdamW(Fused+SDPA) (2x T4)",
+        "params": 64279552,
+        "use_2gpu": true,
+        "global_batch": 32,
+        "train_wall_s": 289.17,
+        "ms_per_step": 289.17,
+        "tok_per_sec_1gpu": 18698.1,
+        "tok_per_sec_2gpu": 28835.4,
+        "gpu_scaling_x": 1.54,
+        "peak_vram": {
+          "gpu0_mb": 5035.7,
+          "gpu1_mb": 3774.4
+        },
+        "history": [
+          {
+            "step": 100,
+            "tokens": 819200,
+            "elapsed_s": 29.3,
+            "loss": 3.81051,
+            "ppl": 45.173,
+            "acc": 31.99
+          },
+          {
+            "step": 250,
+            "tokens": 2048000,
+            "elapsed_s": 72.7,
+            "loss": 3.04226,
+            "ppl": 20.952,
+            "acc": 40.17
+          },
+          {
+            "step": 500,
+            "tokens": 4096000,
+            "elapsed_s": 145.1,
+            "loss": 2.62795,
+            "ppl": 13.845,
+            "acc": 45.33
+          },
+          {
+            "step": 750,
+            "tokens": 6144000,
+            "elapsed_s": 217.2,
+            "loss": 2.42313,
+            "ppl": 11.281,
+            "acc": 48.29
+          },
+          {
+            "step": 1000,
+            "tokens": 8192000,
+            "elapsed_s": 289.2,
+            "loss": 2.34212,
+            "ppl": 10.403,
+            "acc": 49.48
+          }
+        ],
+        "samples": [
+          {
+            "prompt": "Once upon a time, a little girl named Lily found a",
+            "generated": "Once upon a time, a little girl named Lily found a red dress. She loved it very much and had a cozy bed that she played with every day.\n\nOne day, her mom asked her to clean her room, but Lily didn't listen. She was playing with her dolls and her mom had to work for her. When Lily was done, she felt better.\n\nLily put the doll away and went to play with her mom in"
+          },
+          {
+            "prompt": "One sunny morning, the small dog ran to the park and",
+            "generated": "One sunny morning, the small dog ran to the park and looked for something. He was looking for something he could do.\n\nHe walked through the park and noticed a small, round thing. He looked around and saw a bright yellow dog. He thought the dog looked very cute. The dog was angry and wanted to pet the dog.\n\nHe started to shiver. It ran to the door and looked for the dog. He pulled and pulled"
+          },
+          {
+            "prompt": "Tim wanted to build a big castle with his blocks, so he",
+            "generated": "Tim wanted to build a big castle with his blocks, so he went to the castle and started to build the castle. He was so small that he could not wait to get it away from the castle. \n\nAs he tried to open the castle he could, he felt dizzy and tired. He tried to help his friends, but they didn't want to get the castle back. Tim's friends were sad and did not know what to do. "
+          },
+          {
+            "prompt": "The brave little bird looked up at the blue sky and",
+            "generated": "The brave little bird looked up at the blue sky and saw the bird again. The little bird was so happy to see the little bird again.<|endoftext|>Once upon a time there was a big tree. The tree was big and had lots of branches. One day, a little girl came to the tree's nest. She was so happy to have a friend to play with.\n\nThe little girl saw the tree and ran to get her friend. The"
+          }
+        ]
+      }
+    ],
+    "paired_stats": {
+      "v07_vs_adamw_fast_st1000": {
+        "block_bootstrap_ppl": {
+          "n_blocks": 32,
+          "delta_ppl": -0.5965,
+          "delta_ppl_ci95": [
+            -0.6601,
+            -0.5378
+          ],
+          "delta_ppl_ucb95": -0.5453
+        },
+        "block_bootstrap_acc_pp": {
+          "n": 32,
+          "mean": 0.51191,
+          "std": 0.5374,
+          "ci95": [
+            0.32966,
+            0.69728
+          ],
+          "lcb95": 0.35631,
+          "ucb95": 0.66819
+        }
+      },
+      "v07_vs_muon_fast_st1000": {
+        "block_bootstrap_ppl": {
+          "n_blocks": 32,
+          "delta_ppl": 1.2693,
+          "delta_ppl_ci95": [
+            1.2156,
+            1.3255
+          ],
+          "delta_ppl_ucb95": 1.3167
+        },
+        "block_bootstrap_acc_pp": {
+          "n": 32,
+          "mean": -2.31016,
+          "std": 0.46516,
+          "ci95": [
+            -2.46214,
+            -2.14997
+          ],
+          "lcb95": -2.43982,
+          "ucb95": -2.17515
+        }
+      }
+    }
+  }
+}

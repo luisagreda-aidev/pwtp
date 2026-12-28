@@ -1,0 +1,713 @@
+{
+  "seeds": [
+    42,
+    77,
+    113
+  ],
+  "wall_sec": 120.0,
+  "aggregate": {
+    "pwtp_v07": {
+      "arm": "0-BP PWTP-LLM v0.7.0 Turbo",
+      "steps": {
+        "mean": 978.0,
+        "std": 1.0
+      },
+      "ms_per_step": {
+        "mean": 122.757,
+        "std": 0.119
+      },
+      "tok_per_sec": {
+        "mean": 33366.4,
+        "std": 32.353
+      },
+      "peak_vram_mb": {
+        "mean": 1894.7,
+        "std": 0.0
+      },
+      "final_ppl": {
+        "mean": 13.2,
+        "std": 0.049
+      },
+      "final_acc": {
+        "mean": 46.637,
+        "std": 0.16
+      },
+      "st500_ppl": {
+        "mean": 17.307,
+        "std": 0.05
+      },
+      "st500_acc": {
+        "mean": 43.063,
+        "std": 0.065
+      },
+      "cos_mean_end": {
+        "mean": 0.86,
+        "std": 0.002
+      },
+      "cos_max_all_seeds": 0.9248
+    },
+    "muon_fast": {
+      "arm": "Backprop-Muon5NS(Batched+SDPA)+WC+LA",
+      "steps": {
+        "mean": 761.667,
+        "std": 0.577
+      },
+      "ms_per_step": {
+        "mean": 157.67,
+        "std": 0.121
+      },
+      "tok_per_sec": {
+        "mean": 25977.7,
+        "std": 19.745
+      },
+      "peak_vram_mb": {
+        "mean": 3454.2,
+        "std": 0.0
+      },
+      "final_ppl": {
+        "mean": 12.254,
+        "std": 0.127
+      },
+      "final_acc": {
+        "mean": 47.663,
+        "std": 0.216
+      },
+      "st500_ppl": {
+        "mean": 15.072,
+        "std": 0.133
+      },
+      "st500_acc": {
+        "mean": 44.86,
+        "std": 0.125
+      }
+    },
+    "adamw_fast": {
+      "arm": "Backprop-AdamW(Fused+SDPA)+WC+LA",
+      "steps": {
+        "mean": 864.667,
+        "std": 1.155
+      },
+      "ms_per_step": {
+        "mean": 138.853,
+        "std": 0.207
+      },
+      "tok_per_sec": {
+        "mean": 29498.2,
+        "std": 44.372
+      },
+      "peak_vram_mb": {
+        "mean": 3511.8,
+        "std": 0.0
+      },
+      "final_ppl": {
+        "mean": 14.489,
+        "std": 0.097
+      },
+      "final_acc": {
+        "mean": 45.723,
+        "std": 0.076
+      },
+      "st500_ppl": {
+        "mean": 18.509,
+        "std": 0.154
+      },
+      "st500_acc": {
+        "mean": 42.473,
+        "std": 0.095
+      }
+    }
+  },
+  "paired_stats": {
+    "v07_vs_adamw_fast_120s": {
+      "pwtp_wins_seeds": 3,
+      "block_bootstrap_ppl": {
+        "n_blocks": 96,
+        "delta_ppl": -1.2888,
+        "delta_ppl_ci95": [
+          -1.3423,
+          -1.2365
+        ],
+        "delta_ppl_ucb95": -1.2455
+      },
+      "block_bootstrap_acc_pp": {
+        "n": 96,
+        "mean": 0.9123,
+        "std": 0.55029,
+        "ci95": [
+          0.80496,
+          1.023
+        ],
+        "lcb95": 0.8215,
+        "ucb95": 1.00518
+      }
+    },
+    "v07_vs_adamw_fast_st500": {
+      "pwtp_wins_seeds": 3,
+      "block_bootstrap_ppl": {
+        "n_blocks": 96,
+        "delta_ppl": -1.2014,
+        "delta_ppl_ci95": [
+          -1.2633,
+          -1.1418
+        ],
+        "delta_ppl_ucb95": -1.1516
+      },
+      "block_bootstrap_acc_pp": {
+        "n": 96,
+        "mean": 0.58901,
+        "std": 0.49987,
+        "ci95": [
+          0.4903,
+          0.68971
+        ],
+        "lcb95": 0.50562,
+        "ucb95": 0.67344
+      }
+    },
+    "v07_vs_muon_fast_120s": {
+      "pwtp_wins_seeds": 0,
+      "block_bootstrap_ppl": {
+        "n_blocks": 96,
+        "delta_ppl": 0.9461,
+        "delta_ppl_ci95": [
+          0.903,
+          0.9897
+        ],
+        "delta_ppl_ucb95": 0.9826
+      },
+      "block_bootstrap_acc_pp": {
+        "n": 96,
+        "mean": -1.02465,
+        "std": 0.51617,
+        "ci95": [
+          -1.12894,
+          -0.91992
+        ],
+        "lcb95": -1.11284,
+        "ucb95": -0.93773
+      }
+    }
+  },
+  "seed42_anchors": {
+    "pwtp_v062": {
+      "seed": 42,
+      "arm": "0-BP PWTP-LLM v0.6.2 (anchor)",
+      "steps": 550,
+      "wall_s": 120.14,
+      "ms_per_step": 218.44,
+      "tok_per_sec": 18751.3,
+      "peak_vram_mb": 2563.9,
+      "credit_cosine": {
+        "blocks_mean": 0.8603,
+        "blocks_min": 0.8204,
+        "blocks_max": 0.9137,
+        "lm_head": 0.9288,
+        "all_max": 0.9288
+      },
+      "max_blocks_cos_observed": 0.9137,
+      "final_val": {
+        "loss": 2.79529,
+        "ppl": 16.367,
+        "acc": 43.46
+      },
+      "checkpoints": {
+        "100": {
+          "loss": 4.06592,
+          "ppl": 58.319,
+          "acc": 28.35,
+          "wall_s": 22.09,
+          "cos_mean": 0.887,
+          "cos_max": 0.9047
+        },
+        "250": {
+          "loss": 3.31159,
+          "ppl": 27.429,
+          "acc": 37.46,
+          "wall_s": 54.81,
+          "cos_mean": 0.8715,
+          "cos_max": 0.9038
+        },
+        "500": {
+          "loss": 2.83383,
+          "ppl": 17.01,
+          "acc": 43.28,
+          "wall_s": 109.21,
+          "cos_mean": 0.8608,
+          "cos_max": 0.912
+        }
+      }
+    },
+    "pwtp_v07_int8": {
+      "seed": 42,
+      "arm": "0-BP PWTP-LLM v0.7.0 Turbo+INT8",
+      "steps": 752,
+      "wall_s": 120.18,
+      "ms_per_step": 159.82,
+      "tok_per_sec": 25628.8,
+      "peak_vram_mb": 1939.2,
+      "credit_cosine": {
+        "blocks_mean": 0.8592,
+        "blocks_min": 0.8215,
+        "blocks_max": 0.9208,
+        "lm_head": 0.9427,
+        "all_max": 0.9427
+      },
+      "max_blocks_cos_observed": 0.9208,
+      "final_val": {
+        "loss": 2.65268,
+        "ppl": 14.192,
+        "acc": 45.66
+      },
+      "checkpoints": {
+        "100": {
+          "loss": 4.0672,
+          "ppl": 58.393,
+          "acc": 28.42,
+          "wall_s": 16.26,
+          "cos_mean": 0.8872,
+          "cos_max": 0.9045
+        },
+        "250": {
+          "loss": 3.33046,
+          "ppl": 27.951,
+          "acc": 37.2,
+          "wall_s": 40.21,
+          "cos_mean": 0.867,
+          "cos_max": 0.8999
+        },
+        "500": {
+          "loss": 2.84792,
+          "ppl": 17.252,
+          "acc": 43.04,
+          "wall_s": 80.06,
+          "cos_mean": 0.8587,
+          "cos_max": 0.9124
+        },
+        "750": {
+          "loss": 2.66981,
+          "ppl": 14.437,
+          "acc": 45.44,
+          "wall_s": 119.84,
+          "cos_mean": 0.859,
+          "cos_max": 0.9205
+        }
+      }
+    }
+  },
+  "per_seed": {
+    "pwtp_v07": [
+      {
+        "seed": 42,
+        "arm": "0-BP PWTP-LLM v0.7.0 Turbo",
+        "steps": 977,
+        "wall_s": 120.02,
+        "ms_per_step": 122.84,
+        "tok_per_sec": 33342.9,
+        "peak_vram_mb": 1894.7,
+        "credit_cosine": {
+          "blocks_mean": 0.8603,
+          "blocks_min": 0.8214,
+          "blocks_max": 0.9229,
+          "lm_head": 0.9473,
+          "all_max": 0.9473
+        },
+        "max_blocks_cos_observed": 0.9229,
+        "final_val": {
+          "loss": 2.576,
+          "ppl": 13.144,
+          "acc": 46.79
+        },
+        "checkpoints": {
+          "100": {
+            "loss": 4.06564,
+            "ppl": 58.302,
+            "acc": 28.35,
+            "wall_s": 12.47,
+            "cos_mean": 0.887,
+            "cos_max": 0.9047
+          },
+          "250": {
+            "loss": 3.32718,
+            "ppl": 27.86,
+            "acc": 37.19,
+            "wall_s": 30.84,
+            "cos_mean": 0.8667,
+            "cos_max": 0.8999
+          },
+          "500": {
+            "loss": 2.84782,
+            "ppl": 17.25,
+            "acc": 43.13,
+            "wall_s": 61.51,
+            "cos_mean": 0.8585,
+            "cos_max": 0.9113
+          },
+          "750": {
+            "loss": 2.66967,
+            "ppl": 14.435,
+            "acc": 45.5,
+            "wall_s": 92.22,
+            "cos_mean": 0.8588,
+            "cos_max": 0.9191
+          }
+        }
+      },
+      {
+        "seed": 77,
+        "arm": "0-BP PWTP-LLM v0.7.0 Turbo",
+        "steps": 979,
+        "wall_s": 120.05,
+        "ms_per_step": 122.62,
+        "tok_per_sec": 33403.3,
+        "peak_vram_mb": 1894.7,
+        "credit_cosine": {
+          "blocks_mean": 0.8579,
+          "blocks_min": 0.8201,
+          "blocks_max": 0.9203,
+          "lm_head": 0.9467,
+          "all_max": 0.9467
+        },
+        "max_blocks_cos_observed": 0.9203,
+        "final_val": {
+          "loss": 2.58186,
+          "ppl": 13.222,
+          "acc": 46.47
+        },
+        "checkpoints": {
+          "100": {
+            "loss": 4.06853,
+            "ppl": 58.471,
+            "acc": 28.47,
+            "wall_s": 12.45,
+            "cos_mean": 0.8845,
+            "cos_max": 0.904
+          },
+          "250": {
+            "loss": 3.32179,
+            "ppl": 27.71,
+            "acc": 37.32,
+            "wall_s": 30.83,
+            "cos_mean": 0.8649,
+            "cos_max": 0.8994
+          },
+          "500": {
+            "loss": 2.85285,
+            "ppl": 17.337,
+            "acc": 43.0,
+            "wall_s": 61.42,
+            "cos_mean": 0.8561,
+            "cos_max": 0.9083
+          },
+          "750": {
+            "loss": 2.68493,
+            "ppl": 14.657,
+            "acc": 45.11,
+            "wall_s": 92.02,
+            "cos_mean": 0.8564,
+            "cos_max": 0.9164
+          }
+        }
+      },
+      {
+        "seed": 113,
+        "arm": "0-BP PWTP-LLM v0.7.0 Turbo",
+        "steps": 978,
+        "wall_s": 120.11,
+        "ms_per_step": 122.81,
+        "tok_per_sec": 33353.0,
+        "peak_vram_mb": 1894.7,
+        "credit_cosine": {
+          "blocks_mean": 0.8615,
+          "blocks_min": 0.8243,
+          "blocks_max": 0.9248,
+          "lm_head": 0.9477,
+          "all_max": 0.9477
+        },
+        "max_blocks_cos_observed": 0.9248,
+        "final_val": {
+          "loss": 2.58274,
+          "ppl": 13.233,
+          "acc": 46.65
+        },
+        "checkpoints": {
+          "100": {
+            "loss": 4.04903,
+            "ppl": 57.342,
+            "acc": 28.9,
+            "wall_s": 12.53,
+            "cos_mean": 0.8879,
+            "cos_max": 0.9055
+          },
+          "250": {
+            "loss": 3.30544,
+            "ppl": 27.261,
+            "acc": 37.55,
+            "wall_s": 30.91,
+            "cos_mean": 0.8681,
+            "cos_max": 0.8975
+          },
+          "500": {
+            "loss": 2.85274,
+            "ppl": 17.335,
+            "acc": 43.06,
+            "wall_s": 61.54,
+            "cos_mean": 0.86,
+            "cos_max": 0.913
+          },
+          "750": {
+            "loss": 2.68651,
+            "ppl": 14.68,
+            "acc": 45.4,
+            "wall_s": 92.13,
+            "cos_mean": 0.8601,
+            "cos_max": 0.9208
+          }
+        }
+      }
+    ],
+    "muon_fast": [
+      {
+        "seed": 42,
+        "arm": "Backprop-Muon5NS(Batched+SDPA)+WC+LA",
+        "steps": 762,
+        "wall_s": 120.09,
+        "ms_per_step": 157.6,
+        "tok_per_sec": 25989.1,
+        "peak_vram_mb": 3454.2,
+        "final_val": {
+          "loss": 2.49785,
+          "ppl": 12.156,
+          "acc": 47.91
+        },
+        "checkpoints": {
+          "100": {
+            "loss": 3.91738,
+            "ppl": 50.268,
+            "acc": 30.78,
+            "wall_s": 15.93
+          },
+          "250": {
+            "loss": 3.16571,
+            "ppl": 23.706,
+            "acc": 39.05,
+            "wall_s": 39.63
+          },
+          "500": {
+            "loss": 2.70527,
+            "ppl": 14.958,
+            "acc": 44.9,
+            "wall_s": 78.89
+          },
+          "750": {
+            "loss": 2.52325,
+            "ppl": 12.469,
+            "acc": 47.52,
+            "wall_s": 118.21
+          }
+        }
+      },
+      {
+        "seed": 77,
+        "arm": "Backprop-Muon5NS(Batched+SDPA)+WC+LA",
+        "steps": 762,
+        "wall_s": 120.09,
+        "ms_per_step": 157.6,
+        "tok_per_sec": 25989.1,
+        "peak_vram_mb": 3454.2,
+        "final_val": {
+          "loss": 2.50208,
+          "ppl": 12.208,
+          "acc": 47.57
+        },
+        "checkpoints": {
+          "100": {
+            "loss": 3.91086,
+            "ppl": 49.942,
+            "acc": 30.38,
+            "wall_s": 15.78
+          },
+          "250": {
+            "loss": 3.16683,
+            "ppl": 23.732,
+            "acc": 39.27,
+            "wall_s": 39.52
+          },
+          "500": {
+            "loss": 2.71073,
+            "ppl": 15.04,
+            "acc": 44.96,
+            "wall_s": 78.96
+          },
+          "750": {
+            "loss": 2.53293,
+            "ppl": 12.59,
+            "acc": 47.18,
+            "wall_s": 118.22
+          }
+        }
+      },
+      {
+        "seed": 113,
+        "arm": "Backprop-Muon5NS(Batched+SDPA)+WC+LA",
+        "steps": 761,
+        "wall_s": 120.09,
+        "ms_per_step": 157.81,
+        "tok_per_sec": 25954.9,
+        "peak_vram_mb": 3454.2,
+        "final_val": {
+          "loss": 2.51755,
+          "ppl": 12.398,
+          "acc": 47.51
+        },
+        "checkpoints": {
+          "100": {
+            "loss": 3.90313,
+            "ppl": 49.558,
+            "acc": 30.72,
+            "wall_s": 15.83
+          },
+          "250": {
+            "loss": 3.16129,
+            "ppl": 23.601,
+            "acc": 39.32,
+            "wall_s": 39.46
+          },
+          "500": {
+            "loss": 2.72257,
+            "ppl": 15.219,
+            "acc": 44.72,
+            "wall_s": 78.88
+          },
+          "750": {
+            "loss": 2.5434,
+            "ppl": 12.723,
+            "acc": 47.32,
+            "wall_s": 118.36
+          }
+        }
+      }
+    ],
+    "adamw_fast": [
+      {
+        "seed": 42,
+        "arm": "Backprop-AdamW(Fused+SDPA)+WC+LA",
+        "steps": 864,
+        "wall_s": 120.13,
+        "ms_per_step": 139.04,
+        "tok_per_sec": 29458.5,
+        "peak_vram_mb": 3511.8,
+        "final_val": {
+          "loss": 2.66783,
+          "ppl": 14.409,
+          "acc": 45.81
+        },
+        "checkpoints": {
+          "100": {
+            "loss": 4.0396,
+            "ppl": 56.804,
+            "acc": 29.64,
+            "wall_s": 13.79
+          },
+          "250": {
+            "loss": 3.35602,
+            "ppl": 28.675,
+            "acc": 37.1,
+            "wall_s": 35.0
+          },
+          "500": {
+            "loss": 2.90906,
+            "ppl": 18.34,
+            "acc": 42.58,
+            "wall_s": 69.84
+          },
+          "750": {
+            "loss": 2.73002,
+            "ppl": 15.333,
+            "acc": 44.83,
+            "wall_s": 104.27
+          }
+        }
+      },
+      {
+        "seed": 77,
+        "arm": "Backprop-AdamW(Fused+SDPA)+WC+LA",
+        "steps": 866,
+        "wall_s": 120.05,
+        "ms_per_step": 138.63,
+        "tok_per_sec": 29546.1,
+        "peak_vram_mb": 3511.8,
+        "final_val": {
+          "loss": 2.67142,
+          "ppl": 14.46,
+          "acc": 45.69
+        },
+        "checkpoints": {
+          "100": {
+            "loss": 4.01528,
+            "ppl": 55.439,
+            "acc": 29.98,
+            "wall_s": 13.91
+          },
+          "250": {
+            "loss": 3.34969,
+            "ppl": 28.494,
+            "acc": 37.41,
+            "wall_s": 34.79
+          },
+          "500": {
+            "loss": 2.92038,
+            "ppl": 18.548,
+            "acc": 42.4,
+            "wall_s": 69.48
+          },
+          "750": {
+            "loss": 2.74124,
+            "ppl": 15.506,
+            "acc": 44.77,
+            "wall_s": 104.02
+          }
+        }
+      },
+      {
+        "seed": 113,
+        "arm": "Backprop-AdamW(Fused+SDPA)+WC+LA",
+        "steps": 864,
+        "wall_s": 120.01,
+        "ms_per_step": 138.89,
+        "tok_per_sec": 29490.0,
+        "peak_vram_mb": 3511.8,
+        "final_val": {
+          "loss": 2.68084,
+          "ppl": 14.597,
+          "acc": 45.67
+        },
+        "checkpoints": {
+          "100": {
+            "loss": 4.03634,
+            "ppl": 56.619,
+            "acc": 29.94,
+            "wall_s": 13.95
+          },
+          "250": {
+            "loss": 3.36716,
+            "ppl": 28.996,
+            "acc": 36.89,
+            "wall_s": 34.84
+          },
+          "500": {
+            "loss": 2.92531,
+            "ppl": 18.64,
+            "acc": 42.44,
+            "wall_s": 69.44
+          },
+          "750": {
+            "loss": 2.75438,
+            "ppl": 15.711,
+            "acc": 44.71,
+            "wall_s": 104.18
+          }
+        }
+      }
+    ]
+  }
+}

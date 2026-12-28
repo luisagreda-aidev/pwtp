@@ -1,0 +1,114 @@
+{
+  "triton_status": {
+    "ce": {
+      "ok": true,
+      "loss_diff": 0.0,
+      "dlog_diff": 0.0,
+      "pt_ms": 11.83,
+      "triton_ms": 1.65,
+      "speedup": 7.18
+    },
+    "swiglu": {
+      "ok": true,
+      "fwd_diff": 0.001953,
+      "cred_diff": 0.000977
+    },
+    "softmax": {
+      "ok": true,
+      "fwd_diff": 0.000244,
+      "cred_diff": 2e-06
+    },
+    "rmsnorm": {
+      "ok": true,
+      "fwd_diff": 0.001953,
+      "dx_diff": 0.001953,
+      "gg_rel": 0.0
+    },
+    "rope": {
+      "ok": false,
+      "fwd_diff": 0.003906,
+      "inv_diff": 0.003906
+    }
+  },
+  "int8_status": {
+    "ok": true,
+    "cos": 0.999938,
+    "rel_err": 0.01115,
+    "fp16_ms": 0.224,
+    "int8_ms": 1.621,
+    "speedup": 0.14
+  },
+  "exp0": [
+    {
+      "label": "0-BP PWTP v0.6.2 (anchor)",
+      "ms_per_step": 208.52,
+      "tok_per_sec": 19642.8,
+      "peak_vram_mb": 2565.9,
+      "breakdown": null
+    },
+    {
+      "label": "0-BP PWTP v0.7.0 (3D-Stack+DualStream)",
+      "ms_per_step": 197.79,
+      "tok_per_sec": 20708.8,
+      "peak_vram_mb": 2285.0,
+      "breakdown": {
+        "forward_ms": 24.57,
+        "ce_plus_credit_ms": 149.11,
+        "opt_3d_ms": 21.32,
+        "total_step_ms": 195.0
+      }
+    },
+    {
+      "label": "0-BP PWTP v0.7.0 Turbo (Full Triton+3D)",
+      "ms_per_step": 114.73,
+      "tok_per_sec": 35700.9,
+      "peak_vram_mb": 1901.7,
+      "breakdown": {
+        "forward_ms": 16.49,
+        "ce_plus_credit_ms": 71.24,
+        "opt_3d_ms": 21.9,
+        "total_step_ms": 109.62
+      }
+    },
+    {
+      "label": "0-BP PWTP v0.7.0 Turbo + INT8 IMMA",
+      "ms_per_step": 153.43,
+      "tok_per_sec": 26695.5,
+      "peak_vram_mb": 1943.8,
+      "breakdown": {
+        "forward_ms": 13.31,
+        "ce_plus_credit_ms": 115.84,
+        "opt_3d_ms": 21.45,
+        "total_step_ms": 150.6
+      }
+    },
+    {
+      "label": "Backprop AdamW (v0.6.2 eager)",
+      "ms_per_step": 158.13,
+      "tok_per_sec": 25903.2,
+      "peak_vram_mb": 3535.8,
+      "breakdown": null
+    },
+    {
+      "label": "Backprop AdamW-Fused + SDPA (fair fast)",
+      "ms_per_step": 133.45,
+      "tok_per_sec": 30693.6,
+      "peak_vram_mb": 3251.3,
+      "breakdown": null
+    },
+    {
+      "label": "Backprop Muon-5NS (v0.6.2 eager)",
+      "ms_per_step": 188.87,
+      "tok_per_sec": 21686.9,
+      "peak_vram_mb": 3481.6,
+      "breakdown": null
+    },
+    {
+      "label": "Backprop Muon-5NS-Batched + SDPA (fair fast)",
+      "ms_per_step": 154.33,
+      "tok_per_sec": 26540.3,
+      "peak_vram_mb": 3196.8,
+      "breakdown": null
+    }
+  ]
+}
