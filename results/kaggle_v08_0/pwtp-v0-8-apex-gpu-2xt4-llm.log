@@ -1,0 +1,108 @@
+[{"stream_name":"stderr","time":8.414075754,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.414123196,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.414127452,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.414129908,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.018516405,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.01854393,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.018549329,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.018553403,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":17.331564712,"data":"Python: 3.13.16 | PyTorch: 2.11.0+cu130 | CUDA: 13.0\n"}
+,{"stream_name":"stdout","time":17.850464738,"data":"Triton: 3.6.0\n"}
+,{"stream_name":"stdout","time":17.850498038,"data":"Detected GPUs: 2\n"}
+,{"stream_name":"stdout","time":18.053934641,"data":"  GPU 0: Tesla T4 | 15.64 GB VRAM | sm_75\n"}
+,{"stream_name":"stdout","time":18.053979883,"data":"  GPU 1: Tesla T4 | 15.64 GB VRAM | sm_75\n"}
+,{"stream_name":"stdout","time":21.439334968,"data":"Environment ready!\n"}
+,{"stream_name":"stdout","time":22.402761116,"data":"=== GPU PREFLIGHT: 7-KERNEL TRITON ACCURACY \u0026 SPEED AUDIT (T4 sm_75) ===\n"}
+,{"stream_name":"stdout","time":26.524998084,"data":"  [1. Triton CE     ] ok=True | loss_diff=0.00e+00 dlog_diff=2.38e-07\n"}
+,{"stream_name":"stdout","time":27.223372796,"data":"  [2. Triton SwiGLU ] ok=True | fwd_diff=1.95e-03 cred_diff=4.88e-04\n"}
+,{"stream_name":"stdout","time":27.868021971,"data":"  [3. Triton Softmax] ok=True | fwd_diff=3.05e-05 cred_diff=1.91e-06\n"}
+,{"stream_name":"stdout","time":28.705517576,"data":"  [4. Triton RMSNorm] ok=True | fwd_diff=1.95e-03 dx_diff=1.95e-03\n"}
+,{"stream_name":"stdout","time":29.139351634,"data":"  [5. Triton RoPE   ] ok=True | Triton_vs_FP32=1.95e-03 (PyTorch_FP16=3.38e-03) | inv=1.95e-03\n"}
+,{"stream_name":"stdout","time":29.800272110999998,"data":"  [6. Triton AdamW  ] ok=True | p_diff=7.45e-09 | Eager=7.45ms -\u003e Triton=2.43ms (3.07x)\n"}
+,{"stream_name":"stdout","time":38.243825162,"data":"  [7. Triton Flash  ] ok=True | diff(u/q/k/v)=9.8e-04/2.4e-04/2.4e-04/9.8e-04 | T=256 Softmax=1.25ms vs Flash=10.79ms (faster=False)\n"}
+,{"stream_name":"stdout","time":38.459086553,"data":"[PREFLIGHT PASS] fwd_v8=4.77e-07 | 0-autograd=True | Triton={'ce': True, 'swiglu': True, 'softmax': True, 'rmsnorm': True, 'rope': True, 'adamw': True, 'flash_attn': True}\n"}
+,{"stream_name":"stderr","time":39.737920269,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":39.737947875,"data":"\n"}
+,{"stream_name":"stderr","time":39.737951966,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":39.752886037,"data":"GPT-2 BPE ready | vocab_size=50257\n"}
+,{"stream_name":"stdout","time":61.926458264,"data":"TinyStories ready in 22.4s | train=6,000,000 tok | val=284,645 tok\n"}
+,{"stream_name":"stdout","time":62.463592458,"data":"=== EXP 0: 33.5M GPU MICRO-PROFILER (v0.7.0 -\u003e v0.8.0 Apex vs Fair Fast Backprop) ===\n"}
+,{"stream_name":"stdout","time":68.418517588,"data":"  0-BP PWTP v0.7.0 Turbo (anchor)                | 207.87 ms/st |   19,705 tok/s | VRAM= 1891 MB | {'forward_ms': 13.96, 'ce_plus_credit_ms': 80.9, 'opt_3d_ms': 22.27, 'total_step_ms': 117.13}\n"}
+,{"stream_name":"stdout","time":71.858239179,"data":"  0-BP PWTP v0.8.0 Apex (Triton Softmax+pe4)     | 109.21 ms/st |   37,506 tok/s | VRAM= 2116 MB | {'forward_ms': 12.81, 'ce_plus_credit_ms': 71.81, 'opt_3d_ms': 19.41, 'total_step_ms': 104.03}\n"}
+,{"stream_name":"stdout","time":76.812558178,"data":"  0-BP PWTP v0.8.0 Apex (Triton Flash+pe4)       | 162.43 ms/st |   25,217 tok/s | VRAM= 2041 MB | {'forward_ms': 27.39, 'ce_plus_credit_ms': 114.35, 'opt_3d_ms': 17.69, 'total_step_ms': 159.43}\n"}
+,{"stream_name":"stdout","time":86.985181288,"data":"  Backprop AdamW-Fused + SDPA (fair fast)        | 137.39 ms/st |   29,814 tok/s | VRAM= 3254 MB\n"}
+,{"stream_name":"stdout","time":91.805871482,"data":"  Backprop Muon-5NS-Batched + SDPA (fair fast)   | 158.51 ms/st |   25,840 tok/s | VRAM= 3201 MB\n"}
+,{"stream_name":"stdout","time":91.805906485,"data":"Selected T=256 attention kernel for Exp 1/2: Triton Softmax-Credit (Flash ALWAYS enabled for T=512 stress test!)\n"}
+,{"stream_name":"stdout","time":91.950762188,"data":"=== EXP 1: 3-SEED 33.5M 120s GPU WALL-CLOCK SHOWDOWN (FAIR FAST BASELINES) ===\n"}
+,{"stream_name":"stdout","time":91.950794858,"data":"\n"}
+,{"stream_name":"stdout","time":91.950800734,"data":"--- SEED 42 ---\n"}
+,{"stream_name":"stdout","time":221.28308619,"data":"  [seed=42 | ADAMW-FAST] st= 816 | 147.19 ms/st |   27,828 tok/s | VRAM= 3514MB | st500=18.329 | 120s=14.353 (45.61%)\n"}
+,{"stream_name":"stdout","time":349.121451288,"data":"  [seed=42 | MUON -FAST] st= 718 | 167.28 ms/st |   24,485 tok/s | VRAM= 3458MB | st500=15.117 | 120s=12.742 (46.9%)\n"}
+,{"stream_name":"stdout","time":476.717211214,"data":"  [seed=42 | PWTP v0.8.0] st= 977 | 122.93 ms/st |   33,319 tok/s | VRAM= 2128MB | st500=16.192 | 120s=11.958 (47.84%) | cos_mean=0.9402 cos_lm=0.9438 max=0.9462\n"}
+,{"stream_name":"stdout","time":604.343208812,"data":"  [seed=42 | PWTP v0.7.0] st= 897 | 133.82 ms/st |   30,608 tok/s | VRAM= 1902MB | st500=17.329 | 120s=13.126 (46.47%) | cos_mean=0.8569 cos_lm=0.9532 max=0.9532\n"}
+,{"stream_name":"stdout","time":604.343242771,"data":"\n"}
+,{"stream_name":"stdout","time":604.343247812,"data":"--- SEED 77 ---\n"}
+,{"stream_name":"stdout","time":733.458787463,"data":"  [seed=77 | ADAMW-FAST] st= 815 | 147.41 ms/st |   27,786 tok/s | VRAM= 3514MB | st500=18.618 | 120s=14.888 (44.89%)\n"}
+,{"stream_name":"stdout","time":861.368268175,"data":"  [seed=77 | MUON -FAST] st= 715 | 168.05 ms/st |   24,374 tok/s | VRAM= 3458MB | st500=15.242 | 120s=12.594 (47.12%)\n"}
+,{"stream_name":"stdout","time":988.981009921,"data":"  [seed=77 | PWTP v0.8.0] st= 977 | 122.90 ms/st |   33,327 tok/s | VRAM= 2128MB | st500=16.349 | 120s=12.015 (47.81%) | cos_mean=0.9403 cos_lm=0.9437 max=0.9471\n"}
+,{"stream_name":"stdout","time":988.98105633,"data":"\n"}
+,{"stream_name":"stdout","time":988.981064002,"data":"--- SEED 113 ---\n"}
+,{"stream_name":"stdout","time":1118.065475964,"data":"  [seed=113 | ADAMW-FAST] st= 815 | 147.33 ms/st |   27,802 tok/s | VRAM= 3514MB | st500=18.759 | 120s=14.979 (45.07%)\n"}
+,{"stream_name":"stdout","time":1245.951087955,"data":"  [seed=113 | MUON -FAST] st= 717 | 167.51 ms/st |   24,452 tok/s | VRAM= 3458MB | st500=15.391 | 120s=12.853 (46.85%)\n"}
+,{"stream_name":"stdout","time":1373.414464585,"data":"  [seed=113 | PWTP v0.8.0] st= 980 | 122.49 ms/st |   33,439 tok/s | VRAM= 2128MB | st500=16.192 | 120s=11.913 (48.04%) | cos_mean=0.9402 cos_lm=0.9448 max=0.9448\n"}
+,{"stream_name":"stdout","time":1373.414549435,"data":"\n"}
+,{"stream_name":"stdout","time":1373.414575106,"data":"=== EXP 1 (3-SEED 33.5M) SUMMARY ===\n"}
+,{"stream_name":"stdout","time":1373.414579742,"data":"  0-BP PWTP-LLM v0.8.0 Apex            | 122.77 ms/st |   33,362 tok/s | st500=16.24 | 120s=11.96+-0.05 (47.90%) | VRAM=2128MB\n"}
+,{"stream_name":"stdout","time":1373.414583403,"data":"  Backprop-Muon5NS(Batched+SDPA)+WC+LA | 167.61 ms/st |   24,437 tok/s | st500=15.25 | 120s=12.73+-0.13 (46.96%) | VRAM=3458MB\n"}
+,{"stream_name":"stdout","time":1373.414587313,"data":"  Backprop-AdamW(Fused+SDPA)+WC+LA     | 147.31 ms/st |   27,806 tok/s | st500=18.57 | 120s=14.74+-0.34 (45.19%) | VRAM=3514MB\n"}
+,{"stream_name":"stdout","time":1373.414591133,"data":"  Paired v0.8.0 vs Muon-Fast  (120s): {'n_blocks': 96, 'delta_ppl': -0.7673, 'delta_ppl_ci95': [-0.8216, -0.7131], 'delta_ppl_ucb95': -0.7215}\n"}
+,{"stream_name":"stdout","time":1373.414595513,"data":"  Paired v0.8.0 vs AdamW-Fast (120s): {'n_blocks': 96, 'delta_ppl': -2.7758, 'delta_ppl_ci95': [-2.8695, -2.685], 'delta_ppl_ucb95': -2.6981}\n"}
+,{"stream_name":"stdout","time":1373.531471717,"data":"\n"}
+,{"stream_name":"stdout","time":1373.531518126,"data":"=== EXP 2A: 64.28M 12-LAYER EQUAL WALL-CLOCK (240s) DUEL ON 2x T4 ===\n"}
+,{"stream_name":"stdout","time":1410.364277689,"data":"  [64.3M 0-BP v0.8] st= 100 | t= 25.7s | PPL= 44.39 (30.97%) | cos_mean=0.9361 cos_lm=0.9386 max=0.9467\n"}
+,{"stream_name":"stdout","time":1450.508579868,"data":"  [64.3M 0-BP v0.8] st= 250 | t= 63.9s | PPL= 18.32 (41.70%) | cos_mean=0.9362 cos_lm=0.9416 max=0.9416\n"}
+,{"stream_name":"stdout","time":1515.235497842,"data":"  [64.3M 0-BP v0.8] st= 500 | t=126.5s | PPL= 11.94 (47.18%) | cos_mean=0.9375 cos_lm=0.9432 max=0.9432\n"}
+,{"stream_name":"stdout","time":1580.101186217,"data":"  [64.3M 0-BP v0.8] st= 750 | t=189.4s | PPL=  9.88 (49.78%) | cos_mean=0.9402 cos_lm=0.9409 max=0.9409\n"}
+,{"stream_name":"stdout","time":1633.607987242,"data":"  [64.3M 0-BP v0.8 FINAL] st=953 | t=240.2s (252.03ms/st) | 2xT4=32,695 tok/s (1.92x) | VRAM0=3521MB | PPL=9.123 (50.99%) | max_cos=0.9467\n"}
+,{"stream_name":"stdout","time":1681.227307791,"data":"  [64.3M BP-MUON ] st= 100 | t= 34.2s | PPL= 39.63 (32.52%)\n"}
+,{"stream_name":"stdout","time":1734.672481023,"data":"  [64.3M BP-MUON ] st= 250 | t= 85.2s | PPL= 16.55 (43.17%)\n"}
+,{"stream_name":"stdout","time":1822.137004295,"data":"  [64.3M BP-MUON ] st= 500 | t=170.1s | PPL= 11.09 (48.23%)\n"}
+,{"stream_name":"stdout","time":1895.333922921,"data":"  [64.3M BP-MUON  FINAL] st=705 | t=240.1s (340.54ms/st) | 2xT4=24,214 tok/s (1.8x) | VRAM0=4869MB | PPL=9.532 (50.33%)\n"}
+,{"stream_name":"stdout","time":1937.836811676,"data":"  [64.3M BP-ADAMW] st= 100 | t= 30.1s | PPL= 46.15 (30.88%)\n"}
+,{"stream_name":"stdout","time":1985.409413637,"data":"  [64.3M BP-ADAMW] st= 250 | t= 75.2s | PPL= 21.25 (40.19%)\n"}
+,{"stream_name":"stdout","time":2062.894420818,"data":"  [64.3M BP-ADAMW] st= 500 | t=150.2s | PPL= 14.00 (45.20%)\n"}
+,{"stream_name":"stdout","time":2140.551444121,"data":"  [64.3M BP-ADAMW] st= 750 | t=225.3s | PPL= 11.22 (48.35%)\n"}
+,{"stream_name":"stdout","time":2158.396574382,"data":"  [64.3M BP-ADAMW FINAL] st=799 | t=240.1s (300.47ms/st) | 2xT4=27,702 tok/s (1.63x) | VRAM0=5522MB | PPL=10.845 (48.8%)\n"}
+,{"stream_name":"stdout","time":2158.735027027,"data":"\n"}
+,{"stream_name":"stdout","time":2158.735068047,"data":"=== EXP 2B: 124.2M GPT-2 SMALL (12L, D=768) HEAD-TO-HEAD ON 2x T4 (350 steps = 2.87M tokens) ===\n"}
+,{"stream_name":"stdout","time":2227.586809424,"data":"  [124.2M 0-BP v0.8] st= 100 | t= 49.8s | PPL= 37.62 (33.11%) | cos_mean=0.9338 cos_lm=0.9417 max=0.9477\n"}
+,{"stream_name":"stdout","time":2279.621556843,"data":"  [124.2M 0-BP v0.8] st= 200 | t= 98.9s | PPL= 19.95 (41.00%) | cos_mean=0.9354 cos_lm=0.9423 max=0.9423\n"}
+,{"stream_name":"stdout","time":2356.071421842,"data":"  [124.2M 0-BP v0.8] st= 350 | t=172.4s | PPL= 14.83 (44.69%) | cos_mean=0.9379 cos_lm=0.9432 max=0.9432\n"}
+,{"stream_name":"stdout","time":2374.187479136,"data":"  [124.2M 0-BP v0.8 FINAL] st=350 | t=172.4s (492.44ms/st) | 2xT4=16,726 tok/s (1.88x) | VRAM0=5592MB | PPL=14.757 (44.84%) | max_cos=0.9477\n"}
+,{"stream_name":"stdout","time":2463.785613478,"data":"  [124.2M BP-MUON ] st= 100 | t= 65.5s | PPL= 33.04 (34.59%)\n"}
+,{"stream_name":"stdout","time":2532.273225261,"data":"  [124.2M BP-MUON ] st= 200 | t=130.3s | PPL= 17.32 (42.75%)\n"}
+,{"stream_name":"stdout","time":2633.047136707,"data":"  [124.2M BP-MUON ] st= 350 | t=227.3s | PPL= 12.98 (46.68%)\n"}
+,{"stream_name":"stdout","time":2637.796775402,"data":"  [124.2M BP-MUON  FINAL] st=350 | t=227.3s (649.36ms/st) | 2xT4=12,657 tok/s (1.71x) | VRAM0=6849MB | PPL=12.919 (46.82%)\n"}
+,{"stream_name":"stdout","time":2710.102527,"data":"  [124.2M BP-ADAMW] st= 100 | t= 51.4s | PPL= 56.36 (28.36%)\n"}
+,{"stream_name":"stdout","time":2765.008284106,"data":"  [124.2M BP-ADAMW] st= 200 | t=102.6s | PPL= 27.53 (36.98%)\n"}
+,{"stream_name":"stdout","time":2845.380048405,"data":"  [124.2M BP-ADAMW] st= 350 | t=179.2s | PPL= 20.01 (41.22%)\n"}
+,{"stream_name":"stdout","time":2850.173720291,"data":"  [124.2M BP-ADAMW FINAL] st=350 | t=179.2s (511.99ms/st) | 2xT4=16,650 tok/s (1.62x) | VRAM0=8114MB | PPL=19.884 (41.38%)\n"}
+,{"stream_name":"stdout","time":2850.480181472,"data":"\n"}
+,{"stream_name":"stdout","time":2850.48329347,"data":"=== EXP 2C: 124.2M GPT-2 SMALL (T=512) VRAM \u0026 MAX-BATCH OOM BOUNDARY ON 15.6 GB T4 ===\n"}
+,{"stream_name":"stdout","time":2858.057358021,"data":"  [124.2M T=512 B= 8] 0-BP v0.8 Flash={'ok': True, 'vram_mb': 5114.3, 'ms': 725.9} | BP-AdamW+SDPA={'ok': True, 'vram_mb': 9115.4, 'ms': 416.5}\n"}
+,{"stream_name":"stdout","time":2867.104599309,"data":"  [124.2M T=512 B=12] 0-BP v0.8 Flash={'ok': True, 'vram_mb': 10194.4, 'ms': 1012.6} | BP-AdamW+SDPA={'ok': True, 'vram_mb': 11108.1, 'ms': 593.7}\n"}
+,{"stream_name":"stdout","time":2876.473015456,"data":"  [124.2M T=512 B=16] 0-BP v0.8 Flash={'ok': True, 'vram_mb': 10977.7, 'ms': 1285.7} | BP-AdamW+SDPA={'ok': False, 'error': 'CUDA out of memory. Tried to allocate 1.54 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.41 GiB is free. Inclu'}\n"}
+,{"stream_name":"stdout","time":2880.586678439,"data":"  [124.2M T=512 B=24] 0-BP v0.8 Flash={'ok': False, 'error': 'CUDA out of memory. Tried to allocate 72.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 38.81 MiB is free. Inc'} | BP-AdamW+SDPA={'ok': False, 'error': 'CUDA out of memory. Tried to allocate 36.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 18.81 MiB is free. Inc'}\n"}
+,{"stream_name":"stdout","time":2880.787587132,"data":"Saved full v0.8.0 Apex audit JSON -\u003e /kaggle/working/pwtp_v08_apex_kaggle_2xt4.json (33,325 bytes)\n"}
+,{"stream_name":"stdout","time":2882.910119764,"data":"Saved figure -\u003e /kaggle/working/pwtp_v08_apex_results.png\n"}
+,{"stream_name":"stderr","time":2889.143052948,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2889.143085554,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2889.317195835,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2889.317228561,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2890.125187421,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":2890.24348294,"data":"[NbConvertApp] Writing 1072173 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":2892.813610784,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2894.89485236,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":2894.894889253,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":2894.895521512,"data":"[NbConvertApp] Writing 1994131 bytes to __results__.html\n"}
+]

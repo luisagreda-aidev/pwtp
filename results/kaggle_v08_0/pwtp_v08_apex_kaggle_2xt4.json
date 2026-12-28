@@ -1,0 +1,1313 @@
+{
+  "version": "PWTP-LLM v0.8.0 Apex-GPU",
+  "hardware": [
+    {
+      "id": 0,
+      "name": "Tesla T4",
+      "vram_gb": 15.64,
+      "cc": "sm_75"
+    },
+    {
+      "id": 1,
+      "name": "Tesla T4",
+      "vram_gb": 15.64,
+      "cc": "sm_75"
+    }
+  ],
+  "preflight": {
+    "triton_status": {
+      "ce": {
+        "ok": true,
+        "loss_diff": 0.0,
+        "dlog_diff": 0.0
+      },
+      "swiglu": {
+        "ok": true,
+        "fwd_diff": 0.001953,
+        "cred_diff": 0.000488
+      },
+      "softmax": {
+        "ok": true,
+        "fwd_diff": 3.1e-05,
+        "cred_diff": 2e-06
+      },
+      "rmsnorm": {
+        "ok": true,
+        "fwd_diff": 0.001953,
+        "dx_diff": 0.001953
+      },
+      "rope": {
+        "ok": true,
+        "triton_vs_fp32": 0.001946,
+        "pt_fp16_vs_fp32": 0.00338,
+        "inv_vs_fp32": 0.001952
+      },
+      "adamw": {
+        "ok": true,
+        "p_diff": 1e-08,
+        "eager_ms": 7.45,
+        "triton_ms": 2.43,
+        "speedup": 3.07
+      },
+      "flash_attn": {
+        "ok": true,
+        "u_diff": 0.00098,
+        "dq_diff": 0.00024,
+        "dk_diff": 0.00024,
+        "dv_diff": 0.00098,
+        "t256_softmax_ms": 1.246,
+        "t256_flash_ms": 10.787,
+        "flash_faster_t256": false
+      }
+    },
+    "triton_flags": {
+      "ce": true,
+      "swiglu": true,
+      "softmax": true,
+      "rmsnorm": true,
+      "rope": true,
+      "adamw": true,
+      "flash_attn": true
+    },
+    "use_flash_t256": false,
+    "fwd_diff_v8": 4.76837158203125e-07,
+    "zero_autograd_verified": true
+  },
+  "exp0_gpu_micro_profiler": [
+    {
+      "label": "0-BP PWTP v0.7.0 Turbo (anchor)",
+      "ms_per_step": 207.87,
+      "tok_per_sec": 19704.9,
+      "peak_vram_mb": 1891.1,
+      "breakdown": {
+        "forward_ms": 13.96,
+        "ce_plus_credit_ms": 80.9,
+        "opt_3d_ms": 22.27,
+        "total_step_ms": 117.13
+      }
+    },
+    {
+      "label": "0-BP PWTP v0.8.0 Apex (Triton Softmax+pe4)",
+      "ms_per_step": 109.21,
+      "tok_per_sec": 37506.3,
+      "peak_vram_mb": 2115.5,
+      "breakdown": {
+        "forward_ms": 12.81,
+        "ce_plus_credit_ms": 71.81,
+        "opt_3d_ms": 19.41,
+        "total_step_ms": 104.03
+      }
+    },
+    {
+      "label": "0-BP PWTP v0.8.0 Apex (Triton Flash+pe4)",
+      "ms_per_step": 162.43,
+      "tok_per_sec": 25216.7,
+      "peak_vram_mb": 2040.7,
+      "breakdown": {
+        "forward_ms": 27.39,
+        "ce_plus_credit_ms": 114.35,
+        "opt_3d_ms": 17.69,
+        "total_step_ms": 159.43
+      }
+    },
+    {
+      "label": "Backprop AdamW-Fused + SDPA (fair fast)",
+      "ms_per_step": 137.39,
+      "tok_per_sec": 29813.7,
+      "peak_vram_mb": 3253.6,
+      "breakdown": null
+    },
+    {
+      "label": "Backprop Muon-5NS-Batched + SDPA (fair fast)",
+      "ms_per_step": 158.51,
+      "tok_per_sec": 25840.4,
+      "peak_vram_mb": 3201.0,
+      "breakdown": null
+    }
+  ],
+  "exp1_33m_3seed_120s": {
+    "seeds": [
+      42,
+      77,
+      113
+    ],
+    "wall_sec": 120.0,
+    "aggregate": {
+      "pwtp_v08": {
+        "arm": "0-BP PWTP-LLM v0.8.0 Apex",
+        "steps": {
+          "mean": 978.0,
+          "std": 1.732
+        },
+        "ms_per_step": {
+          "mean": 122.773,
+          "std": 0.246
+        },
+        "tok_per_sec": {
+          "mean": 33361.533,
+          "std": 67.106
+        },
+        "peak_vram_mb": {
+          "mean": 2128.4,
+          "std": 0.0
+        },
+        "final_ppl": {
+          "mean": 11.962,
+          "std": 0.051
+        },
+        "final_acc": {
+          "mean": 47.897,
+          "std": 0.125
+        },
+        "st500_ppl": {
+          "mean": 16.244,
+          "std": 0.091
+        },
+        "st500_acc": {
+          "mean": 43.85,
+          "std": 0.252
+        },
+        "cos_mean_end": {
+          "mean": 0.94,
+          "std": 0.0
+        },
+        "cos_lm_end": {
+          "mean": 0.944,
+          "std": 0.001
+        },
+        "cos_max_all_seeds": 0.9471
+      },
+      "muon_fast": {
+        "arm": "Backprop-Muon5NS(Batched+SDPA)+WC+LA",
+        "steps": {
+          "mean": 716.667,
+          "std": 1.528
+        },
+        "ms_per_step": {
+          "mean": 167.613,
+          "std": 0.395
+        },
+        "tok_per_sec": {
+          "mean": 24437.0,
+          "std": 57.117
+        },
+        "peak_vram_mb": {
+          "mean": 3458.1,
+          "std": 0.0
+        },
+        "final_ppl": {
+          "mean": 12.73,
+          "std": 0.13
+        },
+        "final_acc": {
+          "mean": 46.957,
+          "std": 0.144
+        },
+        "st500_ppl": {
+          "mean": 15.25,
+          "std": 0.137
+        },
+        "st500_acc": {
+          "mean": 44.64,
+          "std": 0.101
+        }
+      },
+      "adamw_fast": {
+        "arm": "Backprop-AdamW(Fused+SDPA)+WC+LA",
+        "steps": {
+          "mean": 815.333,
+          "std": 0.577
+        },
+        "ms_per_step": {
+          "mean": 147.31,
+          "std": 0.111
+        },
+        "tok_per_sec": {
+          "mean": 27805.567,
+          "std": 21.266
+        },
+        "peak_vram_mb": {
+          "mean": 3513.5,
+          "std": 0.0
+        },
+        "final_ppl": {
+          "mean": 14.74,
+          "std": 0.338
+        },
+        "final_acc": {
+          "mean": 45.19,
+          "std": 0.375
+        },
+        "st500_ppl": {
+          "mean": 18.569,
+          "std": 0.219
+        },
+        "st500_acc": {
+          "mean": 42.29,
+          "std": 0.149
+        }
+      }
+    },
+    "paired_stats": {
+      "v08_vs_adamw_fast_120s": {
+        "pwtp_wins_seeds": 3,
+        "block_bootstrap_ppl": {
+          "n_blocks": 96,
+          "delta_ppl": -2.7758,
+          "delta_ppl_ci95": [
+            -2.8695,
+            -2.685
+          ],
+          "delta_ppl_ucb95": -2.6981
+        },
+        "block_bootstrap_acc_pp": {
+          "n": 96,
+          "mean": 2.7069,
+          "ci95": [
+            2.57975,
+            2.83175
+          ],
+          "lcb95": 2.60114
+        }
+      },
+      "v08_vs_muon_fast_120s": {
+        "pwtp_wins_seeds": 3,
+        "block_bootstrap_ppl": {
+          "n_blocks": 96,
+          "delta_ppl": -0.7673,
+          "delta_ppl_ci95": [
+            -0.8216,
+            -0.7131
+          ],
+          "delta_ppl_ucb95": -0.7215
+        },
+        "block_bootstrap_acc_pp": {
+          "n": 96,
+          "mean": 0.93866,
+          "ci95": [
+            0.81958,
+            1.05666
+          ],
+          "lcb95": 0.8369
+        }
+      },
+      "v08_vs_adamw_fast_st500": {
+        "pwtp_wins_seeds": 3,
+        "block_bootstrap_ppl": {
+          "n_blocks": 96,
+          "delta_ppl": -2.3236,
+          "delta_ppl_ci95": [
+            -2.4004,
+            -2.2491
+          ],
+          "delta_ppl_ucb95": -2.2611
+        }
+      },
+      "v08_vs_muon_fast_st500": {
+        "pwtp_wins_seeds": 0,
+        "block_bootstrap_ppl": {
+          "n_blocks": 96,
+          "delta_ppl": 0.9947,
+          "delta_ppl_ci95": [
+            0.9454,
+            1.045
+          ],
+          "delta_ppl_ucb95": 1.0373
+        }
+      }
+    },
+    "seed42_v07_anchor": {
+      "seed": 42,
+      "arm": "0-BP PWTP-LLM v0.7.0 Turbo (anchor)",
+      "steps": 897,
+      "wall_s": 120.04,
+      "ms_per_step": 133.82,
+      "tok_per_sec": 30608.3,
+      "peak_vram_mb": 1901.8,
+      "credit_cosine": {
+        "blocks_mean": 0.8569,
+        "blocks_min": 0.8167,
+        "blocks_max": 0.9229,
+        "lm_head": 0.9532,
+        "all_max": 0.9532
+      },
+      "max_all_cos_observed": 0.9532,
+      "final_val": {
+        "loss": 2.57458,
+        "ppl": 13.126,
+        "acc": 46.47
+      },
+      "checkpoints": {
+        "100": {
+          "loss": 4.06562,
+          "ppl": 58.301,
+          "acc": 28.34,
+          "wall_s": 13.62,
+          "cos_mean": 0.887,
+          "cos_max": 0.9047,
+          "cos_lm": 0.8109
+        },
+        "250": {
+          "loss": 3.32766,
+          "ppl": 27.873,
+          "acc": 37.2,
+          "wall_s": 33.59,
+          "cos_mean": 0.8659,
+          "cos_max": 0.8993,
+          "cos_lm": 0.83
+        },
+        "500": {
+          "loss": 2.85237,
+          "ppl": 17.329,
+          "acc": 43.03,
+          "wall_s": 67.01,
+          "cos_mean": 0.856,
+          "cos_max": 0.9109,
+          "cos_lm": 0.9268
+        },
+        "750": {
+          "loss": 2.66222,
+          "ppl": 14.328,
+          "acc": 45.48,
+          "wall_s": 100.53,
+          "cos_mean": 0.8552,
+          "cos_max": 0.9186,
+          "cos_lm": 0.9473
+        }
+      }
+    },
+    "per_seed": {
+      "pwtp_v08": [
+        {
+          "seed": 42,
+          "arm": "0-BP PWTP-LLM v0.8.0 Apex",
+          "steps": 977,
+          "wall_s": 120.1,
+          "ms_per_step": 122.93,
+          "tok_per_sec": 33319.1,
+          "peak_vram_mb": 2128.4,
+          "credit_cosine": {
+            "blocks_mean": 0.9402,
+            "blocks_min": 0.9395,
+            "blocks_max": 0.9412,
+            "lm_head": 0.9438,
+            "all_max": 0.9438
+          },
+          "max_all_cos_observed": 0.9462,
+          "final_val": {
+            "loss": 2.48139,
+            "ppl": 11.958,
+            "acc": 47.84
+          },
+          "checkpoints": {
+            "100": {
+              "loss": 3.99881,
+              "ppl": 54.533,
+              "acc": 29.71,
+              "wall_s": 12.46,
+              "cos_mean": 0.9361,
+              "cos_max": 0.9418,
+              "cos_lm": 0.9355
+            },
+            "250": {
+              "loss": 3.26219,
+              "ppl": 26.107,
+              "acc": 37.95,
+              "wall_s": 31.06,
+              "cos_mean": 0.9368,
+              "cos_max": 0.9395,
+              "cos_lm": 0.9403
+            },
+            "500": {
+              "loss": 2.78452,
+              "ppl": 16.192,
+              "acc": 44.01,
+              "wall_s": 61.98,
+              "cos_mean": 0.9377,
+              "cos_max": 0.9395,
+              "cos_lm": 0.9462
+            },
+            "750": {
+              "loss": 2.59972,
+              "ppl": 13.46,
+              "acc": 46.38,
+              "wall_s": 92.59,
+              "cos_mean": 0.9401,
+              "cos_max": 0.9408,
+              "cos_lm": 0.9431
+            }
+          }
+        },
+        {
+          "seed": 77,
+          "arm": "0-BP PWTP-LLM v0.8.0 Apex",
+          "steps": 977,
+          "wall_s": 120.08,
+          "ms_per_step": 122.9,
+          "tok_per_sec": 33326.6,
+          "peak_vram_mb": 2128.4,
+          "credit_cosine": {
+            "blocks_mean": 0.9403,
+            "blocks_min": 0.9396,
+            "blocks_max": 0.9414,
+            "lm_head": 0.9437,
+            "all_max": 0.9437
+          },
+          "max_all_cos_observed": 0.9471,
+          "final_val": {
+            "loss": 2.48617,
+            "ppl": 12.015,
+            "acc": 47.81
+          },
+          "checkpoints": {
+            "100": {
+              "loss": 3.99306,
+              "ppl": 54.221,
+              "acc": 29.78,
+              "wall_s": 12.44,
+              "cos_mean": 0.9356,
+              "cos_max": 0.9395,
+              "cos_lm": 0.9339
+            },
+            "250": {
+              "loss": 3.25494,
+              "ppl": 25.918,
+              "acc": 38.19,
+              "wall_s": 31.29,
+              "cos_mean": 0.9369,
+              "cos_max": 0.9392,
+              "cos_lm": 0.9394
+            },
+            "500": {
+              "loss": 2.79414,
+              "ppl": 16.349,
+              "acc": 43.56,
+              "wall_s": 62.08,
+              "cos_mean": 0.9376,
+              "cos_max": 0.9396,
+              "cos_lm": 0.9421
+            },
+            "750": {
+              "loss": 2.6132,
+              "ppl": 13.643,
+              "acc": 45.88,
+              "wall_s": 92.55,
+              "cos_mean": 0.9401,
+              "cos_max": 0.9408,
+              "cos_lm": 0.9471
+            }
+          }
+        },
+        {
+          "seed": 113,
+          "arm": "0-BP PWTP-LLM v0.8.0 Apex",
+          "steps": 980,
+          "wall_s": 120.04,
+          "ms_per_step": 122.49,
+          "tok_per_sec": 33438.9,
+          "peak_vram_mb": 2128.4,
+          "credit_cosine": {
+            "blocks_mean": 0.9402,
+            "blocks_min": 0.9395,
+            "blocks_max": 0.9412,
+            "lm_head": 0.9448,
+            "all_max": 0.9448
+          },
+          "max_all_cos_observed": 0.9448,
+          "final_val": {
+            "loss": 2.47759,
+            "ppl": 11.913,
+            "acc": 48.04
+          },
+          "checkpoints": {
+            "100": {
+              "loss": 3.98114,
+              "ppl": 53.578,
+              "acc": 29.87,
+              "wall_s": 12.6,
+              "cos_mean": 0.9364,
+              "cos_max": 0.9422,
+              "cos_lm": 0.9358
+            },
+            "250": {
+              "loss": 3.23293,
+              "ppl": 25.354,
+              "acc": 38.27,
+              "wall_s": 31.24,
+              "cos_mean": 0.9367,
+              "cos_max": 0.9392,
+              "cos_lm": 0.9399
+            },
+            "500": {
+              "loss": 2.78451,
+              "ppl": 16.192,
+              "acc": 43.98,
+              "wall_s": 61.62,
+              "cos_mean": 0.9374,
+              "cos_max": 0.9394,
+              "cos_lm": 0.939
+            },
+            "750": {
+              "loss": 2.61142,
+              "ppl": 13.618,
+              "acc": 46.08,
+              "wall_s": 92.13,
+              "cos_mean": 0.94,
+              "cos_max": 0.9408,
+              "cos_lm": 0.944
+            }
+          }
+        }
+      ],
+      "muon_fast": [
+        {
+          "seed": 42,
+          "arm": "Backprop-Muon5NS(Batched+SDPA)+WC+LA",
+          "steps": 718,
+          "wall_s": 120.11,
+          "ms_per_step": 167.28,
+          "tok_per_sec": 24485.4,
+          "peak_vram_mb": 3458.1,
+          "final_val": {
+            "loss": 2.54487,
+            "ppl": 12.742,
+            "acc": 46.9
+          },
+          "checkpoints": {
+            "100": {
+              "loss": 3.91734,
+              "ppl": 50.267,
+              "acc": 30.78,
+              "wall_s": 17.05
+            },
+            "250": {
+              "loss": 3.16801,
+              "ppl": 23.76,
+              "acc": 39.05,
+              "wall_s": 42.29
+            },
+            "500": {
+              "loss": 2.71579,
+              "ppl": 15.117,
+              "acc": 44.73,
+              "wall_s": 83.92
+            }
+          }
+        },
+        {
+          "seed": 77,
+          "arm": "Backprop-Muon5NS(Batched+SDPA)+WC+LA",
+          "steps": 715,
+          "wall_s": 120.15,
+          "ms_per_step": 168.05,
+          "tok_per_sec": 24374.0,
+          "peak_vram_mb": 3458.1,
+          "final_val": {
+            "loss": 2.53321,
+            "ppl": 12.594,
+            "acc": 47.12
+          },
+          "checkpoints": {
+            "100": {
+              "loss": 3.91095,
+              "ppl": 49.947,
+              "acc": 30.38,
+              "wall_s": 16.96
+            },
+            "250": {
+              "loss": 3.16933,
+              "ppl": 23.792,
+              "acc": 39.24,
+              "wall_s": 42.25
+            },
+            "500": {
+              "loss": 2.72405,
+              "ppl": 15.242,
+              "acc": 44.66,
+              "wall_s": 84.24
+            }
+          }
+        },
+        {
+          "seed": 113,
+          "arm": "Backprop-Muon5NS(Batched+SDPA)+WC+LA",
+          "steps": 717,
+          "wall_s": 120.11,
+          "ms_per_step": 167.51,
+          "tok_per_sec": 24451.6,
+          "peak_vram_mb": 3458.1,
+          "final_val": {
+            "loss": 2.55358,
+            "ppl": 12.853,
+            "acc": 46.85
+          },
+          "checkpoints": {
+            "100": {
+              "loss": 3.90324,
+              "ppl": 49.563,
+              "acc": 30.7,
+              "wall_s": 16.83
+            },
+            "250": {
+              "loss": 3.16339,
+              "ppl": 23.651,
+              "acc": 39.25,
+              "wall_s": 41.91
+            },
+            "500": {
+              "loss": 2.73377,
+              "ppl": 15.391,
+              "acc": 44.53,
+              "wall_s": 83.55
+            }
+          }
+        }
+      ],
+      "adamw_fast": [
+        {
+          "seed": 42,
+          "arm": "Backprop-AdamW(Fused+SDPA)+WC+LA",
+          "steps": 816,
+          "wall_s": 120.11,
+          "ms_per_step": 147.19,
+          "tok_per_sec": 27828.2,
+          "peak_vram_mb": 3513.5,
+          "final_val": {
+            "loss": 2.66397,
+            "ppl": 14.353,
+            "acc": 45.61
+          },
+          "checkpoints": {
+            "100": {
+              "loss": 4.03142,
+              "ppl": 56.341,
+              "acc": 29.98,
+              "wall_s": 14.26
+            },
+            "250": {
+              "loss": 3.36132,
+              "ppl": 28.827,
+              "acc": 36.99,
+              "wall_s": 36.75
+            },
+            "500": {
+              "loss": 2.90847,
+              "ppl": 18.329,
+              "acc": 42.46,
+              "wall_s": 73.95
+            },
+            "750": {
+              "loss": 2.71981,
+              "ppl": 15.177,
+              "acc": 44.75,
+              "wall_s": 110.32
+            }
+          }
+        },
+        {
+          "seed": 77,
+          "arm": "Backprop-AdamW(Fused+SDPA)+WC+LA",
+          "steps": 815,
+          "wall_s": 120.14,
+          "ms_per_step": 147.41,
+          "tok_per_sec": 27786.0,
+          "peak_vram_mb": 3513.5,
+          "final_val": {
+            "loss": 2.70057,
+            "ppl": 14.888,
+            "acc": 44.89
+          },
+          "checkpoints": {
+            "100": {
+              "loss": 4.00253,
+              "ppl": 54.736,
+              "acc": 30.12,
+              "wall_s": 14.75
+            },
+            "250": {
+              "loss": 3.35105,
+              "ppl": 28.533,
+              "acc": 37.28,
+              "wall_s": 36.88
+            },
+            "500": {
+              "loss": 2.92414,
+              "ppl": 18.618,
+              "acc": 42.23,
+              "wall_s": 73.66
+            },
+            "750": {
+              "loss": 2.73539,
+              "ppl": 15.416,
+              "acc": 44.58,
+              "wall_s": 110.54
+            }
+          }
+        },
+        {
+          "seed": 113,
+          "arm": "Backprop-AdamW(Fused+SDPA)+WC+LA",
+          "steps": 815,
+          "wall_s": 120.07,
+          "ms_per_step": 147.33,
+          "tok_per_sec": 27802.5,
+          "peak_vram_mb": 3513.5,
+          "final_val": {
+            "loss": 2.70667,
+            "ppl": 14.979,
+            "acc": 45.07
+          },
+          "checkpoints": {
+            "100": {
+              "loss": 4.06363,
+              "ppl": 58.185,
+              "acc": 29.44,
+              "wall_s": 14.77
+            },
+            "250": {
+              "loss": 3.36923,
+              "ppl": 29.056,
+              "acc": 37.0,
+              "wall_s": 36.82
+            },
+            "500": {
+              "loss": 2.93166,
+              "ppl": 18.759,
+              "acc": 42.18,
+              "wall_s": 73.61
+            },
+            "750": {
+              "loss": 2.74397,
+              "ppl": 15.549,
+              "acc": 44.62,
+              "wall_s": 110.52
+            }
+          }
+        }
+      ]
+    }
+  },
+  "exp2a_64m_2xt4_240s_wallclock": {
+    "config": {
+      "vocab_size": 50257,
+      "seq_len": 256,
+      "d_model": 512,
+      "n_heads": 8,
+      "n_kv_heads": 8,
+      "d_ff": 1408,
+      "n_layers": 12,
+      "rope_theta": 10000.0,
+      "rmsnorm_eps": 1e-06,
+      "tie_embeddings": true,
+      "group_size": 128
+    },
+    "arms": {
+      "pwtp_v08": {
+        "arm": "0-BP PWTP-LLM v0.8.0 Apex (2x T4)",
+        "params": 64279552,
+        "steps": 953,
+        "tokens": 7806976,
+        "train_wall_s": 240.18,
+        "ms_per_step": 252.03,
+        "tok_per_sec_1gpu": 17025.8,
+        "tok_per_sec_2gpu": 32694.9,
+        "gpu_scaling_x": 1.92,
+        "peak_vram": {
+          "gpu0_mb": 3520.8,
+          "gpu1_mb": 3460.1
+        },
+        "final_val": {
+          "loss": 2.21077,
+          "ppl": 9.123,
+          "acc": 50.99
+        },
+        "credit_cosine_end": {
+          "blocks_mean": 0.9402,
+          "blocks_min": 0.9397,
+          "blocks_max": 0.9411,
+          "lm_head": 0.945,
+          "all_max": 0.945
+        },
+        "max_all_cos_observed": 0.9467,
+        "cos_cap_0975_passed": true,
+        "history": [
+          {
+            "step": 100,
+            "tokens": 819200,
+            "elapsed_s": 25.7,
+            "loss": 3.79295,
+            "ppl": 44.387,
+            "acc": 30.97,
+            "cos_mean": 0.9361,
+            "cos_lm": 0.9386,
+            "cos_max": 0.9467
+          },
+          {
+            "step": 250,
+            "tokens": 2048000,
+            "elapsed_s": 63.9,
+            "loss": 2.90784,
+            "ppl": 18.317,
+            "acc": 41.7,
+            "cos_mean": 0.9362,
+            "cos_lm": 0.9416,
+            "cos_max": 0.9416
+          },
+          {
+            "step": 500,
+            "tokens": 4096000,
+            "elapsed_s": 126.5,
+            "loss": 2.48015,
+            "ppl": 11.943,
+            "acc": 47.18,
+            "cos_mean": 0.9375,
+            "cos_lm": 0.9432,
+            "cos_max": 0.9432
+          },
+          {
+            "step": 750,
+            "tokens": 6144000,
+            "elapsed_s": 189.4,
+            "loss": 2.29097,
+            "ppl": 9.885,
+            "acc": 49.78,
+            "cos_mean": 0.9402,
+            "cos_lm": 0.9409,
+            "cos_max": 0.9409
+          }
+        ],
+        "samples": []
+      },
+      "muon_fast": {
+        "arm": "Backprop-Muon5NS(Batched+SDPA) (2x T4)",
+        "params": 64279552,
+        "steps": 705,
+        "tokens": 5775360,
+        "train_wall_s": 240.08,
+        "ms_per_step": 340.54,
+        "tok_per_sec_1gpu": 13451.8,
+        "tok_per_sec_2gpu": 24214.2,
+        "gpu_scaling_x": 1.8,
+        "peak_vram": {
+          "gpu0_mb": 4868.6,
+          "gpu1_mb": 3773.2
+        },
+        "final_val": {
+          "loss": 2.25464,
+          "ppl": 9.532,
+          "acc": 50.33
+        },
+        "history": [
+          {
+            "step": 100,
+            "tokens": 819200,
+            "elapsed_s": 34.2,
+            "loss": 3.67959,
+            "ppl": 39.63,
+            "acc": 32.52
+          },
+          {
+            "step": 250,
+            "tokens": 2048000,
+            "elapsed_s": 85.2,
+            "loss": 2.80613,
+            "ppl": 16.546,
+            "acc": 43.17
+          },
+          {
+            "step": 500,
+            "tokens": 4096000,
+            "elapsed_s": 170.1,
+            "loss": 2.4061,
+            "ppl": 11.091,
+            "acc": 48.23
+          }
+        ]
+      },
+      "adamw_fast": {
+        "arm": "Backprop-AdamW(Fused+SDPA) (2x T4)",
+        "params": 64279552,
+        "steps": 799,
+        "tokens": 6545408,
+        "train_wall_s": 240.08,
+        "ms_per_step": 300.47,
+        "tok_per_sec_1gpu": 16988.7,
+        "tok_per_sec_2gpu": 27701.6,
+        "gpu_scaling_x": 1.63,
+        "peak_vram": {
+          "gpu0_mb": 5521.6,
+          "gpu1_mb": 3773.2
+        },
+        "final_val": {
+          "loss": 2.38373,
+          "ppl": 10.845,
+          "acc": 48.8
+        },
+        "history": [
+          {
+            "step": 100,
+            "tokens": 819200,
+            "elapsed_s": 30.1,
+            "loss": 3.83196,
+            "ppl": 46.153,
+            "acc": 30.88
+          },
+          {
+            "step": 250,
+            "tokens": 2048000,
+            "elapsed_s": 75.2,
+            "loss": 3.05654,
+            "ppl": 21.254,
+            "acc": 40.19
+          },
+          {
+            "step": 500,
+            "tokens": 4096000,
+            "elapsed_s": 150.2,
+            "loss": 2.63937,
+            "ppl": 14.004,
+            "acc": 45.2
+          },
+          {
+            "step": 750,
+            "tokens": 6144000,
+            "elapsed_s": 225.3,
+            "loss": 2.4178,
+            "ppl": 11.221,
+            "acc": 48.35
+          }
+        ]
+      }
+    },
+    "paired_stats": {
+      "v08_vs_muon_fast": {
+        "block_bootstrap_ppl": {
+          "n_blocks": 32,
+          "delta_ppl": -0.4091,
+          "delta_ppl_ci95": [
+            -0.4801,
+            -0.3433
+          ],
+          "delta_ppl_ucb95": -0.3532
+        },
+        "block_bootstrap_acc_pp": {
+          "n": 32,
+          "mean": 0.66616,
+          "ci95": [
+            0.47159,
+            0.86456
+          ],
+          "lcb95": 0.50056
+        }
+      },
+      "v08_vs_adamw_fast": {
+        "block_bootstrap_ppl": {
+          "n_blocks": 32,
+          "delta_ppl": -1.7225,
+          "delta_ppl_ci95": [
+            -1.8105,
+            -1.6383
+          ],
+          "delta_ppl_ucb95": -1.6508
+        },
+        "block_bootstrap_acc_pp": {
+          "n": 32,
+          "mean": 2.19806,
+          "ci95": [
+            1.98911,
+            2.40781
+          ],
+          "lcb95": 2.01899
+        }
+      }
+    }
+  },
+  "exp2b_124m_gpt2small_2xt4": {
+    "config": {
+      "vocab_size": 50257,
+      "seq_len": 256,
+      "d_model": 768,
+      "n_heads": 12,
+      "n_kv_heads": 12,
+      "d_ff": 2048,
+      "n_layers": 12,
+      "rope_theta": 10000.0,
+      "rmsnorm_eps": 1e-06,
+      "tie_embeddings": true,
+      "group_size": 128
+    },
+    "arms": {
+      "pwtp_v08": {
+        "arm": "0-BP PWTP-LLM v0.8.0 Apex (2x T4)",
+        "params": 123551232,
+        "steps": 350,
+        "tokens": 2867200,
+        "train_wall_s": 172.35,
+        "ms_per_step": 492.44,
+        "tok_per_sec_1gpu": 8889.2,
+        "tok_per_sec_2gpu": 16725.5,
+        "gpu_scaling_x": 1.88,
+        "peak_vram": {
+          "gpu0_mb": 5591.7,
+          "gpu1_mb": 5531.4
+        },
+        "final_val": {
+          "loss": 2.69169,
+          "ppl": 14.757,
+          "acc": 44.84
+        },
+        "credit_cosine_end": {
+          "blocks_mean": 0.9379,
+          "blocks_min": 0.9332,
+          "blocks_max": 0.9407,
+          "lm_head": 0.9432,
+          "all_max": 0.9432
+        },
+        "max_all_cos_observed": 0.9477,
+        "cos_cap_0975_passed": true,
+        "history": [
+          {
+            "step": 100,
+            "tokens": 819200,
+            "elapsed_s": 49.8,
+            "loss": 3.62766,
+            "ppl": 37.625,
+            "acc": 33.11,
+            "cos_mean": 0.9338,
+            "cos_lm": 0.9417,
+            "cos_max": 0.9477
+          },
+          {
+            "step": 200,
+            "tokens": 1638400,
+            "elapsed_s": 98.9,
+            "loss": 2.99311,
+            "ppl": 19.948,
+            "acc": 41.0,
+            "cos_mean": 0.9354,
+            "cos_lm": 0.9423,
+            "cos_max": 0.9423
+          },
+          {
+            "step": 350,
+            "tokens": 2867200,
+            "elapsed_s": 172.4,
+            "loss": 2.69696,
+            "ppl": 14.834,
+            "acc": 44.69,
+            "cos_mean": 0.9379,
+            "cos_lm": 0.9432,
+            "cos_max": 0.9432
+          }
+        ],
+        "samples": [
+          {
+            "prompt": "Once upon a time, a little girl named Lily found a",
+            "generated": "Once upon a time, a little girl named Lily found a red dress. She loved to play with her toys and draw pictures. One day, she decided to read a new friend to her friend, Lily. Her friend, Max, came over to see what was happening. They played and had so much fun.\n\nAfter the next day, Lily's friend came over to play. She said, \"Hello, Mr. Brown! This is your family"
+          },
+          {
+            "prompt": "One sunny morning, the small dog ran to the park and",
+            "generated": "One sunny morning, the small dog ran to the park and the girl felt happy. She knew she had gone home.\n\nThe girl was so proud that she had gone to take home. She knew that the dog would always be there to help her.<|endoftext|>Once upon a time, there was a little girl named Sarah. She was a very curious little girl. She liked to play with her dolls, and she had fun. One day she was playing"
+          },
+          {
+            "prompt": "Tim wanted to build a big castle with his blocks, so he",
+            "generated": "Tim wanted to build a big castle with his blocks, so he went to the park with his mom. The ball was a good day, and Timmy was happy to have a new teddy bear.<|endoftext|>Once upon a time, there was a little girl named Lily. She loved to draw pictures with her crayon. One day, she went to a park with her mommy. The dog was not pretty, but Lily felt sad. She wanted to"
+          }
+        ]
+      },
+      "muon_fast": {
+        "arm": "Backprop-Muon5NS(Batched+SDPA) (2x T4)",
+        "params": 123551232,
+        "steps": 350,
+        "tokens": 2867200,
+        "train_wall_s": 227.27,
+        "ms_per_step": 649.36,
+        "tok_per_sec_1gpu": 7420.7,
+        "tok_per_sec_2gpu": 12657.2,
+        "gpu_scaling_x": 1.71,
+        "peak_vram": {
+          "gpu0_mb": 6848.6,
+          "gpu1_mb": 4771.3
+        },
+        "final_val": {
+          "loss": 2.5587,
+          "ppl": 12.919,
+          "acc": 46.82
+        },
+        "history": [
+          {
+            "step": 100,
+            "tokens": 819200,
+            "elapsed_s": 65.5,
+            "loss": 3.4976,
+            "ppl": 33.036,
+            "acc": 34.59
+          },
+          {
+            "step": 200,
+            "tokens": 1638400,
+            "elapsed_s": 130.3,
+            "loss": 2.85179,
+            "ppl": 17.319,
+            "acc": 42.75
+          },
+          {
+            "step": 350,
+            "tokens": 2867200,
+            "elapsed_s": 227.3,
+            "loss": 2.56371,
+            "ppl": 12.984,
+            "acc": 46.68
+          }
+        ]
+      },
+      "adamw_fast": {
+        "arm": "Backprop-AdamW(Fused+SDPA) (2x T4)",
+        "params": 123551232,
+        "steps": 350,
+        "tokens": 2867200,
+        "train_wall_s": 179.2,
+        "ms_per_step": 511.99,
+        "tok_per_sec_1gpu": 10254.0,
+        "tok_per_sec_2gpu": 16650.0,
+        "gpu_scaling_x": 1.62,
+        "peak_vram": {
+          "gpu0_mb": 8114.5,
+          "gpu1_mb": 4771.3
+        },
+        "final_val": {
+          "loss": 2.98993,
+          "ppl": 19.884,
+          "acc": 41.38
+        },
+        "history": [
+          {
+            "step": 100,
+            "tokens": 819200,
+            "elapsed_s": 51.4,
+            "loss": 4.03177,
+            "ppl": 56.361,
+            "acc": 28.36
+          },
+          {
+            "step": 200,
+            "tokens": 1638400,
+            "elapsed_s": 102.6,
+            "loss": 3.31527,
+            "ppl": 27.53,
+            "acc": 36.98
+          },
+          {
+            "step": 350,
+            "tokens": 2867200,
+            "elapsed_s": 179.2,
+            "loss": 2.99609,
+            "ppl": 20.007,
+            "acc": 41.22
+          }
+        ]
+      }
+    },
+    "paired_stats": {
+      "v08_vs_muon_fast": {
+        "block_bootstrap_ppl": {
+          "n_blocks": 32,
+          "delta_ppl": 1.8376,
+          "delta_ppl_ci95": [
+            1.7625,
+            1.9156
+          ],
+          "delta_ppl_ucb95": 1.9033
+        },
+        "block_bootstrap_acc_pp": {
+          "n": 32,
+          "mean": -1.97434,
+          "ci95": [
+            -2.162,
+            -1.79727
+          ],
+          "lcb95": -2.13003
+        }
+      },
+      "v08_vs_adamw_fast": {
+        "block_bootstrap_ppl": {
+          "n_blocks": 32,
+          "delta_ppl": -5.1277,
+          "delta_ppl_ci95": [
+            -5.3285,
+            -4.9312
+          ],
+          "delta_ppl_ucb95": -4.9638
+        },
+        "block_bootstrap_acc_pp": {
+          "n": 32,
+          "mean": 3.46544,
+          "ci95": [
+            3.23884,
+            3.69659
+          ],
+          "lcb95": 3.27478
+        }
+      }
+    }
+  },
+  "exp2c_124m_t512_vram_oom_boundary": [
+    {
+      "batch_size": 8,
+      "seq_len": 512,
+      "tokens_per_step": 4096,
+      "pwtp_v08_flash": {
+        "ok": true,
+        "vram_mb": 5114.3,
+        "ms": 725.9
+      },
+      "bp_adamw_sdpa": {
+        "ok": true,
+        "vram_mb": 9115.4,
+        "ms": 416.5
+      }
+    },
+    {
+      "batch_size": 12,
+      "seq_len": 512,
+      "tokens_per_step": 6144,
+      "pwtp_v08_flash": {
+        "ok": true,
+        "vram_mb": 10194.4,
+        "ms": 1012.6
+      },
+      "bp_adamw_sdpa": {
+        "ok": true,
+        "vram_mb": 11108.1,
+        "ms": 593.7
+      }
+    },
+    {
+      "batch_size": 16,
+      "seq_len": 512,
+      "tokens_per_step": 8192,
+      "pwtp_v08_flash": {
+        "ok": true,
+        "vram_mb": 10977.7,
+        "ms": 1285.7
+      },
+      "bp_adamw_sdpa": {
+        "ok": false,
+        "error": "CUDA out of memory. Tried to allocate 1.54 GiB. GPU 0 has a total capacity of 14.56 GiB of which 1.41 GiB is free. Inclu"
+      }
+    },
+    {
+      "batch_size": 24,
+      "seq_len": 512,
+      "tokens_per_step": 12288,
+      "pwtp_v08_flash": {
+        "ok": false,
+        "error": "CUDA out of memory. Tried to allocate 72.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 38.81 MiB is free. Inc"
+      },
+      "bp_adamw_sdpa": {
+        "ok": false,
+        "error": "CUDA out of memory. Tried to allocate 36.00 MiB. GPU 0 has a total capacity of 14.56 GiB of which 18.81 MiB is free. Inc"
+      }
+    }
+  ]
+}
