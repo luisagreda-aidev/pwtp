@@ -1,0 +1,126 @@
+[{"stream_name":"stderr","time":7.681252421,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.681302063,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.6813063459999995,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.681308907,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.237116757,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.237147527,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.237152416,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.237156539,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":14.751442114,"data":"Python: 3.13.16 | PyTorch: 2.11.0+cu130 | CUDA: 13.0\n"}
+,{"stream_name":"stdout","time":14.751497781,"data":"Detected GPUs: 2\n"}
+,{"stream_name":"stdout","time":14.953982032999999,"data":"  GPU 0: Tesla T4 | 15.64 GB VRAM | sm_75\n"}
+,{"stream_name":"stdout","time":14.954004652,"data":"  GPU 1: Tesla T4 | 15.64 GB VRAM | sm_75\n"}
+,{"stream_name":"stdout","time":14.954008804,"data":"  Package `tiktoken`: already installed\n"}
+,{"stream_name":"stdout","time":17.847440311,"data":"  Package `datasets`: already installed\n"}
+,{"stream_name":"stdout","time":17.847464215,"data":"Environment ready!\n"}
+,{"stream_name":"stdout","time":19.420878037,"data":"[PREFLIGHT PASS] fwd_diff=4.77e-07 (\u003c1e-5) | 0-autograd=True | batched_3ns_diff=1.22e-04 | 64M_init blocks_max=0.9486 (\u003c0.960)\n"}
+,{"stream_name":"stderr","time":20.62636068,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":20.626388922,"data":"\n"}
+,{"stream_name":"stderr","time":20.626392794,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":20.654627818,"data":"GPT-2 BPE tokenizer ready | vocab_size=50257\n"}
+,{"stream_name":"stdout","time":20.654648021,"data":"Loading Domain A (TinyStories real English narratives)...\n"}
+,{"stream_name":"stdout","time":44.764930812,"data":"Domain A ready in 24.2s | train=6,000,000 tok | val=284,645 tok\n"}
+,{"stream_name":"stdout","time":44.764961231,"data":"Loading Domain B (WikiText-2 encyclopedic English for Continual Adaptation)...\n"}
+,{"stream_name":"stdout","time":47.882969836,"data":"Domain B ready in 3.2s | train=2,000,000 tok | val=200,000 tok\n"}
+,{"stream_name":"stdout","time":48.315819063,"data":"=== EXP 1 (3-SEED 33.5M GPU PARITY, 120.0s/arm) + EXP 3 (3-SEED 5-ARM CONTINUAL LLM) ===\n"}
+,{"stream_name":"stdout","time":48.315851541,"data":"\n"}
+,{"stream_name":"stdout","time":48.315855983,"data":"--- SEED 42 ---\n"}
+,{"stream_name":"stdout","time":183.088888795,"data":"  [seed=42 | ADAMW] st=730 | 164.47 ms/st | VRAM=3793MB | st500=18.35 | 120s=15.84 (44.71%)\n"}
+,{"stream_name":"stdout","time":312.900099093,"data":"  [seed=42 | MUON ] st=599 | 200.6 ms/st | VRAM=3736MB | st500=14.855 | 120s=13.716 (46.22%)\n"}
+,{"stream_name":"stdout","time":442.014108848,"data":"  [seed=42 | PWTP ] st=545 | 220.4 ms/st | VRAM=2561MB | st500=17.044 | 120s=16.457 (43.81%) | cos_mean=0.8640 cos_max=0.9139\n"}
+,{"stream_name":"stdout","time":613.111219848,"data":"  [EXP 3 seed=42] Forg(+PPL_A) / DomB_PPL:\n"}
+,{"stream_name":"stdout","time":613.111263389,"data":"    bp_adamw_std             | DomA: 15.91 -\u003e 3065.26 (+3049.35, acc= 6.02%) | DomB: 713.32 (17.33%)\n"}
+,{"stream_name":"stdout","time":613.111276083,"data":"    bp_adamw_damped          | DomA: 15.91 -\u003e  266.23 ( +250.32, acc=17.29%) | DomB: 485.28 (20.78%)\n"}
+,{"stream_name":"stdout","time":613.111279823,"data":"    bp_adamw_damped_qcons    | DomA: 15.91 -\u003e  173.41 ( +157.50, acc=19.88%) | DomB: 483.81 (20.80%)\n"}
+,{"stream_name":"stdout","time":613.111283326,"data":"    pwtp_damped_no_qcons     | DomA: 16.53 -\u003e  103.79 (  +87.26, acc=23.09%) | DomB: 596.40 (19.15%)\n"}
+,{"stream_name":"stdout","time":613.111286591,"data":"    pwtp_damped_qcons        | DomA: 16.53 -\u003e   60.83 (  +44.31, acc=27.70%) | DomB: 626.87 (18.64%)\n"}
+,{"stream_name":"stdout","time":613.111289993,"data":"\n"}
+,{"stream_name":"stdout","time":613.111292997,"data":"--- SEED 77 ---\n"}
+,{"stream_name":"stdout","time":742.857358819,"data":"  [seed=77 | ADAMW] st=724 | 165.95 ms/st | VRAM=3793MB | st500=18.558 | 120s=16.063 (44.38%)\n"}
+,{"stream_name":"stdout","time":872.380206573,"data":"  [seed=77 | MUON ] st=600 | 200.0 ms/st | VRAM=3736MB | st500=14.908 | 120s=13.598 (46.36%)\n"}
+,{"stream_name":"stdout","time":1001.498485455,"data":"  [seed=77 | PWTP ] st=544 | 220.77 ms/st | VRAM=2559MB | st500=17.162 | 120s=16.654 (43.51%) | cos_mean=0.8619 cos_max=0.9111\n"}
+,{"stream_name":"stdout","time":1172.282894236,"data":"  [EXP 3 seed=77] Forg(+PPL_A) / DomB_PPL:\n"}
+,{"stream_name":"stdout","time":1172.282932689,"data":"    bp_adamw_std             | DomA: 16.16 -\u003e 1301.22 (+1285.07, acc= 7.46%) | DomB: 620.61 (18.00%)\n"}
+,{"stream_name":"stdout","time":1172.282939293,"data":"    bp_adamw_damped          | DomA: 16.16 -\u003e  306.23 ( +290.07, acc=15.77%) | DomB: 491.08 (20.71%)\n"}
+,{"stream_name":"stdout","time":1172.282944344,"data":"    bp_adamw_damped_qcons    | DomA: 16.16 -\u003e  170.63 ( +154.47, acc=19.23%) | DomB: 489.55 (20.71%)\n"}
+,{"stream_name":"stdout","time":1172.282949386,"data":"    pwtp_damped_no_qcons     | DomA: 16.78 -\u003e  111.24 (  +94.46, acc=22.65%) | DomB: 598.59 (19.14%)\n"}
+,{"stream_name":"stdout","time":1172.282954207,"data":"    pwtp_damped_qcons        | DomA: 16.78 -\u003e   65.23 (  +48.45, acc=27.08%) | DomB: 631.85 (18.54%)\n"}
+,{"stream_name":"stdout","time":1172.282958835,"data":"\n"}
+,{"stream_name":"stdout","time":1172.282963156,"data":"--- SEED 113 ---\n"}
+,{"stream_name":"stdout","time":1301.9373596,"data":"  [seed=113 | ADAMW] st=724 | 165.91 ms/st | VRAM=3793MB | st500=18.478 | 120s=16.043 (44.49%)\n"}
+,{"stream_name":"stdout","time":1431.619306012,"data":"  [seed=113 | MUON ] st=602 | 199.64 ms/st | VRAM=3736MB | st500=15.077 | 120s=13.783 (46.31%)\n"}
+,{"stream_name":"stdout","time":1560.778217871,"data":"  [seed=113 | PWTP ] st=545 | 220.46 ms/st | VRAM=2559MB | st500=17.105 | 120s=16.468 (43.88%) | cos_mean=0.8655 cos_max=0.9157\n"}
+,{"stream_name":"stdout","time":1731.466299594,"data":"  [EXP 3 seed=113] Forg(+PPL_A) / DomB_PPL:\n"}
+,{"stream_name":"stdout","time":1731.466333104,"data":"    bp_adamw_std             | DomA: 16.14 -\u003e 2254.74 (+2238.60, acc= 5.53%) | DomB: 685.82 (17.16%)\n"}
+,{"stream_name":"stdout","time":1731.46633768,"data":"    bp_adamw_damped          | DomA: 16.14 -\u003e  290.40 ( +274.25, acc=15.71%) | DomB: 500.12 (20.41%)\n"}
+,{"stream_name":"stdout","time":1731.466340898,"data":"    bp_adamw_damped_qcons    | DomA: 16.14 -\u003e  176.53 ( +160.39, acc=20.13%) | DomB: 486.45 (20.53%)\n"}
+,{"stream_name":"stdout","time":1731.466344187,"data":"    pwtp_damped_no_qcons     | DomA: 16.54 -\u003e   86.94 (  +70.40, acc=23.66%) | DomB: 593.73 (18.97%)\n"}
+,{"stream_name":"stdout","time":1731.466355047,"data":"    pwtp_damped_qcons        | DomA: 16.54 -\u003e   51.10 (  +34.57, acc=28.89%) | DomB: 623.62 (18.55%)\n"}
+,{"stream_name":"stdout","time":1731.466357617,"data":"\n"}
+,{"stream_name":"stdout","time":1731.466359859,"data":"--- COMPACT GPU lam_gn NON-BP SEPARATION SWEEP (33.5M, 200 steps, seed=42) ---\n"}
+,{"stream_name":"stdout","time":1777.955169548,"data":"  lam_gn=0.15 | st=200 val_ppl= 32.31 | acc=35.54% | cos_mean=0.8364 | cos_max=0.8724\n"}
+,{"stream_name":"stdout","time":1824.203185106,"data":"  lam_gn=0.30 | st=200 val_ppl= 31.35 | acc=35.92% | cos_mean=0.8779 | cos_max=0.9058\n"}
+,{"stream_name":"stdout","time":1870.264694055,"data":"  lam_gn=0.50 | st=200 val_ppl= 30.69 | acc=36.10% | cos_mean=0.9100 | cos_max=0.9300\n"}
+,{"stream_name":"stdout","time":1870.264752729,"data":"\n"}
+,{"stream_name":"stdout","time":1870.264760131,"data":"=== EXP 1 (3-SEED) \u0026 EXP 3 (3-SEED 5-ARM) CHECKPOINT SAVED ===\n"}
+,{"stream_name":"stdout","time":1870.26476541,"data":"  0-BP PWTP-LLM v0.6.2       | st500= 17.10+-0.06 | 120s= 16.53+-0.11 (43.73%) | 220.5ms/st | VRAM=2560MB\n"}
+,{"stream_name":"stdout","time":1870.264770551,"data":"  Backprop-MUON+WC+LA        | st500= 14.95+-0.12 | 120s= 13.70+-0.09 (46.30%) | 200.1ms/st | VRAM=3736MB\n"}
+,{"stream_name":"stdout","time":1870.264776096,"data":"  Backprop-ADAMW+WC+LA       | st500= 18.46+-0.10 | 120s= 15.98+-0.12 (44.53%) | 165.4ms/st | VRAM=3793MB\n"}
+,{"stream_name":"stdout","time":1870.264781477,"data":"  Exp 1 Paired PWTP vs AdamW (120s): {'n_blocks': 96, 'delta_ppl': 0.5441, 'delta_ppl_ci95': [0.4927, 0.5959], 'delta_ppl_ucb95': 0.5881, 'delta_loss': 0.03348, 'delta_loss_ci95': [0.03036, 0.03659]}\n"}
+,{"stream_name":"stdout","time":1870.264787421,"data":"  Exp 1 Paired PWTP vs AdamW (st500): {'n_blocks': 96, 'delta_ppl': -1.3585, 'delta_ppl_ci95': [-1.4159, -1.3029], 'delta_ppl_ucb95': -1.3112, 'delta_loss': -0.07643, 'delta_loss_ci95': [-0.07936, -0.07358]}\n"}
+,{"stream_name":"stdout","time":1870.264792246,"data":"  Exp 1 Paired PWTP vs Muon  (120s): {'n_blocks': 96, 'delta_ppl': 2.8274, 'delta_ppl_ci95': [2.7467, 2.9114], 'delta_ppl_ucb95': 2.8976, 'delta_loss': 0.18764, 'delta_loss_ci95': [0.18386, 0.19164]}\n"}
+,{"stream_name":"stdout","time":1870.264797023,"data":"\n"}
+,{"stream_name":"stdout","time":1870.264800995,"data":"--- EXP 3 (3-SEED 5-ARM SUMMARY) ---\n"}
+,{"stream_name":"stdout","time":1870.264805188,"data":"  bp_adamw_std             | Forg +PPL_A=2191.00+-883.10 (Acc_A= 6.34%) | DomB PPL=673.25+-47.62 (Acc_B=17.50%)\n"}
+,{"stream_name":"stdout","time":1870.264809581,"data":"  bp_adamw_damped          | Forg +PPL_A= 271.55+- 20.02 (Acc_A=16.26%) | DomB PPL=492.16+- 7.48 (Acc_B=20.63%)\n"}
+,{"stream_name":"stdout","time":1870.264813883,"data":"  bp_adamw_damped_qcons    | Forg +PPL_A= 157.45+-  2.96 (Acc_A=19.75%) | DomB PPL=486.60+- 2.87 (Acc_B=20.68%)\n"}
+,{"stream_name":"stdout","time":1870.264818238,"data":"  pwtp_damped_no_qcons     | Forg +PPL_A=  84.04+- 12.35 (Acc_A=23.13%) | DomB PPL=596.24+- 2.43 (Acc_B=19.09%)\n"}
+,{"stream_name":"stdout","time":1870.264822554,"data":"  pwtp_damped_qcons        | Forg +PPL_A=  42.44+-  7.13 (Acc_A=27.89%) | DomB PPL=627.45+- 4.15 (Acc_B=18.58%)\n"}
+,{"stream_name":"stdout","time":1870.969079745,"data":"=== EXPERIMENT 2: 64.28M 12-LAYER HEAD-TO-HEAD ON 2x T4 (1000 steps = 8.19M tokens) ===\n"}
+,{"stream_name":"stdout","time":1926.251885719,"data":"  [64.3M 0-BP PWTP ] st= 100 | t= 42.6s | val_ppl= 45.47 | acc=30.71% | cos_mean=0.9069 cos_max=0.9278 lm=0.8449\n"}
+,{"stream_name":"stdout","time":1991.914513826,"data":"  [64.3M 0-BP PWTP ] st= 250 | t=105.7s | val_ppl= 19.17 | acc=41.08% | cos_mean=0.8933 cos_max=0.9280 lm=0.8142\n"}
+,{"stream_name":"stdout","time":2099.695101898,"data":"  [64.3M 0-BP PWTP ] st= 500 | t=210.9s | val_ppl= 12.52 | acc=46.46% | cos_mean=0.8823 cos_max=0.9320 lm=0.8901\n"}
+,{"stream_name":"stdout","time":2207.759659377,"data":"  [64.3M 0-BP PWTP ] st= 750 | t=316.3s | val_ppl= 10.43 | acc=49.05% | cos_mean=0.8827 cos_max=0.9357 lm=0.9129\n"}
+,{"stream_name":"stdout","time":2316.672805861,"data":"  [64.3M 0-BP PWTP ] st=1000 | t=421.8s | val_ppl=  9.68 | acc=50.25% | cos_mean=0.8842 cos_max=0.9379 lm=0.9205\n"}
+,{"stream_name":"stdout","time":2370.027316139,"data":"  [64.3M BP-ADAMW] st= 100 | t= 35.7s | val_ppl= 46.57 | acc=31.22%\n"}
+,{"stream_name":"stdout","time":2425.868687401,"data":"  [64.3M BP-ADAMW] st= 250 | t= 88.9s | val_ppl= 21.18 | acc=40.03%\n"}
+,{"stream_name":"stdout","time":2517.621209188,"data":"  [64.3M BP-ADAMW] st= 500 | t=177.9s | val_ppl= 13.77 | acc=45.54%\n"}
+,{"stream_name":"stdout","time":2609.524470474,"data":"  [64.3M BP-ADAMW] st= 750 | t=267.0s | val_ppl= 11.22 | acc=48.46%\n"}
+,{"stream_name":"stdout","time":2702.528768913,"data":"  [64.3M BP-ADAMW] st=1000 | t=356.4s | val_ppl= 10.35 | acc=49.63%\n"}
+,{"stream_name":"stdout","time":2763.63026925,"data":"  [64.3M BP-MUON ] st= 100 | t= 41.4s | val_ppl= 39.79 | acc=32.37%\n"}
+,{"stream_name":"stdout","time":2827.808695265,"data":"  [64.3M BP-MUON ] st= 250 | t=102.8s | val_ppl= 16.50 | acc=43.11%\n"}
+,{"stream_name":"stdout","time":2933.137672507,"data":"  [64.3M BP-MUON ] st= 500 | t=205.4s | val_ppl= 10.96 | acc=48.55%\n"}
+,{"stream_name":"stdout","time":3038.462242659,"data":"  [64.3M BP-MUON ] st= 750 | t=308.0s | val_ppl=  9.18 | acc=51.05%\n"}
+,{"stream_name":"stdout","time":3144.509679265,"data":"  [64.3M BP-MUON ] st=1000 | t=410.4s | val_ppl=  8.54 | acc=52.26%\n"}
+,{"stream_name":"stdout","time":3150.175617538,"data":"\n"}
+,{"stream_name":"stdout","time":3150.175669806,"data":"--- EXP 2 (64.28M 2x T4) SUMMARY ---\n"}
+,{"stream_name":"stdout","time":3150.175676046,"data":"  0-BP PWTP-LLM v0.6.2 (2x T4)       | st1000 PPL=  9.68 (50.25%) | wall=421.8s (421.8ms/st) | 2xT4=19,810 tok/s (1.87x) | VRAM0=4383MB | cos_max=0.9379 (cap\u003c=0.975: True)\n"}
+,{"stream_name":"stdout","time":3150.175687141,"data":"  Backprop-MUON+WC+LA (2x T4)        | st1000 PPL=  8.54 (52.26%) | wall=410.4s (410.4ms/st) | 2xT4=20,053 tok/s (1.65x) | VRAM0=5441MB\n"}
+,{"stream_name":"stdout","time":3150.175692317,"data":"  Backprop-ADAMW+WC+LA (2x T4)       | st1000 PPL= 10.35 (49.63%) | wall=356.4s (356.4ms/st) | 2xT4=23,500 tok/s (1.58x) | VRAM0=5597MB\n"}
+,{"stream_name":"stdout","time":3150.175697146,"data":"\n"}
+,{"stream_name":"stdout","time":3150.175701339,"data":"--- SAMPLE 0-BP 64.3M GENERATION ---\n"}
+,{"stream_name":"stdout","time":3150.175705942,"data":"[PROMPT] Once upon a time, a little girl named Lily found a\n"}
+,{"stream_name":"stdout","time":3150.175710854,"data":"[0-BP ] Once upon a time, a little girl named Lily found a big, heavy box in her room. She had never seen a castle before. She felt sad and guilty.\n"}
+,{"stream_name":"stdout","time":3150.175715396,"data":"\n"}
+,{"stream_name":"stdout","time":3150.175719329,"data":"Then her mom came into the room and asked, \"What are you doing, Lily?\" Lily said, \"I found a secret secret. She's was very special and I wanted to find it.\" Her mom smiled and said, \"Maybe you can find the secret treasure in the\n"}
+,{"stream_name":"stdout","time":3150.175767215,"data":"------------------------------------------------------------------------\n"}
+,{"stream_name":"stdout","time":3150.175773048,"data":"[PROMPT] One sunny morning, the small dog ran to the park and\n"}
+,{"stream_name":"stdout","time":3150.175777615,"data":"[0-BP ] One sunny morning, the small dog ran to the park and saw a big tree. He tried to climb it, but he was too busy.\n"}
+,{"stream_name":"stdout","time":3150.175795489,"data":"\n"}
+,{"stream_name":"stdout","time":3150.175798902,"data":"The small house was in the tree. He was sad. He didn't like the tree. He wanted the tree so much. He started to cry.\n"}
+,{"stream_name":"stdout","time":3150.175802086,"data":"\n"}
+,{"stream_name":"stdout","time":3150.175805736,"data":"Then, he heard a sound. He looked out the window and saw a big, yellow bird. He was so happy. The bird smiled\n"}
+,{"stream_name":"stdout","time":3150.175809492,"data":"------------------------------------------------------------------------\n"}
+,{"stream_name":"stdout","time":3150.60766119,"data":"Saved full rigor audit JSON -\u003e /kaggle/working/pwtp_v062_kaggle_2xt4_rigor.json (60,090 bytes)\n"}
+,{"stream_name":"stdout","time":3152.576860029,"data":"Saved figure -\u003e /kaggle/working/pwtp_v062_rigor_results.png\n"}
+,{"stream_name":"stderr","time":3158.09830991,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3158.098338669,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3158.2347302,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3158.234790935,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3158.945865478,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":3159.066011201,"data":"[NbConvertApp] Writing 889719 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":3161.555495108,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3162.740763232,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":3162.740788721,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":3162.741246751,"data":"[NbConvertApp] Writing 1259936 bytes to __results__.html\n"}
+]
