@@ -1,0 +1,88 @@
+name: PWTP Scientific Verification CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  python-tests:
+    name: Python ${{ matrix.python-version }} (Zero-Autograd + Unit Suites + CLI)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install PyTorch CPU and PWTP package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install -e ".[dev]"
+      - name: Run CLI info & 0-BP quickstart smoke check
+        run: |
+          pwtp info
+          pwtp quickstart --device cpu --steps 4
+      - name: Run all PWTP unit test suites (CPU + GPU engine parity + API)
+        run: |
+          python -B tests/test_wtp_core.py
+          python -B tests/test_modern_wtp.py
+          python -B tests/test_deep_pwtp.py
+          python -B tests/test_pwtp_llm_gpu.py
+          python -B tests/test_pwtp_llm_gpu_v07.py
+          python -B tests/test_pwtp_llm_gpu_v08.py
+          python -B tests/test_pwtp_package_api.py
+
+  rust-nhwc-kernels:
+    name: Rust NHWC C-ABI Kernels (0 External Crates)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+      - name: Compile resnet_ops.rs C-ABI shared library
+        run: |
+          rustc -O --crate-type=cdylib src/wtp/exp_rust_ops/resnet_ops.rs -o src/wtp/exp_rust_ops/libresnet_ops.so
+          ls -lh src/wtp/exp_rust_ops/libresnet_ops.so
+
+  lean4-formal-proofs:
+    name: Lean 4.36.0 (136 Standalone Theorems + 20/20 Negative Controls)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Verify all 6 Lean 4 proof modules (0 sorryAx, 0 native_decide)
+        run: |
+          lean --version
+          for f in WTP WTP_Modern WTP_Deep WTP_SwarmExp WTP_GPU WTP_Adaptive; do
+            echo "=== Checking lean/${f}.lean ==="
+            out=$(lean "lean/${f}.lean" 2>&1)
+            echo "$out"
+            if echo "$out" | grep -qE "sorryAx|native_decide"; then
+              echo "ERROR: Forbidden axiom found in ${f}.lean!"
+              exit 1
+            fi
+          done
+      - name: Verify all 20/20 falsified negative controls are REJECTED
+        run: |
+          count=0
+          for f in lean/NegControl*.lean; do
+            count=$((count + 1))
+            if lean "$f" >/dev/null 2>&1; then
+              echo "ERROR: Negative control $f unexpectedly PASSED!"
+              exit 1
+            else
+              echo "REJECTED (expected): $f"
+            fi
+          done
+          echo "Verified $count/20 negative controls rejected."
+          test "$count" -eq 20

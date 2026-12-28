@@ -98,15 +98,21 @@ class TestWTPCore(unittest.TestCase):
         self.assertEqual(wtp.param_count(), adam.param_count())
 
     def test_6_lean4_wtp_and_negative_controls(self) -> None:
+        import os, shutil
+        if os.environ.get("PWTP_SKIP_NESTED_LEAN") == "1":
+            self.skipTest("deferred to parallel Lean 4 audit stage")
+        lean_bin = shutil.which("lean")
+        if lean_bin is None:
+            self.skipTest("lean not found on PATH (verified separately in lean4-formal-proofs CI job)")
         lean_dir = ROOT / "lean"
-        r = subprocess.run(["lean", str(lean_dir / "WTP.lean")], capture_output=True, text=True, timeout=60)
+        r = subprocess.run([lean_bin, str(lean_dir / "WTP.lean")], capture_output=True, text=True, timeout=180)
         self.assertEqual(r.returncode, 0, msg=r.stdout + r.stderr)
         self.assertNotIn("sorryAx", r.stdout + r.stderr)
         self.assertNotIn("native_decide", r.stdout + r.stderr)
         for i in range(1, 5):
             r_nc = subprocess.run(
-                ["lean", str(lean_dir / f"NegControlWTP{i}.lean")],
-                capture_output=True, text=True, timeout=30,
+                [lean_bin, str(lean_dir / f"NegControlWTP{i}.lean")],
+                capture_output=True, text=True, timeout=90,
             )
             self.assertNotEqual(r_nc.returncode, 0, msg=f"NegControlWTP{i} debería ser rechazado!")
 

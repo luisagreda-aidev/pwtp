@@ -1,9 +1,9 @@
 {
-  "title": "Polar-Woodbury Target Propagation: Competitive Deep Training Without Backpropagation, Zero-Weight-Read Probes, and Replay-Free Continual Learning — 107 Lean 4 Proofs, Rust NHWC Kernels, Strict CPU Parity, and 33.5M–64.3M Modern LLMs on 2x NVIDIA T4 GPUs",
+  "title": "Polar-Woodbury Target Propagation: Competitive Deep Training Without Backpropagation, Zero-Weight-Read Probes, and Replay-Free Continual Learning — 136 Lean 4 Proofs, Rust & Triton Kernels, and 33.5M–123.6M LLMs Beating Muon & AdamW on 2x NVIDIA T4 GPUs",
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-28",
-  "version": "0.6.2",
+  "version": "0.8.0",
   "creators": [
     {
       "name": "Agreda Gonzalez, Luis Eduardo",
@@ -18,9 +18,11 @@
     "Backpropagation-Free Deep Learning",
     "Target Propagation",
     "Polar-Woodbury Target Propagation (PWTP)",
-    "Gauss-Newton Credit Assignment",
+    "Adaptive-Lambda Group Gauss-Newton",
     "Polar Express",
     "Woodbury Matrix Identity",
+    "Triton GPU Kernels",
+    "Flash-Credit Attention",
     "Weight-Transport-Free Learning",
     "Forward-Only Deep Learning",
     "Replay-Free Continual Learning",
@@ -30,8 +32,15 @@
     "Lean 4",
     "Rust NHWC Kernels"
   ],
-  "notes": "Version 0.6.2 (Concept DOI: 10.5281/zenodo.25641480, Version DOI: 10.5281/zenodo.25701727). Complete reproducible monograph bundle: English (pwtp_paper_en.pdf, 23 pp.) and Spanish (pwtp_paper_es.pdf, 23 pp.) compiled PDFs, LaTeX sources, 22 verified BibTeX entries, 9 vector PDF + 300-DPI PNG publication figures, deterministic figure generation script (paper/generate_figures.py), 107 standalone Lean 4.36.0 proofs across 5 files (0 Mathlib, 0 sorryAx, 0 native_decide, 16/16 negative controls rejected — including 43 new GPU-LLM proofs in WTP_GPU.lean), 7 zero-dependency multi-threaded Rust NHWC C-ABI kernels (resnet_ops.rs), GPU-native 0-BP PWTP-LLM engine (pwtp_llm_gpu.py), 25 passing unit tests, 13 CPU benchmark suites, and the standalone Kaggle 2x NVIDIA T4 rigor notebook + JSON logs (33.5M 3-seed parity, 64.28M 12-layer 2x T4 head-to-head beating Backprop AdamW across all 5 checkpoints with cos_max=0.9379<=0.975 and 1.87x scaling, and 3-seed 5-arm confounder-free continual LLM adaptation).",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/luisagreda-aidev/pwtp",
+      "relation": "isSupplementedBy",
+      "resource_type": "software"
+    }
+  ],
+  "notes": "Version 0.8.0 (Concept DOI: 10.5281/zenodo.25641480, Version DOI: 10.5281/zenodo.25706322, Official Open-Source Framework: https://github.com/luisagreda-aidev/pwtp). Complete reproducible scientific monograph and software bundle: English (pwtp_paper_en.pdf) and Spanish (pwtp_paper_es.pdf) compiled PDFs, LaTeX sources, 22 verified BibTeX entries, 11 vector PDF + 300-DPI PNG publication figures, deterministic figure generator (paper/generate_figures.py), installable Python package (`pwtp` + `wtp` + CLI + CI + MIT license + CITATION.cff + examples + docs), 136 standalone Lean 4.36.0 formal proofs across 6 modules (0 Mathlib, 0 sorryAx, 0 native_decide, 20/20 negative controls rejected — adding 29 new proofs in WTP_Adaptive.lean), 7 zero-dependency multi-threaded Rust NHWC C-ABI CPU kernels (resnet_ops.rs), 7 zero-autograd Triton GPU kernels (including O(T) VRAM Flash-Credit causal attention and 3.07x fused AdamW+FP16), GPU-native 0-BP PWTP-LLM engines (v0.6.2, v0.7.0 Turbo-GPU, and v0.8.0 Apex-GPU), 41 passing unit tests across 7 suites, 13 CPU benchmark suites, and self-contained Kaggle 2x NVIDIA T4 notebooks + JSON logs establishing equal wall-clock victory over BOTH fair fast Backprop Muon-5NS (Batched+SDPA) and Backprop AdamW (Fused+SDPA) at 33.5M (3 seeds, 120s: 11.96 vs 12.73 / 14.74 PPL, -38.5%/-39.4% VRAM) and 64.28M 12L on 2x T4 (240s: 9.12 vs 9.53 / 10.85 PPL, 1.92x scaling, cos_max=0.9467<=0.975), scaling to 123.55M GPT-2 Small on 2x T4 (-5.13 PPL vs AdamW, -31.1% VRAM, cos_max=0.9477), and surviving 123.55M T=512 B=16 (10,978 MB) where Backprop AdamW+SDPA crashes with CUDA OOM.",
   "prereserve_doi": {
-    "doi": "10.5281/zenodo.25701727"
+    "doi": "10.5281/zenodo.25706322"
   }
 }

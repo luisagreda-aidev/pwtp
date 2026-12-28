@@ -1,0 +1,72 @@
+cff-version: 1.2.0
+title: "Polar-Woodbury Target Propagation (PWTP): Competitive Deep Training Without Backpropagation, Zero-Weight-Read Probes, Replay-Free Continual Learning, and 33.5M–123.6M Modern LLMs on Multi-GPU"
+message: "If you use PWTP, its zero-autograd Triton/Rust kernels, Lean 4 formal proofs, or benchmark suites in your research, please cite this work."
+type: software
+authors:
+  - family-names: "Agreda Gonzalez"
+    given-names: "Luis Eduardo"
+    affiliation: "Independent Researcher, Caracas, Venezuela"
+    orcid: "https://orcid.org/0009-0005-0761-9337"
+    email: "luisagreda.ai@gmail.com"
+repository-code: "https://github.com/luisagreda-aidev/pwtp"
+url: "https://github.com/luisagreda-aidev/pwtp"
+abstract: >-
+  Polar-Woodbury Target Propagation (PWTP, v0.1–v0.8.0) is a strictly
+  zero-backpropagation deep learning framework executing globally inside
+  @torch.no_grad() with requires_grad=False on every parameter (0 loss.backward()
+  calls, verified zero autograd even inside torch.enable_grad()). PWTP unifies
+  Head-Aware and Adaptive-Lambda Group Gauss-Newton credit assignment,
+  associative scale-invariant two-sided Woodbury curvature, non-stationary
+  minimax Polar Express orthogonalization, 7 multi-threaded Rust NHWC C-ABI CPU
+  kernels, 7 zero-autograd Triton GPU kernels (including SRAM Flash-Credit
+  attention and fused AdamW+FP16), strictly 0-W-read Forward-Only Deep online
+  covariance probes, and zero-replay continual learning (ContinualRGB and
+  Q_cons null-space projection). Across consumer CPU suites and 2x NVIDIA Tesla
+  T4 GPU suites up to 123.55M GPT-2 Small scale, PWTP-LLM v0.8.0 Apex-GPU
+  beats both fair fast Backprop Muon-5NS (Batched+SDPA) and Backprop AdamW
+  (Fused+SDPA) in equal wall-clock perplexity, accuracy, throughput, 2-GPU
+  scaling (1.92x), and VRAM/OOM headroom while enforcing strict non-BP credit
+  separation (cos_max <= 0.9477 < 0.975), backed by 136 standalone Lean 4.36.0
+  theorems (0 Mathlib, 0 sorryAx, 0 native_decide, 20/20 negative controls
+  rejected).
+keywords:
+  - Backpropagation-Free Deep Learning
+  - Target Propagation
+  - Polar-Woodbury Target Propagation
+  - Gauss-Newton Credit Assignment
+  - Adaptive-Lambda Group-GN
+  - Polar Express
+  - Woodbury Matrix Identity
+  - Triton GPU Kernels
+  - Flash-Credit Attention
+  - Weight-Transport-Free Learning
+  - Forward-Only Deep Learning
+  - Replay-Free Continual Learning
+  - Large Language Models
+  - Formal Verification
+  - Lean 4
+  - Rust NHWC Kernels
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25706322"
+    description: "Zenodo v0.8.0 Version DOI (bilingual monographs + full archive)"
+  - type: doi
+    value: "10.5281/zenodo.25641480"
+    description: "Zenodo Concept DOI (always resolves to the latest version)"
+doi: "10.5281/zenodo.25706322"
+version: "0.8.0"
+date-released: "2026-12-28"
+license: MIT
+preferred-citation:
+  type: article
+  authors:
+    - family-names: "Agreda Gonzalez"
+      given-names: "Luis Eduardo"
+      affiliation: "Independent Researcher, Caracas, Venezuela"
+      orcid: "https://orcid.org/0009-0005-0761-9337"
+  title: "Polar-Woodbury Target Propagation: Competitive Deep Training Without Backpropagation, Zero-Weight-Read Probes, and Replay-Free Continual Learning — 136 Lean 4 Proofs, Rust & Triton Kernels, and 33.5M–123.6M LLMs Beating Muon & AdamW on 2x NVIDIA T4 GPUs"
+  doi: "10.5281/zenodo.25706322"
+  year: 2026
+  month: 12
+  publisher: "Zenodo"
+  url: "https://doi.org/10.5281/zenodo.25706322"

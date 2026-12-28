@@ -1,8 +1,39 @@
+# Python & virtual environments
 .venv/
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+dist/
+build/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Datasets & temporary artifacts
 data/
 .tmp_*
 *.tmp
+
+# Compiled native libraries (rebuild via `pwtp build-rust` or `rustc`)
 *.dll
 *.dll.a
+*.so
+*.dylib
+*.lib
+*.exp
+*.pdb
+
+# LaTeX intermediate build files
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+
+# Large release archives (distributed via GitHub Releases & Zenodo)
+PWTP-*-Zenodo-Release.zip

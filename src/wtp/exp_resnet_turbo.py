@@ -75,8 +75,12 @@ def _load_rust_ops() -> ctypes.CDLL | None:
     if _RUST_TRIED:
         return _RUST_LIB
     _RUST_TRIED = True
-    dll_path = Path(__file__).resolve().parent / "exp_rust_ops" / "resnet_ops.dll"
-    if not dll_path.exists():
+    ops_dir = Path(__file__).resolve().parent / "exp_rust_ops"
+    dll_path = next(
+        (p for name in ("resnet_ops.dll", "libresnet_ops.so", "resnet_ops.so", "libresnet_ops.dylib") if (p := ops_dir / name).exists()),
+        None,
+    )
+    if dll_path is None:
         return None
     try:
         lib = ctypes.CDLL(str(dll_path))

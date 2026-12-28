@@ -1,0 +1,39 @@
+=== lean --version ===
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+
+=== WTP_Adaptive.lean (exit=0) ===
+'WTPAdaptive.finSum_zero' depends on axioms: [propext]
+'WTPAdaptive.finSum_congr' does not depend on any axioms
+'WTPAdaptive.finSum_add' depends on axioms: [propext, Quot.sound]
+'WTPAdaptive.finSum_sub' depends on axioms: [propext, Quot.sound]
+'WTPAdaptive.finSum_mul_left' depends on axioms: [propext]
+'WTPAdaptive.finSum_mul_right' depends on axioms: [propext]
+'WTPAdaptive.finSum_comm' depends on axioms: [propext, Quot.sound]
+'WTPAdaptive.finSum_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WTPAdaptive.finSum_pos_of_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WTPAdaptive.int_sq_nonneg' depends on axioms: [propext, Quot.sound]
+'WTPAdaptive.int_sq_pos_of_ne' depends on axioms: [propext, Quot.sound]
+'WTPAdaptive.int_sq_lt_of_pos_lt' depends on axioms: [propext, Quot.sound]
+'WTPAdaptive.gram_weight_norm_sq' does not depend on any axioms
+'WTPAdaptive.gram_inner_eq_trace' depends on axioms: [propext, Quot.sound]
+'WTPAdaptive.gram_norm_sq_eq_trace' depends on axioms: [propext, Quot.sound]
+'WTPAdaptive.gram_norm_sq_symm' depends on axioms: [propext, Quot.sound]
+'WTPAdaptive.block_cosine_scale_invariant' depends on axioms: [propext]
+'WTPAdaptive.lagrange_cauchy_schwarz_identity' depends on axioms: [propext, Quot.sound]
+'WTPAdaptive.adaptive_cos_sq_deriv_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WTPAdaptive.adaptive_cos_sq_deriv_strict_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WTPAdaptive.two_mode_cosine_gap_exact' depends on axioms: [propext, Quot.sound]
+'WTPAdaptive.adaptive_strict_non_bp_separation' depends on axioms: [propext, Quot.sound]
+'WTPAdaptive.adaptive_cos_sq_two_point_strict_mono' depends on axioms: [propext, Quot.sound]
+'WTPAdaptive.two_mode_isotropic_unit_cosine' depends on axioms: [propext, Quot.sound]
+'WTPAdaptive.flash_delta_contraction_exact' depends on axioms: [propext, Quot.sound]
+'WTPAdaptive.flash_softmax_credit_zero_sum' depends on axioms: [propext, Quot.sound]
+'WTPAdaptive.flash_delta_credit_scale_linear' depends on axioms: [propext]
+'WTPAdaptive.tied_embedding_zero_copy_exact' depends on axioms: [propext]
+'WTPAdaptive.gpu2_credit_scale_averaging_exact' depends on axioms: [propext]
+
+=== Negative Controls ===
+NegControlAdapt1.lean : [REJECTED exit=1]
+NegControlAdapt2.lean : [REJECTED exit=1]
+NegControlAdapt3.lean : [REJECTED exit=1]
+NegControlAdapt4.lean : [REJECTED exit=1]

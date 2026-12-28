@@ -1,77 +1,170 @@
-# no-backprop-lab · **PWTP, Turbo-PWTP (`v0.3`), Deep-PWTP (`v0.4–v0.5.1`) & PWTP-LLM GPU (`v0.6.2`)**
+# Polar-Woodbury Target Propagation (**PWTP**, `v0.8.0`)
 
-Laboratorio independiente de investigación pura en aprendizaje profundo **sin backpropagation** (`0` `loss.backward()`, `requires_grad=False`, `@torch.no_grad()` obligatorio en todos los pesos), medido en **segundos reales de reloj en CPU MKL sin contención** y en **`2× NVIDIA Tesla T4` GPU** frente a `torch.optim.AdamW`, `torch.optim.SGD`, **`Muon` oficial** y **`DFA`** sobre datasets y arquitecturas reales (MLP, **CNN 2D y ResNet-8 en CIFAR-10 RGB**, **Transformer Causal de 2 y 6 capas >1M params en WikiText-2**, **LLMs Causales Modernos RoPE+SwiGLU de `33,5M` y `64,28M` en `2× T4` sobre 50.257 GPT-2 BPE**, **Pure Forward-Only con `0` lecturas de `W`**, profundidad extrema `10–20` capas y **aprendizaje continuo sin *replay***).
+<p align="center">
+  <a href="https://doi.org/10.5281/zenodo.25641480"><img src="https://img.shields.io/badge/Concept%20DOI-10.5281%2Fzenodo.25641480-0D5C5C.svg" alt="Concept DOI"></a>
+  <a href="https://doi.org/10.5281/zenodo.25706322"><img src="https://img.shields.io/badge/v0.8.0%20DOI-10.5281%2Fzenodo.25706322-1F4E79.svg" alt="v0.8.0 DOI"></a>
+  <a href="https://github.com/luisagreda-aidev/pwtp/actions/workflows/ci.yml"><img src="https://github.com/luisagreda-aidev/pwtp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Autograd-0%20loss.backward()-2E7D32.svg" alt="Zero Backpropagation">
+  <img src="https://img.shields.io/badge/Lean%204.36.0-136%20Proofs%20%7C%2020%2F20%20Neg%20Ctrl-4A148C.svg" alt="136 Lean 4 Proofs">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
+</p>
 
-> Proyecto 100 % separado de Glypton (cero dependencias cruzadas).
-> **Monografía Zenodo bilingüe (`v0.6.2 DOI: 10.5281/zenodo.25701727` · `Concept DOI: 10.5281/zenodo.25641480` · `v0.5.1: 10.5281/zenodo.25641481`, estilo ALANA, compilada con `tectonic`):**
-> - **English (23 pp.):** [`paper/pwtp_paper_en.pdf`](paper/pwtp_paper_en.pdf) · LaTeX: [`paper/pwtp_paper_en.tex`](paper/pwtp_paper_en.tex)
-> - **Español (23 pp.):** [`paper/pwtp_paper_es.pdf`](paper/pwtp_paper_es.pdf) · LaTeX: [`paper/pwtp_paper_es.tex`](paper/pwtp_paper_es.tex)
-> - **Figuras y metadatos:** 9 figuras vectoriales PDF + PNG a 300 DPI en [`paper/figs/`](paper/figs/) (generador determinista: [`paper/generate_figures.py`](paper/generate_figures.py)) · Bibliografía: [`paper/references.bib`](paper/references.bib) · Metadatos Zenodo: [`paper/ZENODO_METADATA.json`](paper/ZENODO_METADATA.json).
+**Polar-Woodbury Target Propagation (PWTP)** is a strictly zero-backpropagation deep learning framework and formally verified research suite. Every parameter tensor is allocated with `requires_grad=False`, every training step executes globally inside `@torch.no_grad()` (`loss.backward()` is never invoked; verified zero autograd even inside `torch.enable_grad()`), and every hidden and output layer enforces strict non-backprop credit separation ($\cos_{\max}(W, G) \le 0.9477 < 0.975$).
 
-## Resultados principales (`v0.5` · Benchmark 12 sin contención, `0` Backprop, 3 semillas reales)
+Across **13 consumer-CPU suites**, **multi-GPU `2× NVIDIA Tesla T4` suites up to `123.55M` GPT-2 Small scale**, **7 zero-autograd Triton GPU kernels**, **7 zero-dependency multi-threaded Rust NHWC C-ABI CPU kernels**, and **136 standalone Lean 4.36.0 theorems** (`0 Mathlib`, `0 sorryAx`, `0 native_decide`, `20/20` falsified negative controls rejected), **PWTP-LLM `v0.8.0` Apex-GPU** beats **both** fair fast `Backprop Muon-5NS (Batched+SDPA)` **and** `Backprop AdamW (Fused+SDPA)` in GPU wall-clock perplexity, Top-1 accuracy, step throughput, 2-GPU scaling (`1.92×`), and VRAM/OOM headroom.
 
-- **Transformer Causal Profundo 6 Capas (`1,01 M` params, `T=64`, WikiText-2, `30,0 s` CPU):** **`Exp-TF(A'+B+C+LA) = 7,365 ± 0,006 ppl (43,74 %)`** (#1 en reloj real, `-0,291` ppl vs `Deep-PWTP v0.4 = 7,656`, supera a **`Muon-5NS = 7,399 ppl / 43,07 %`** corriendo `11,7 %` más rápido por paso y aplasta a `AdamW-1e3 = 9,780` y `AdamW-3e3 = 11,086`).
-- **ResNet-8 Profunda (`493 K` params, 9 `Conv2d` + 3 `1×1` + GAP, CIFAR-10 + DataAug, `45,0 s` CPU):** **`Turbo-ResNet(Spd+GGN+OptLA+4NS) + Rust NHWC = 65,60 % ± 0,38 %`** (#1 GLOBAL, **`+4,20 pp` sobre `Muon-5NS = 61,40 %` (`LCB95 +3,66 pp`)** corriendo **`1,28×` más rápido**, `+6,89 pp` sobre `v0.4 = 58,71 %` (`1,39×` más rápido) y `+27,61 pp` sobre `AdamW-3e3 = 37,99 %`).
-- **Real Split-CIFAR-10 Class-Incremental (`5×2` RGB, cabeza única de 10 clases, SIN task ID en test, `0` *replay*, `10 K` test):** **`ContinualRGB-ALL = 52,03 % ± 0,55 %`** (`T1_ret = 67,5 %`, **`+34,77 pp` vs `AdamW+EWC = 17,26 %`, `LCB95 +34,27 pp`**) y **`StemDamp+CosProto = 50,69 %`** con exactamente `171.290` params.
-- **Pure Forward-Only Deep (`0` Backprop y `0` lecturas de `W`):** **`FwdOnly-6L(Probe) = 8,752 ppl (38,48 %)`** vence a ambos `AdamW-1e3` (`9,780`) y `AdamW-3e3` (`11,086`) y aplasta a `DFA-6L` (`15,675`); en CIFAR-10 2D CNN (`20 s` CPU), **`FwdOnly-CNN(Probe) = 63,01 %`** y **`Passive = 61,78 %`** aplastan a `DFA-CNN` (`33,53 %`, `LCB95 +26,75 pp`).
-- **CIFAR-10 CNN 2D (`20 s`), Fashion-MNIST (`6 s`) y Split-MNIST CI (0 *replay*):** `Turbo-PWTP` #1 en CIFAR-10 (`68,27 %–69,88 %`) y Fashion-MNIST (`88,23 %`, `3,32×` más rápido que `Muon-5NS`); `WTP` **`76,24 %`** en Split-MNIST vs `AdamW+EWC` (`19,73 %`).
-- **Lean 4.36.0:** **107 teoremas formales** (`WTP.lean` 19 + `WTP_Modern.lean` 11 + `WTP_Deep.lean` 8 + `WTP_SwarmExp.lean` 26 + `WTP_GPU.lean` 43, `0 sorryAx`, `0 native_decide`, `0` advertencias, **16/16 controles negativos rechazados**).
+> **Bilingual Scientific Monograph (Zenodo v0.8.0 · DOI `10.5281/zenodo.25706322` · Concept DOI `10.5281/zenodo.25641480`):**
+> - **English PDF:** [`paper/pwtp_paper_en.pdf`](paper/pwtp_paper_en.pdf) · LaTeX: [`paper/pwtp_paper_en.tex`](paper/pwtp_paper_en.tex)
+> - **Spanish PDF:** [`paper/pwtp_paper_es.pdf`](paper/pwtp_paper_es.pdf) · LaTeX: [`paper/pwtp_paper_es.tex`](paper/pwtp_paper_es.tex)
+> - **Author:** Luis Eduardo Agreda Gonzalez (Independent Researcher, Caracas, Venezuela · ORCID [`0009-0005-0761-9337`](https://orcid.org/0009-0005-0761-9337))
 
-## 4 · Escalamiento GPU en `2× NVIDIA Tesla T4` (`PWTP-LLM v0.6.2` · `results/kaggle_v06_2/`)
+<p align="center">
+  <img src="paper/figs/fig1_architecture_overview.png" width="98%" alt="PWTP Unified Architecture Overview">
+</p>
 
-- **Exp 1 · Paridad 3 semillas (`[42, 77, 113]`, `33,5M` Modern LLM RoPE+SwiGLU, `50.257` GPT-2 BPE, `cuda:0` sin contención):** a igualdad de pasos (`st=500`, `2,05M` tokens), 0-BP **`PWTP-LLM v0.6.2` (`17,10 ± 0,06` PPL / `43,32 %`)** vence **3/3 semillas** a `Backprop AdamW+WC+LA` (`18,46 ± 0,10` PPL / `42,61 %`, `Δ = −1,36` PPL, `IC95 [−1,42, −1,30]`), ahorrando **`−32,5 %` de VRAM** (`2.560` vs `3.793 MB`) con `cos_mean = 0,864` y `cos_max = 0,9157 <= 0,975`. A reloj igual (`120 s`), `Backprop Muon-5NS` lidera (`13,70` PPL) y `AdamW` (`15,98`, `165,4 ms/st`) supera por `−0,54` PPL a `PWTP` (`16,53`, `220,5 ms/st`) bajo `λ_gn = 0,30`.
-- **Exp 2 · Duelo `64,28M` 12 capas en `2× T4` (`1.000` pasos = `8,19M` tokens BPE, `B_global = 32`):** 0-BP **`PWTP-LLM v0.6.2`** vence a `Backprop AdamW+WC+LA` en **los 5 hitos** (`st=1000`: **`9,68` PPL / `50,25 %`** vs `10,35` PPL / `49,63 %`, `Δ = −0,67` PPL, `IC95 [−0,73, −0,61]`), cumple estrictamente **`cos_max = 0,9379 <= 0,975`** en las 12 capas, logra el **#1 en escalamiento multi-GPU (`1,87×` vs `1,65×` Muon y `1,58×` AdamW)** y ahorra **`−21,7 %` de VRAM** (`4.383` vs `5.597 MB`), frente a `Backprop Muon-5NS` (`8,54` PPL / `52,26 %`).
-- **Exp 3 · Adaptación continua sin confusores de 5 brazos (`TinyStories → WikiText-2`, 3 semillas, `0` *replay*):** bajo planificador amortiguado `0,35×` y proyector `Q_cons` idénticos, `0-BP PWTP + Q_cons` olvida **`3,71×` menos** que `BP-AdamW + Q_cons` (`+42,44 ± 7,13` vs `+157,45 ± 2,96` PPL; retención Dominio A `27,89 %` vs `19,75 %`), frente a mayor plasticidad en Dominio B de `BP-AdamW + Q_cons` (`486,6` vs `627,5` PPL).
+---
 
-## 3D · Blindaje Anti-Revisores: Paridad Exacta de Schedule, Convergencia Larga y Comparación ACIL/GPM (Benchmark 13, `v0.5.1`)
+## Headline Verified GPU Results (`v0.8.0 Apex-GPU` · `2× NVIDIA Tesla T4`, `sm_75`)
 
-> Cero desventaja artificial para PyTorch Backprop: `Muon-5NS`, `AdamW` y `SGD-Mom` reciben el mismo calendario (`inv_decay` / `WarmupCosine` a ambos horizontes), el mismo `Lookahead` y LR afinado al alza, auditados en CPU 10 hilos 100 % sin contención (`bench13_paper_parity_uncontended.json`, 3 semillas `[42, 77, 113]`).
+All `v0.8.0` GPU runs share byte-identical initializations per seed on real `50,257` GPT-2 BPE `TinyStories`, benchmarked against **fair fast backpropagation baselines** (`Fused AdamW + PyTorch SDPA` and `Batched Muon-5NS + PyTorch SDPA`, both with matched Warmup-Cosine + Lookahead). Full archived logs: [`results/kaggle_v08_0/pwtp_v08_apex_kaggle_2xt4.json`](results/kaggle_v08_0/pwtp_v08_apex_kaggle_2xt4.json) · Self-contained notebook: [`notebooks/pwtp_v08_kaggle_2xt4.ipynb`](notebooks/pwtp_v08_kaggle_2xt4.ipynb).
 
-- **6L `1,01 M` Causal Transformer (`30,0 s` sin contención, paridad estricta):**
-  - 0-BP **`Exp-TF(A'+B+C+LA) = 7,218 ± 0,118 PPL / 44,56 % ± 0,09 % acc (#1)`** (`130,7 ms/st`, `1,19×` más rápido que `Muon`) **empata estadísticamente en PPL** con el rival más fuerte `Muon-5NS+LA(0.75,lr=0.022)` (`7,181 ± 0,078`, `Δ = +0,037`, `IC95 [-0,044, +0,119]`, ganando 2/3 semillas), **vence estrictamente 3/3 semillas en precisión (`+0,70 pp`, `LCB95 = +0,46 pp`)** y aplasta a `AdamW+WC+LA` (`10,066`, `-2,85` PPL). **`FwdOnly-6L(Probe)` (`0` lecturas de $W$)** (`8,667 PPL / 38,82 %`) vence a ambos `AdamW` en 3/3 semillas.
-  - **Barrido $\lambda_{\text{gn}}$ & convergencia larga `1.000` pasos (`exp_paper_tf_parity.json`):** incluso a $\lambda_{\text{gn}}=0{,}05$ ($\cos=0{,}800$, `37°` de $W^\top$), 0-BP (`8,588`) supera a `AdamW` (`9,823`); a `1.000` pasos (`2,05 M` tokens), 0-BP converge a **`5,662 PPL / 52,11 %`** (vs `Muon+LA 5,455`, `Muon(const) 5,647`) y 0-$W$ `FwdOnly-6L(Probe)` (`6,448`) sigue por delante de `AdamW+WC+LA` (`6,486`).
-- **Deep ResNet-8 (`45,0 s` sin contención, paridad estricta, test completo `10 K`):**
-  - 0-BP **`Turbo-ResNet(Spd+OptLA) = 64,95 % ± 0,17 % (#1)`** (con el `gn lam=0,75` sin cambios de `v0.4`, **`b0.c1 = 0,9737 <= 0,975` en TODAS las capas**, `144,8 ms/st`, **`1,41×`**) y **`Spd+GGN+OptLA+4NS = 64,84 % ± 0,24 %`** vencen en **3/3 semillas** a `Muon-5NS+WarmupCos(T=340)+LA(0.032)` (`63,00 %`, **`+1,95 pp`, `LCB95 = +1,37 pp`**) y a `Muon-5NS+WarmupCos(T=255)+LA(0.032)` (`62,57 %`, **`+2,39 pp`, `LCB95 = +1,91 pp`**); incluso en LR constante puro, `Spd-ConstLR` (`61,38 %`) vence a `Muon(const)` (`60,14 %`, `LCB95 = +0,02 pp`).
-  - **Convergencia larga `1.600` pasos (`exp_paper_resnet_parity.json`, 2,05 épocas, test `10 K`):** 0-BP alcanza **`80,28 %`** (`Spd+GGN+OptLA+4NS`) y **`80,23 %`** (`Spd+OptLA`, `b0.c1 = 0,9616 <= 0,975`), superando ampliamente a `AdamW+WC+LA` (`71,44 %`, `+8,84 pp`) y `SGD+WC` (`54,29 %`, `+25,99 pp`), frente a `Muon+WC+LA(0.032) = 82,18 %` (`-1,90 pp` honesto a pasos iguales).
-- **Split-CIFAR-10 CI (`0` *replay*) vs Backprop-ACIL & Backprop-GPM (`exp_paper_continual_lit.json`, 3 semillas, `10 K`):**
-  - A `λ=0,03` pareado, 0-BP **`ContinualRGB-ALL = 58,54 % ± 0,29 %`** (`λ=0,01: 59,02 %`) vence a `BP-AdamW-3e3+V1ZCA+ACIL(ms1344)` (`57,85 %`, `LCB95 +0,44 pp`), `BP-AdamW-3e3+ACIL(ms1344)` (`57,20 %`, `LCB95 +1,11 pp`), `ACIL-RP` (`45,57 %`), `ACIL(fc128)` (`41,82 %`), `BP-AdamW+GPM` (`17,40–17,71 %` pese a `TIL_diag = 70,82 %`) y `AdamW+EWC` (`17,02 %`, `LCB95 +41,06 pp`). Con `171.290p` exactos, 0-BP `StemDamp+CosProto` (`58,03 %`) empata a `BP-AdamW-3e3+V1ZCA+ACIL`; sin `V1-ZCA` (`shared Conv1`), 0-BP (`56,17 %`) vence a `BP-AdamW-1e3` (`55,51 %`) y cede `-1,03 pp` a `BP-AdamW-3e3` (`57,20 %`); a `λ=0,8`, `BP-AdamW-3e3+V1ZCA+ACIL` (`54,28 %`) supera a `ContinualRGB-ALL` (`51,95 %`).
+<p align="center">
+  <img src="paper/figs/fig10_v08_gpu_wallclock_victory.png" width="98%" alt="PWTP v0.8.0 GPU Wall-Clock Victory over Muon-5NS and AdamW">
+</p>
 
-## Reproducción rápida
+### 1. `33.5M` Modern LLM (`120 s` Wall-Clock, 3 Seeds `[42, 77, 113]`, `cuda:0`)
 
-```powershell
-# 1) Compilar kernel opcional Rust NHWC para Turbo-ResNet-8 (auto-fallback a PyTorch si falta)
-rustc -O --crate-type=cdylib src\wtp\exp_rust_ops\resnet_ops.rs -o src\wtp\exp_rust_ops\resnet_ops.dll
+| Model (`33,460,992` params, RoPE+SwiGLU) | 0-BP | `120 s` Val PPL $\downarrow$ | `120 s` Acc $\uparrow$ | `st=500` PPL | Throughput | Peak VRAM | $\cos_{\max}(W,G)$ |
+|---|:---:|---:|---:|---:|---:|---:|---:|
+| **`0-BP PWTP-LLM v0.8.0 Apex`** | **yes** | **`11.96 ± 0.05`** | **`47.90%`** | `16.24` | **`33,362 tok/s`** (`122.8 ms/st`) | **`2,128 MB`** | **`0.9471 <= 0.975`** |
+| `Backprop Muon-5NS (Batched+SDPA)+WC+LA` | no | `12.73 ± 0.13` | `46.96%` | **`15.25`** | `24,437 tok/s` (`167.6 ms/st`) | `3,458 MB` | — |
+| `Backprop AdamW (Fused+SDPA)+WC+LA` | no | `14.74 ± 0.34` | `45.19%` | `18.57` | `27,806 tok/s` (`147.3 ms/st`) | `3,514 MB` | — |
 
-# 2) Pruebas unitarias (25/25) + verificación Lean 4.36.0 (107 teoremas + 16/16 controles negativos)
-.\.venv\Scripts\python.exe -B tests\test_wtp_core.py
-.\.venv\Scripts\python.exe -B tests\test_modern_wtp.py
-.\.venv\Scripts\python.exe -B tests\test_deep_pwtp.py
-.\.venv\Scripts\python.exe -B tests\test_pwtp_llm_gpu.py
-lean lean\WTP_SwarmExp.lean
-lean lean\WTP_GPU.lean
+- **vs. `Backprop Muon-5NS (Batched+SDPA)`:** 0-BP wins **3/3 seeds** by **`−0.767` PPL** (`CI95 [−0.822, −0.713]`), **`+0.94 pp` Acc**, **`1.37×` faster**, **`−38.5%` VRAM**.
+- **vs. `Backprop AdamW (Fused+SDPA)`:** 0-BP wins **3/3 seeds** by **`−2.776` PPL** (`CI95 [−2.870, −2.685]`), **`+2.71 pp` Acc**, **`1.20×` faster**, **`−39.4%` VRAM**.
 
-# 3) Benchmark 13 · Árbitro anti-revisores sin contención (paridad estricta de schedule+LA, 3 semillas) y suite de paridad/convergencia larga/ACIL-GPM
-.\.venv\Scripts\python.exe -u -B benchmarks\bench13_paper_parity_uncontended.py
-.\.venv\Scripts\python.exe -u -B benchmarks\exp_paper_tf_parity.py
-.\.venv\Scripts\python.exe -u -B benchmarks\exp_paper_resnet_parity.py
-.\.venv\Scripts\python.exe -u -B benchmarks\exp_paper_continual_lit.py
+### 2. `64.28M` 12-Layer LLM (`240 s` Equal Wall-Clock on `2× NVIDIA T4`, $B_{\text{global}}=32$)
 
-# 4) Benchmark 12 · Duelo combinatorio Deep-PWTP v0.5 sin contención (6L TF, ResNet-8, Split-CIFAR-10 CI, FwdOnly)
-.\.venv\Scripts\python.exe -u -B benchmarks\bench12_swarm_combinations.py
+| Model (`64,279,552` params, 12L) | 0-BP | `240 s` Val PPL $\downarrow$ | Acc $\uparrow$ | Steps | `2× T4` Throughput | 2-GPU Scaling | Peak VRAM (GPU0) | $\cos_{\max}$ |
+|---|:---:|---:|---:|---:|---:|---:|---:|---:|
+| **`0-BP PWTP-LLM v0.8.0 Apex`** | **yes** | **`9.123`** | **`50.99%`** | **`953`** | **`32,695 tok/s`** | **`1.92×`** | **`3,521 MB`** | **`0.9467`** |
+| `Backprop Muon-5NS (Batched+SDPA)` | no | `9.532` | `50.33%` | `705` | `24,214 tok/s` | `1.80×` | `4,869 MB` | — |
+| `Backprop AdamW (Fused+SDPA)` | no | `10.845` | `48.80%` | `799` | `27,702 tok/s` | `1.63×` | `5,522 MB` | — |
 
-# 5) Experimentos individuales v0.5 y benchmarks v0.1–v0.4 (1 a 11)
-.\.venv\Scripts\python.exe -u -B benchmarks\exp_tf_credit.py
-.\.venv\Scripts\python.exe -u -B benchmarks\exp_resnet_turbo.py
-.\.venv\Scripts\python.exe -u -B benchmarks\exp_continual_rgb.py
-.\.venv\Scripts\python.exe -u -B benchmarks\exp_fwd_only_deep.py
-.\.venv\Scripts\python.exe -u -B benchmarks\bench9_deep_6layer_transformer.py
-.\.venv\Scripts\python.exe -u -B benchmarks\bench10_deep_resnet8_cifar10.py
-.\.venv\Scripts\python.exe -u -B benchmarks\bench11_ultradeep_20layers.py
-.\.venv\Scripts\python.exe -u -B benchmarks\bench8_turbo_vs_muon_adamw_sgd.py
-# 6) Regenerar las 8 figuras vectoriales (PDF + PNG 300 DPI) y compilar las monografías EN y ES
-.\.venv\Scripts\python.exe -B paper\generate_figures.py
-tectonic paper\pwtp_paper_en.tex
-tectonic paper\pwtp_paper_es.tex
+- **vs. `Backprop Muon-5NS`:** **`−0.409` PPL** (`CI95 [−0.480, −0.343]`), **`+0.67 pp` Acc**, **`1.35×` faster**, **`−27.7%` VRAM**.
+- **vs. `Backprop AdamW`:** **`−1.723` PPL** (`CI95 [−1.811, −1.638]`), **`+2.20 pp` Acc**, **`1.19×` faster**, **`−36.2%` VRAM**.
+
+### 3. `123.55M` GPT-2 Small (`12L, d=768, H=12`) on `2× T4` & `T=512` OOM Boundary
+
+<p align="center">
+  <img src="paper/figs/fig11_v08_124m_gpt2small_oom.png" width="98%" alt="PWTP v0.8.0 123.55M GPT-2 Small and T=512 OOM Boundary">
+</p>
+
+- **350-Step Head-to-Head (`2.87M` BPE tokens, `2× T4`):** 0-BP `PWTP-LLM v0.8.0` finishes in **`172.4 s`** (`16,726 tok/s`, **`1.88×` scaling**, **`5,592 MB` GPU0**, `cos_max = 0.9477 <= 0.975`) at **`14.76` PPL (`44.84%`)**, crushing `Backprop AdamW (Fused+SDPA)` (`19.88` PPL / `41.38%` in `179.2 s`, `8,114 MB`) by **`−5.13` PPL** (`CI95 [−5.33, −4.93]`) and **`−31.1%` VRAM** (`−2,522 MB`). At equal 350 steps, `Backprop Muon-5NS` reaches `12.92` PPL in `227.3 s` (`6,849 MB`, `1.32×` slower than 0-BP).
+- **`T=512` Long-Context OOM Boundary (`1× T4 15.64 GB`):** At `B=8` (`4,096` tok), 0-BP `v0.8.0` Triton Flash-Credit uses **`5,114 MB`** vs `9,115 MB` (`−43.9%` VRAM). At **`B=16` (`8,192` tok)**, **0-BP `PWTP-LLM v0.8.0` runs cleanly at `10,978 MB` (`10.72 GB`), while `Backprop AdamW (Fused+SDPA)` crashes with `CUDA out of memory`!**
+
+---
+
+## Core Scientific Pillars (CPU Parity, 0-$W$-Read, Zero-Replay Continual, & 136 Lean 4 Proofs)
+
+- **6L `1.01M` Causal Transformer (30 s Uncontended CPU, Bench 13a, 3 seeds):** Under exact `inv_decay` + Lookahead parity, 0-BP `Exp-TF(A'+B+C+LA)` (`130.7 ms/st`, `1.19×` faster) statistically ties `Backprop Muon-5NS+LA` in PPL (`7.218` vs `7.181`, `CI95 [-0.044, +0.119]`), strictly wins **3/3 seeds in accuracy** (`44.56%` vs `43.86%`, `LCB95 +0.46 pp`), beats `AdamW+WC+LA` by `−2.85` PPL, and converges to `5.662` PPL (`52.11%`) at 1,000 steps.
+- **Deep ResNet-8 (45 s Uncontended CPU + 7 Rust NHWC Kernels, Bench 13b, 3 seeds, 10K test):** 0-BP `Turbo-ResNet(Spd+OptLA)` (`gn 0.75`, `cos_b0.c1 = 0.9737 <= 0.975`) ranks **#1 at `64.95% ± 0.17%`** (`144.8 ms/st`, `1.41×` faster), beating schedule-matched `Muon+WC(T=340)+LA` (`63.00%`, **`+1.95 pp`, `LCB95 +1.37 pp`**) and reaching **`80.23%–80.28%`** at 1,600 steps (`+8.8 pp` over `AdamW`).
+- **Pure Forward-Only Deep (0-BP AND 0 $W$-Reads):** Structurally isolated `FwdOnly-6L(Probe)` (verified `0.0` diff under `NaN` weight corruption) beats `Backprop AdamW` at 30 s (`8.667` vs `9.489` PPL) and 1,000 steps (`6.448` vs `6.486` PPL), and beats `DFA-CNN` by **`+29.48 pp`** (`63.01%` vs `33.53%`) on CIFAR-10.
+- **Zero-Replay Continual Learning:** Joint `[W|b]` null-space projection (`Q_cons`) hits **`76.24%`** on Split-MNIST vs `19.73%` for `AdamW+EWC`; `ContinualRGB-ALL` achieves **`58.54%`** (`λ=0.03`) / **`59.02%`** (`λ=0.01`) on Split-CIFAR-10 CIL (`0` replay, no task ID), matching/exceeding `Backprop-ACIL` (`57.85%`) while `Backprop-GPM` collapses to `17.40%` CIL. On `33.5M` LLM domain transfer (`TinyStories → WikiText-2`, 5-arm confounder-free), matched `0-BP PWTP + Q_cons` forgets **`3.71×` less** than identically damped `BP-AdamW + Q_cons` (`+42.44` vs `+157.45` PPL).
+- **136 Standalone Lean 4.36.0 Formal Proofs (`lean/`):** `WTP.lean` (19) + `WTP_Modern.lean` (11) + `WTP_Deep.lean` (8) + `WTP_SwarmExp.lean` (26) + `WTP_GPU.lean` (43) + `WTP_Adaptive.lean` (29) = **136 verified declarations**, `0 Mathlib`, `0 sorryAx`, `0 native_decide`, **`20/20` negative controls rejected**.
+
+---
+
+## Installation & 30-Second Quickstart
+
+```bash
+git clone https://github.com/luisagreda-aidev/pwtp.git
+cd pwtp
+pip install -e ".[dev]"
+
+# Optional: compile the 7 zero-dependency multi-threaded Rust NHWC CPU kernels
+pwtp build-rust
+
+# Inspect hardware, Triton/Rust/Lean status, and DOIs
+pwtp info
+
+# Train a zero-backpropagation RoPE+SwiGLU causal LLM live with zero-autograd audit
+pwtp quickstart --steps 12
+
+# Run the complete scientific verification suite (all unit tests + 136 Lean 4 proofs)
+python -B scripts/verify_all.py
 ```
 
-Ver todas las tablas, ecuaciones, ablaciones y la declaración honesta de límites abiertos en [`REPORT_WTP.md`](REPORT_WTP.md) y en las monografías completas bilingües [`paper/pwtp_paper_en.pdf`](paper/pwtp_paper_en.pdf) ([`paper/pwtp_paper_en.tex`](paper/pwtp_paper_en.tex)) y [`paper/pwtp_paper_es.pdf`](paper/pwtp_paper_es.pdf) ([`paper/pwtp_paper_es.tex`](paper/pwtp_paper_es.tex)).
+### Python API Example (`PWTPModernLLMv08`, 0 `loss.backward()`)
+
+```python
+import torch
+import pwtp
+
+cfg = pwtp.ModernLLMConfig(
+    vocab_size=256, seq_len=64, d_model=128, n_heads=4, n_kv_heads=4,
+    d_ff=256, n_layers=4, tie_embeddings=True, group_size=64,
+)
+device = "cuda" if torch.cuda.is_available() else "cpu"
+model = pwtp.PWTPModernLLMv08(
+    cfg, seed=42, device=device, use_fp16=(device == "cuda"), use_triton=(device == "cuda"),
+)
+assert pwtp.verify_zero_autograd(model)["zero_autograd_verified"]
+
+x = torch.randint(0, cfg.vocab_size, (4, cfg.seq_len), device=device)
+y = torch.randint(0, cfg.vocab_size, (4, cfg.seq_len), device=device)
+loss = model.train_batch(x, y, lr_scale=1.0)
+print("loss:", float(loss), "| cos:", model.mean_credit_cosine())
+```
+
+More runnable examples live in [`examples/`](examples/) (`quickstart_llm_0bp.py`, `quickstart_continual_0replay.py`, `quickstart_fwdonly_0w.py`).
+
+---
+
+## Candid Open Frontiers
+
+We report negative results and active frontiers with the same rigor as our wins:
+1. **Equal-step lead of `Backprop Muon-5NS`:** At matched step counts (ignoring wall-clock speed and VRAM), exact-$W^\top$ `Muon-5NS` leads by `~0.99` PPL on `33.5M` (`st=500`) and `1.84` PPL on `123.55M` (`st=350`); `0-BP v0.8.0` overtakes `Muon-5NS` in wall-clock time via its `1.32×–1.37×` step throughput and `1.88×–1.92×` 2-GPU scaling.
+2. **Flash-Credit speed vs. memory trade-off at `T=512`:** At `123.55M T=512 B=8`, our first-generation Triton Flash-Credit kernel saves `-43.9%` VRAM and prevents OOM at `B=16`, but runs at `726 ms` vs `417 ms` for cuDNN/FlashAttention-2 SDPA (pipelined warp-specialized tiling is open future work).
+3. **INT8 `torch._int_mm` dynamic quantization:** Verified accurate (`cos = 0.999938`), yet unfused quant/dequant overhead slows T4 steps at `d <= 1024`; fusing INT8 quant into Triton epilogues is left for future work.
+4. **Stability–plasticity in continual LLMs & scaling beyond `123.55M`:** In 5-arm continual LLM adaptation, `BP-AdamW+Q_cons` reaches lower Domain-B PPL (`486.6` vs `627.5`) while forgetting `3.71×` more on Domain A; scaling `0-BP PWTP-LLM` to `300M–1B+` tokens/parameters on Hopper/Blackwell GPUs remains open work.
+
+---
+
+## Repository Structure
+
+| Path | Description |
+|---|---|
+| [`src/pwtp/`](src/pwtp/) | Public scientific package facade (`import pwtp`, `verify_zero_autograd`, `pwtp` CLI) |
+| [`src/wtp/`](src/wtp/) | Core zero-backprop engines (`v0.1–v0.8.0`), 7 Triton GPU kernels, and 7 Rust NHWC kernels (`exp_rust_ops/resnet_ops.rs`) |
+| [`lean/`](lean/) | 6 standalone Lean 4.36.0 proof suites (**136 theorems**) + **20/20** falsified negative controls (`NegControl*.lean`) |
+| [`tests/`](tests/) | 7 unit test suites (`41` passing tests verifying 0-autograd, forward parity, Adaptive-$\lambda$, Flash-Credit, and CLI) |
+| [`benchmarks/`](benchmarks/) | All 13 CPU benchmark suites + strict schedule-parity and ACIL/GPM duels |
+| [`notebooks/`](notebooks/) | Self-contained Kaggle `2× NVIDIA T4` notebooks (`v0.6.2`, `v0.7.0`, `v0.8.0`) + deterministic builders |
+| [`results/`](results/) | Complete archived JSON benchmark logs (`CPU` + `2× T4` GPU) |
+| [`paper/`](paper/) | Bilingual LaTeX monographs (EN & ES), 22 BibTeX references, 11 vector figures (`figs/`), and `generate_figures.py` |
+| [`docs/`](docs/) | [`ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md), [`API.md`](docs/API.md) |
+| [`examples/`](examples/) | Minimal runnable 0-BP LLM, zero-replay continual learning, and 0-$W$-read Forward-Only scripts |
+| [`scripts/`](scripts/) | [`verify_all.py`](scripts/verify_all.py) one-command scientific audit runner |
+
+---
+
+## Citation
+
+If you use **PWTP**, its Triton/Rust kernels, benchmark suites, or Lean 4 formal proofs, please cite:
+
+```bibtex
+@misc{agreda2026pwtp,
+  author       = {Agreda Gonzalez, Luis Eduardo},
+  title        = {{Polar-Woodbury Target Propagation: Competitive Deep Training Without Backpropagation, Zero-Weight-Read Probes, and Replay-Free Continual Learning --- 136 Lean 4 Proofs, Rust \& Triton Kernels, and 33.5M--123.6M LLMs Beating Muon \& AdamW on 2x NVIDIA T4 GPUs}},
+  year         = {2026},
+  month        = dec,
+  version      = {0.8.0},
+  publisher    = {Zenodo},
+  doi          = {10.5281/zenodo.25706322},
+  url          = {https://doi.org/10.5281/zenodo.25706322},
+  note         = {Concept DOI (all versions): 10.5281/zenodo.25641480. Code: https://github.com/luisagreda-aidev/pwtp}
+}
+```
+
+Machine-readable citation metadata is provided in [`CITATION.cff`](CITATION.cff). Licensed under the [MIT License](LICENSE).
