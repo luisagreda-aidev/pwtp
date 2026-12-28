@@ -82,6 +82,7 @@ def parse_lean_counts() -> list[dict[str, Any]]:
         ("WTP_Modern.lean", "lean_verificado_wtp_modern.txt", 3, 5, "Residual Polar non-vanishing,\nSoftmax invariance, Conv2d 0-forget"),
         ("WTP_Deep.lean", "lean_verificado_wtp_deep.txt", 3, 8, "Head-GN hierarchy & ratio,\nBernoulli residual, GAP conservation"),
         ("WTP_SwarmExp.lean", "lean_verificado_wtp_swarm.txt", 2, 11, "0-W-read cov. exactness, DynExpand\n0-drift & rank growth, DTP fixed-pt"),
+        ("WTP_GPU.lean", "lean_verificado_wtp_gpu.txt", 4, 18, "RoPE adjoint, Norm-Woodbury scale\ninv., HS n×n quad., Q_cons Pythag."),
     ]
     rows: list[dict[str, Any]] = []
     for fname, log_name, expected_neg, main_cnt, topic in specs:
@@ -105,8 +106,8 @@ def parse_lean_counts() -> list[dict[str, Any]]:
             "neg_rejected": rej,
             "topic": topic,
         })
-    assert sum(r["total"] for r in rows) == 64
-    assert sum(r["neg_rejected"] for r in rows) == 12
+    assert sum(r["total"] for r in rows) == 107
+    assert sum(r["neg_rejected"] for r in rows) == 16
     return rows
 
 
@@ -193,29 +194,29 @@ def fig1_architecture_overview() -> None:
 
     ax.text(
         6.8, 6.72,
-        "Deep-PWTP (v0.1–v0.5.1): Backpropagation-Free Learning, Rust NHWC Kernels & Formal Lean 4 Stack",
-        ha="center", va="center", fontsize=12.0, fontweight="bold", color="#0B2E2E",
+        "Deep-PWTP & PWTP-LLM (v0.1–v0.6.2): Backprop-Free CPU/2×T4 GPU Training, Rust NHWC & 107 Lean 4 Proofs",
+        ha="center", va="center", fontsize=11.4, fontweight="bold", color="#0B2E2E",
     )
     ax.text(
         6.8, 6.38,
         f"100% @torch.no_grad() (requires_grad=False)  •  0-W-Read Online Probes  •  "
-        f"Zero-Replay Orthogonal CIL  •  {n_thms} Lean 4.36.0 Theorems ({n_neg}/{n_neg} Neg. Controls Rejected)",
-        ha="center", va="center", fontsize=8.5, color="#4A5568",
+        f"64.3M 2×T4 Modern LLM  •  {n_thms} Lean 4.36.0 Theorems ({n_neg}/{n_neg} Neg. Controls Rejected)",
+        ha="center", va="center", fontsize=8.4, color="#4A5568",
     )
 
-    # Pillar 1 (Top-Left): 0-BP Core + Rust NHWC
+    # Pillar 1 (Top-Left): 0-BP Core + Rust NHWC + GPU Engine
     draw_box(
         ax, 0.22, 3.68, 4.10, 2.38,
-        "Pillar 1: 0-BP Core & Rust NHWC Engine",
-        "• Polar-Woodbury (PWTP): cached rank-r bilinear\n"
-        "  Woodbury addmm + Jordan 3–4NS Polar Express\n"
-        "• Head-Aware Damped Gauss-Newton (Head-GN):\n"
-        "  G_h = (W_h W_h^T + λI)^(-1) W_h, cos(W,G) ≤ 0.952\n"
-        "• Alignment-matched energy + Lookahead (k=6)\n"
+        "Pillar 1: 0-BP Core (CPU Rust & 2×T4 GPU)",
+        "• Polar-Woodbury (PWTP): scale-invariant norm.\n"
+        "  Woodbury + batched FP16 Jordan 3–4NS Polar\n"
+        "• Aspect-Balanced O(d·g²) Group-GN + pure-bmm\n"
+        "  Hotelling-Schultz (0 MAGMA, cos_max ≤ 0.938)\n"
+        "• Modern GPU LLM: Pre-RMSNorm + exact R(−θ)\n"
+        "  RoPE + SwiGLU + chunked 50K BPE CE + LA(k=6)\n"
         "• 7 std-only Rust C-ABI NHWC kernels (852 LoC):\n"
-        "  fused RMSNorm+LReLU, u8 MaxPool/Unpool,\n"
-        "  3·C_in row-copy im2col + flipped conv2d credit",
-        fc="#EDF7F6", ec=C_TEAL, hdr_h=0.44, title_fs=8.1, body_fs=7.15,
+        "  fused RMSNorm+LReLU, u8 MaxPool, im2col",
+        fc="#EDF7F6", ec=C_TEAL, hdr_h=0.44, title_fs=8.0, body_fs=7.05,
     )
 
     # Pillar 2 (Bottom-Left): 0-W-Read Forward-Only + Zero-Replay Continual
@@ -227,39 +228,39 @@ def fig1_architecture_overview() -> None:
         "• Contrastive forward probe (H+σE), 0.0 NaN diff\n"
         f"• 6L TF: {tf_fwd['ppl']:.3f} PPL (30s) · 6.448 (1k st) vs AdamW\n"
         "  Spontaneous alignment cos: 0.0002 → 0.8281\n"
-        "B. Zero-Replay Continual Learning (NO Task ID):\n"
+        "B. Zero-Replay Continual Learning (NO Replay):\n"
         "• Split-MNIST: 76.24% (+56.51 pp vs AdamW+EWC)\n"
         f"• Split-CIFAR-10: {crgb_all['acc_avg']*100:.2f}% ALL / {crgb_sd['acc_avg']*100:.2f}% exact\n"
-        "  (V1-ZCA stem + 6.94 MB Gram + DynExpand)",
-        fc="#F5EFFA", ec=C_PURP, hdr_h=0.44, title_fs=8.0, body_fs=7.05,
+        "• 33.5M LLM 5-arm Q_cons: 3.71× less forgetting",
+        fc="#F5EFFA", ec=C_PURP, hdr_h=0.44, title_fs=8.0, body_fs=6.95,
     )
 
-    # Pillar 3 (Center): Strict Schedule/Lookahead Parity Showdowns
+    # Pillar 3 (Center): Strict Schedule/Lookahead Parity Showdowns (CPU + 2x T4 GPU)
     draw_box(
         ax, 4.76, 0.30, 4.22, 5.76,
-        "Pillar 3: Strict Schedule-Parity Benchmarks",
-        "13 Real CPU Suites · Byte-Identical Shared Init\n"
+        "Pillar 3: Strict CPU & 2×T4 GPU Benchmarks",
+        "14 Real Suites · Byte-Identical Shared Init\n"
         "Identical WarmupCosine + Lookahead on All Baselines\n"
         "──────────────────────────────────────\n"
-        "1. 6L 1.01M Causal Transformer (WikiText-2, 30s):\n"
-        f"   • Exp-TF(A'+B+C+LA): {tf_best['ppl']:.3f} PPL / {tf_best['acc']*100:.2f}% Acc\n"
-        f"   • Muon-5NS+LA(0.75): {tf_muon['ppl']:.3f} PPL / {tf_muon['acc']*100:.2f}% Acc\n"
-        f"   • #1 Acc (+0.70 pp, LCB95 +0.46), {tf_muon['ms_per_step']/tf_best['ms_per_step']:.2f}× faster\n"
-        "   • 1,000-step (2.05M tok): 5.662 vs Muon-const 5.647\n"
+        "1. 6L 1.01M Causal Transformer (WikiText-2, 30s CPU):\n"
+        f"   • Exp-TF(A'+B+C+LA): {tf_best['ppl']:.3f} PPL / {tf_best['acc']*100:.2f}% (#1)\n"
+        f"   • Muon-5NS+LA(0.75): {tf_muon['ppl']:.3f} PPL / {tf_muon['acc']*100:.2f}%\n"
+        f"   • +0.70 pp (LCB95 +0.46), {tf_muon['ms_per_step']/tf_best['ms_per_step']:.2f}× faster; 1k st: 5.662\n"
         "──────────────────────────────────────\n"
-        "2. Deep ResNet-8 (493.6K, CIFAR-10 + Aug, 45s):\n"
+        "2. Deep ResNet-8 (493.6K, CIFAR-10 + Aug, 45s CPU):\n"
         f"   • Turbo(Spd+OptLA): {rn_best['acc']*100:.2f}% ({rn_best['ms_per_step']:.1f} ms/st)\n"
-        f"   • Muon+WC+LA(0.032): {rn_muon['acc']*100:.2f}% ({rn_muon['ms_per_step']:.1f} ms/st)\n"
-        f"   • +{(rn_best['acc']-rn_muon['acc'])*100:.2f} pp (LCB95 +1.37 pp), 1.37–1.41× faster\n"
+        f"   • Muon+WC+LA(0.032): {rn_muon['acc']*100:.2f}% (+1.95 pp, 1.41×)\n"
         "   • 1,600-step (2.05 ep): 80.23% (b0.c1=0.962) / 80.28%\n"
         "──────────────────────────────────────\n"
-        "3. Multi-Arch Pareto & Depth (Up to 20 Layers):\n"
-        "   • CIFAR-10 CNN 68.27% · F-MNIST 88.23% (3.32×)\n"
-        "   • 12L/16L/20L no-norm stable (DFA explodes 10^12)\n"
+        "3. 33.5M & 64.3M Modern LLMs on 2× NVIDIA T4:\n"
+        "   • 33.5M (3 seeds, st=500): 17.10 beats AdamW 18.46\n"
+        "     (−32.5% VRAM; Muon leads at 120s: 13.70 vs 16.53)\n"
+        "   • 64.3M 12L (8.19M BPE tok): 9.68 beats AdamW 10.35\n"
+        "     (1.87× 2×T4 scaling, −21.7% VRAM, cos_max=0.938)\n"
         "──────────────────────────────────────\n"
-        "4. Split-CIFAR-10 CIL vs Literature (3 seeds, 10k):\n"
-        "   • Beats BP-ACIL (57.85%/57.20%) & BP-GPM (17.40%)",
-        fc="#EEF4FA", ec=C_NAVY, hdr_h=0.46, title_fs=8.2, body_fs=7.0,
+        "4. Multi-Arch & Continual (20L, ACIL/GPM, 5-Arm LLM):\n"
+        "   • Split-CIFAR-10 beats BP-ACIL (57.85%) & GPM (17.4%)",
+        fc="#EEF4FA", ec=C_NAVY, hdr_h=0.46, title_fs=8.1, body_fs=6.85,
     )
 
     # Pillar 4 (Right): Formal Verification in Standalone Lean 4.36.0
@@ -269,23 +270,22 @@ def fig1_architecture_overview() -> None:
         f"Zero Mathlib · Zero sorryAx · Zero native_decide\n"
         f"{n_thms} Checked Theorems · {n_neg}/{n_neg} Neg. Controls Rejected\n"
         "────────────────────────────────────\n"
-        f"• WTP.lean ({lean_rows[0]['total']} thms, {lean_rows[0]['neg_rejected']} neg. ctrls):\n"
-        "  Woodbury left/right inverse, orthogonal\n"
-        "  pass-through, Polar unit gain at any depth,\n"
-        "  strict condition improvement vs BP, descent\n\n"
-        f"• WTP_Modern.lean ({lean_rows[1]['total']} thms, {lean_rows[1]['neg_rejected']} neg. ctrls):\n"
-        "  Residual Polar non-vanishing, Softmax\n"
-        "  shift annihilation, Conv2d 0-forgetting\n\n"
-        f"• WTP_Deep.lean ({lean_rows[2]['total']} thms, {lean_rows[2]['neg_rejected']} neg. ctrls):\n"
-        "  Head-GN hierarchy & ratio invariance,\n"
-        "  Bernoulli residual lower bound, exact GAP\n"
-        "  credit conservation\n\n"
+        f"• WTP.lean ({lean_rows[0]['total']} thms, {lean_rows[0]['neg_rejected']} neg.): Woodbury exact\n"
+        "  inv., Polar unit gain, strict cond. vs BP\n"
+        f"• WTP_Modern.lean ({lean_rows[1]['total']} thms, {lean_rows[1]['neg_rejected']} neg.): Residual\n"
+        "  non-vanishing, Softmax 0-sum, Conv2d 0-forget\n"
+        f"• WTP_Deep.lean ({lean_rows[2]['total']} thms, {lean_rows[2]['neg_rejected']} neg.): Head-GN\n"
+        "  hierarchy, Bernoulli lower bound, GAP exact\n"
         f"• WTP_SwarmExp.lean ({lean_rows[3]['total']} thms, {lean_rows[3]['neg_rejected']} neg.):\n"
-        "  0-W-read covariance right-inverse & energy,\n"
-        "  DynExpand 0-drift + rank growth, DTP eq.\n"
+        "  0-W-read cov. exactness, DynExpand, DTP eq.\n"
+        f"• WTP_GPU.lean ({lean_rows[4]['total']} thms, {lean_rows[4]['neg_rejected']} neg.):\n"
+        "  RoPE R(−θ) adjoint & norm preservation,\n"
+        "  Normalized Woodbury P_norm(cU)=P_norm(U),\n"
+        "  n×n Hotelling-Schultz I−AP'=(I−AP)²,\n"
+        "  Q_cons zero Dom-A drift & Pythag. norm\n"
         "────────────────────────────────────\n"
-        "16/16 Regression Tests · <3.6e-6 Fwd Match",
-        fc="#EEF8F1", ec=C_EMER, hdr_h=0.46, title_fs=8.2, body_fs=6.95,
+        "25/25 Unit Tests · <4.8e-7 GPU Fwd Parity",
+        fc="#EEF8F1", ec=C_EMER, hdr_h=0.46, title_fs=8.1, body_fs=6.78,
     )
 
     # Arrows connecting pillars cleanly
@@ -1046,11 +1046,11 @@ def fig8_lean4_verification_ledger() -> None:
             ax1.text(r["main"] + r["helper"] / 2.0, i, str(r["helper"]), va="center", ha="center", fontsize=8.0, fontweight="bold", color="white")
 
     ax1.set_yticks(y)
-    ax1.set_yticklabels(lbls, fontsize=7.6)
-    ax1.set_xlim(0, 42.0)
+    ax1.set_yticklabels(lbls, fontsize=7.3)
+    ax1.set_xlim(0, 68.0)
     ax1.set_xlabel("Verified Declarations Checked via #print axioms (Lean 4.36.0 Core)")
     ax1.set_title(f"A. {total_thms} Standalone Lean 4.36.0 Theorems & {total_neg}/{total_neg} Negative Controls")
-    ax1.legend(loc="center right", bbox_to_anchor=(0.99, 0.42), fontsize=7.6)
+    ax1.legend(loc="upper right", bbox_to_anchor=(0.99, 0.72), fontsize=7.4)
 
     # Panel B: Formal Integrity & Reproducibility Certificate Cards
     ax2.set_xlim(0, 10)
@@ -1060,18 +1060,19 @@ def fig8_lean4_verification_ledger() -> None:
 
     fwd_tf = b13["preflight_integrity"]["tf_6L_fwd_diff"]
     fwd_rn = b13["preflight_integrity"]["resnet8_fwd_diff"]
-    nan_ok = b12["preflight_integrity"]["fwd_only_zero_w_audit"]
+    gpu_j = load_json("kaggle_v06_2/pwtp_v062_kaggle_2xt4_rigor.json")
+    fwd_gpu = gpu_j["preflight"]["fwd_diff_vs_pytorch"]
 
     cards = [
         (0.2, 7.65, 9.6, 2.05, "Lean 4.36.0 Kernel Audit — PASS (Exit 0)",
-         f"• {total_thms}/{total_thms} theorems verified with #print axioms\n"
+         f"• {total_thms}/{total_thms} theorems verified with #print axioms (5 files)\n"
          f"• 0 Mathlib · 0 sorryAx · 0 native_decide · 0 warnings\n"
          f"• {total_neg}/{total_neg} intentional false NegControl*.lean rejected (exit=1)",
          "#EDF7F6", C_TEAL),
         (0.2, 5.20, 9.6, 2.05, "0-Backprop & Exact Forward Parity — PASS",
-         f"• 100% @torch.no_grad() & requires_grad=False on all params\n"
+         f"• 100% @torch.no_grad() & requires_grad=False (CPU + 2×T4 GPU)\n"
          f"• Audited under torch.enable_grad(): grad=None, grad_fn=None\n"
-         f"• Fwd diff vs PyTorch: {fwd_tf:.2e} (6L TF) · {fwd_rn:.2e} (ResNet-8) · 0.0 (CNN)",
+         f"• Fwd diff vs PyTorch: {fwd_tf:.2e} (6L TF) · {fwd_rn:.2e} (RN8) · {fwd_gpu:.2e} (GPU LLM)",
          "#EEF8F1", C_EMER),
         (0.2, 2.75, 9.6, 2.05, "0-W-Read NaN-Corruption Certificate — PASS",
          "• _FwdOnlyCovEstimator holds 0 references/pointers to W\n"
@@ -1079,20 +1080,153 @@ def fig8_lean4_verification_ledger() -> None:
          "• Contrastive forward probe uses black-box forward(H+σE) only",
          "#F5EFFA", C_PURP),
         (0.2, 0.30, 9.6, 2.05, "Regression Suite & Credit Honesty — PASS",
-         "• 16/16 unit regression tests PASS (core 7, modern 6, deep 3)\n"
-         "• All headline 0-BP models maintain mean cos(W,G) ≤ 0.952\n"
-         "  (ResNet-8 Spd+OptLA: all conv layers ≤ 0.9737 ≤ 0.975)",
+         "• 25/25 unit tests PASS (core 7, mod 6, deep 3, GPU LLM 9)\n"
+         "• CPU ResNet-8 all conv layers ≤ 0.9737; GPU 33.5M cos_max ≤ 0.916\n"
+         "• GPU 64.3M 12L all blocks cos_max = 0.9379 ≤ 0.975 cap!",
          "#EEF4FA", C_NAVY),
     ]
     for cx, cy, cw, ch, title, body, fc, ec in cards:
-        draw_box(ax2, cx, cy, cw, ch, title, body, fc, ec, hdr_h=0.52, title_fs=8.1, body_fs=7.15)
+        draw_box(ax2, cx, cy, cw, ch, title, body, fc, ec, hdr_h=0.52, title_fs=8.1, body_fs=7.10)
 
     fig.tight_layout()
     save_fig(fig, "fig8_lean4_verification_ledger")
 
 
+# =============================================================================
+# Figure 9: GPU-Scale 2x NVIDIA T4 Modern LLMs (33.5M 3-Seed + 64.3M Duel + 5-Arm Continual)
+# =============================================================================
+
+def fig9_gpu_2xt4_llm_rigor() -> None:
+    d = load_json("kaggle_v06_2/pwtp_v062_kaggle_2xt4_rigor.json")
+    e1 = d["exp1_33m_3seed_gpu_parity"]
+    e2 = d["exp2_64m_2xt4_head_to_head"]
+    e3 = d["exp3_33m_3seed_5arm_continual"]
+
+    fig, axes = plt.subplots(2, 2, figsize=(13.2, 8.8))
+
+    # Panel A: Exp 1 — 33.5M Modern LLM GPU Parity (3 Seeds [42,77,113], cuda:0 uncontended)
+    ax = axes[0, 0]
+    agg1 = e1["aggregate"]
+    keys = ["pwtp", "muon", "adamw"]
+    lbls = ["0-BP PWTP\nv0.6.2\n(2.56 GB)", "Backprop\nMuon-5NS\n(3.74 GB)", "Backprop\nAdamW\n(3.79 GB)"]
+    cols = [C_TEAL, C_NAVY, C_AMBER]
+    x = np.arange(3)
+    w = 0.34
+    m500 = [agg1[k]["st500_ppl"]["mean"] for k in keys]
+    s500 = [agg1[k]["st500_ppl"]["std"] for k in keys]
+    m120 = [agg1[k]["final_ppl"]["mean"] for k in keys]
+    s120 = [agg1[k]["final_ppl"]["std"] for k in keys]
+
+    b1 = ax.bar(x - w / 2, m500, w, yerr=s500, capsize=3.5, color=cols, alpha=0.58, edgecolor="white", label="Equal Steps (st=500, 2.05M tok)")
+    b2 = ax.bar(x + w / 2, m120, w, yerr=s120, capsize=3.5, color=cols, edgecolor="#222222", lw=0.75, label="Equal GPU Wall-Clock (120 s)")
+    for r, v in zip(b1, m500):
+        ax.text(r.get_x() + r.get_width() / 2, v + 0.32, f"{v:.2f}", ha="center", va="bottom", fontsize=7.6, color="#333333")
+    for r, v in zip(b2, m120):
+        ax.text(r.get_x() + r.get_width() / 2, v + 0.32, f"{v:.2f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=C_DARK)
+    ax.set_xticks(x)
+    ax.set_xticklabels(lbls, fontsize=7.8)
+    ax.set_ylim(0, 22.8)
+    ax.set_ylabel("Validation Perplexity (50,257 BPE, ↓)")
+    ax.set_title("A. 33.5M Modern LLM GPU Parity (3 Seeds, cuda:0)")
+    ax.legend(loc="upper left", fontsize=7.4)
+    ax.text(
+        0.98, 0.96,
+        "st=500: 0-BP beats AdamW 3/3 seeds\nΔ = −1.36 PPL (CI95 [−1.42, −1.30])\n−32.5% VRAM · cos_max = 0.916",
+        transform=ax.transAxes, ha="right", va="top", fontsize=6.9,
+        bbox=dict(boxstyle="round,pad=0.28", fc="#EDF7F6", ec=C_TEAL, lw=0.8),
+    )
+
+    # Panel B: Exp 2 — 64.28M 12-Layer Head-to-Head on 2x T4 (8.19M BPE tokens)
+    ax = axes[0, 1]
+    arm_styles = [
+        (e2["arms"][0], C_TEAL, "s", "-", "0-BP PWTP v0.6.2 (9.68 PPL, 50.3%, 4,383 MB)"),
+        (e2["arms"][1], C_NAVY, "o", "--", "BP Muon-5NS+WC+LA (8.54 PPL, 52.3%, 5,441 MB)"),
+        (e2["arms"][2], C_AMBER, "^", "-.", "BP AdamW+WC+LA (10.35 PPL, 49.6%, 5,597 MB)"),
+    ]
+    for arm, col, mk, ls, lbl in arm_styles:
+        xs = [r["tokens"] / 1e6 for r in arm["history"]]
+        ys = [r["ppl"] for r in arm["history"]]
+        ax.plot(xs, ys, marker=mk, ls=ls, lw=2.1, ms=5.5, color=col, label=lbl)
+    ax.set_xlabel("Tokens Seen (Millions, GPT-2 BPE, B_global=32 on 2× T4)")
+    ax.set_ylabel("Validation Perplexity (↓)")
+    ax.set_title("B. 64.3M 12-Layer Head-to-Head on 2× NVIDIA T4")
+    ax.legend(loc="upper right", fontsize=7.2)
+    ax.text(
+        0.98, 0.56,
+        "0-BP beats BP-AdamW at ALL 5 ckpts:\nst=1000: −0.67 PPL (CI95 [−0.73, −0.61])\nAll 12L cos_max = 0.9379 ≤ 0.975!\n2×T4 scaling: 1.87× (vs 1.65× Muon, 1.58× AdamW)",
+        transform=ax.transAxes, ha="right", va="top", fontsize=6.9,
+        bbox=dict(boxstyle="round,pad=0.28", fc="#F4FAFB", ec=C_TEAL, lw=0.8),
+    )
+
+    # Panel C: Exp 3 — 3-Seed Confounder-Free 5-Arm Zero-Replay Continual Adaptation
+    ax = axes[1, 0]
+    arm_order = ["bp_adamw_std", "bp_adamw_damped", "bp_adamw_damped_qcons", "pwtp_damped_no_qcons", "pwtp_damped_qcons"]
+    lbl_e3 = ["BP-AdamW\n(std)", "BP-AdamW\n(0.35× damp)", "BP-AdamW\n+Q_cons", "0-BP PWTP\n(no Q_cons)", "0-BP PWTP\n+Q_cons"]
+    cols_e3 = [C_CRIM, C_AMBER, C_BLUE, C_MINT, C_TEAL]
+    agg3 = e3["aggregate"]
+    fm = [agg3[k]["forgetting_delta_ppl_A"]["mean"] for k in arm_order]
+    fs = [agg3[k]["forgetting_delta_ppl_A"]["std"] for k in arm_order]
+    x3 = np.arange(5)
+    bars3 = ax.bar(x3, fm, yerr=fs, capsize=3.5, width=0.60, color=cols_e3, edgecolor="#222222", lw=0.7)
+    ax.set_yscale("log")
+    ax.set_ylim(20, 12000)
+    for rect, v, k in zip(bars3, fm, arm_order):
+        acc_a = agg3[k]["retention_acc_A"]["mean"]
+        ppl_b = agg3[k]["post_B_ppl"]["mean"]
+        y_top = v + agg3[k]["forgetting_delta_ppl_A"]["std"]
+        ax.text(
+            rect.get_x() + rect.get_width() / 2, y_top * 1.15,
+            f"+{v:.1f}\nA:{acc_a:.1f}% · B:{ppl_b:.0f}",
+            ha="center", va="bottom", fontsize=6.8, fontweight="bold", color=C_DARK,
+        )
+    ax.set_xticks(x3)
+    ax.set_xticklabels(lbl_e3, fontsize=7.5)
+    ax.set_ylabel("Domain A Forgetting +ΔPPL (log scale, ↓)")
+    ax.set_title("C. 5-Arm Confounder-Free Continual LLM (3 Seeds, 0 Replay)")
+    ax.text(
+        0.98, 0.96,
+        "Matched 0.35× + Q_cons: 0-BP forgets 3.71× less\n(+42.4 vs +157.5 PPL; Acc_A 27.9% vs 19.8%)\nPlasticity note: BP-AdamW+Q_cons reaches B=487 vs 627",
+        transform=ax.transAxes, ha="right", va="top", fontsize=6.7,
+        bbox=dict(boxstyle="round,pad=0.26", fc="#FFFDF5", ec=C_AMBER, lw=0.8),
+    )
+
+    # Panel D: 64.3M Multi-GPU Scaling (1x -> 2x T4) & Peak VRAM + GPU lam_gn Sweep Inset
+    ax = axes[1, 1]
+    lbl4 = ["0-BP PWTP\nv0.6.2", "Backprop\nMuon-5NS", "Backprop\nAdamW"]
+    t1 = [a["tok_per_sec_1gpu"] / 1000.0 for a in e2["arms"]]
+    t2 = [a["tok_per_sec_2gpu"] / 1000.0 for a in e2["arms"]]
+    x4 = np.arange(3)
+    ax.bar(x4 - 0.18, t1, 0.34, color=[C_TEAL, C_NAVY, C_AMBER], alpha=0.55, edgecolor="white", label="1× Tesla T4 (k tok/s)")
+    b4 = ax.bar(x4 + 0.18, t2, 0.34, color=[C_TEAL, C_NAVY, C_AMBER], edgecolor="#222222", lw=0.75, label="2× Tesla T4 (k tok/s)")
+    for r, a in zip(b4, e2["arms"]):
+        vram0 = a["peak_vram"]["gpu0_mb"]
+        ax.text(
+            r.get_x() + r.get_width() / 2, r.get_height() + 0.55,
+            f"{a['tok_per_sec_2gpu']/1000:.1f}k\n({a['gpu_scaling_x']:.2f}× | {vram0:,.0f} MB)",
+            ha="center", va="bottom", fontsize=7.1, fontweight="bold", color=C_DARK,
+        )
+    ax.set_xticks(x4)
+    ax.set_xticklabels(lbl4, fontsize=7.9)
+    ax.set_ylim(0, 38.5)
+    ax.set_ylabel("Throughput (Thousands of BPE tok/s, ↑)")
+    ax.set_title("D. 64.3M Scaling (1× → 2× T4) & GPU λ_gn Sweep")
+    ax.legend(loc="upper right", fontsize=7.2)
+
+    sw_lines = ["33.5M GPU λ_gn sweep (st=200):"]
+    for r in e1["lam_gn_gpu_sweep"]:
+        sw_lines.append(f"  λ={r['lam_gn']:.2f}: {r['ppl']:.2f} PPL | cos={r['cos_mean']:.3f} (max {r['cos_max']:.3f})")
+    ax.text(
+        0.02, 0.96, "\n".join(sw_lines),
+        transform=ax.transAxes, ha="left", va="top", fontsize=6.6, family="monospace",
+        bbox=dict(boxstyle="round,pad=0.28", fc="#F7F9FA", ec="#7F8C8D", lw=0.75),
+    )
+
+    fig.tight_layout()
+    save_fig(fig, "fig9_gpu_2xt4_llm_rigor")
+
+
 def main() -> None:
-    print(f"Generating 8 ALANA-style figures into {FIGS} ...")
+    print(f"Generating 9 ALANA-style figures into {FIGS} ...")
     fig1_architecture_overview()
     fig2_transformer_parity_and_convergence()
     fig3_resnet8_wallclock_and_convergence()
@@ -1101,7 +1235,8 @@ def main() -> None:
     fig6_continual_learning_duel()
     fig7_rust_speedup_and_ablations()
     fig8_lean4_verification_ledger()
-    print("All 8 figures generated successfully (vector PDF + 300-DPI PNG)!")
+    fig9_gpu_2xt4_llm_rigor()
+    print("All 9 figures generated successfully (vector PDF + 300-DPI PNG)!")
 
 
 if __name__ == "__main__":

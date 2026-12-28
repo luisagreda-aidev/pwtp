@@ -1,9 +1,9 @@
 {
-  "title": "Polar-Woodbury Target Propagation: Competitive Deep Training Without Backpropagation, Zero-Weight-Read Probes, and Replay-Free Continual Learning — 64 Lean 4 Proofs, Rust NHWC Kernels, and Strict Schedule-Parity Benchmarks on Consumer CPUs",
+  "title": "Polar-Woodbury Target Propagation: Competitive Deep Training Without Backpropagation, Zero-Weight-Read Probes, and Replay-Free Continual Learning — 107 Lean 4 Proofs, Rust NHWC Kernels, Strict CPU Parity, and 33.5M–64.3M Modern LLMs on 2x NVIDIA T4 GPUs",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "publication_date": "2026-12-25",
-  "version": "0.5.1",
+  "publication_date": "2026-12-28",
+  "version": "0.6.2",
   "creators": [
     {
       "name": "Agreda Gonzalez, Luis Eduardo",
@@ -24,12 +24,14 @@
     "Weight-Transport-Free Learning",
     "Forward-Only Deep Learning",
     "Replay-Free Continual Learning",
+    "Large Language Models",
+    "Multi-GPU Training",
     "Formal Verification",
     "Lean 4",
     "Rust NHWC Kernels"
   ],
-  "notes": "Complete reproducible monograph bundle: English (pwtp_paper_en.pdf) and Spanish (pwtp_paper_es.pdf) compiled PDFs, LaTeX sources, 22 verified BibTeX entries, 8 vector PDF + 300-DPI PNG publication figures, deterministic figure generation script (paper/generate_figures.py), 64 standalone Lean 4.36.0 proofs (0 Mathlib, 0 sorryAx, 0 native_decide, 12/12 negative controls rejected), 7 zero-dependency multi-threaded Rust NHWC C-ABI kernels (resnet_ops.rs), 16 passing unit tests, and 13 deterministic benchmark suites with exact JSON audit logs under strict schedule and Lookahead parity against PyTorch Muon-5NS, AdamW, SGD-Mom, Backprop-ACIL, and Backprop-GPM.",
+  "notes": "Version 0.6.2 (Concept DOI: 10.5281/zenodo.25641480, Version DOI: 10.5281/zenodo.25701727). Complete reproducible monograph bundle: English (pwtp_paper_en.pdf, 23 pp.) and Spanish (pwtp_paper_es.pdf, 23 pp.) compiled PDFs, LaTeX sources, 22 verified BibTeX entries, 9 vector PDF + 300-DPI PNG publication figures, deterministic figure generation script (paper/generate_figures.py), 107 standalone Lean 4.36.0 proofs across 5 files (0 Mathlib, 0 sorryAx, 0 native_decide, 16/16 negative controls rejected — including 43 new GPU-LLM proofs in WTP_GPU.lean), 7 zero-dependency multi-threaded Rust NHWC C-ABI kernels (resnet_ops.rs), GPU-native 0-BP PWTP-LLM engine (pwtp_llm_gpu.py), 25 passing unit tests, 13 CPU benchmark suites, and the standalone Kaggle 2x NVIDIA T4 rigor notebook + JSON logs (33.5M 3-seed parity, 64.28M 12-layer 2x T4 head-to-head beating Backprop AdamW across all 5 checkpoints with cos_max=0.9379<=0.975 and 1.87x scaling, and 3-seed 5-arm confounder-free continual LLM adaptation).",
   "prereserve_doi": {
-    "doi": "10.5281/zenodo.25641481"
+    "doi": "10.5281/zenodo.25701727"
   }
 }
