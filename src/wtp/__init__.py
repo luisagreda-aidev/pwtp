@@ -29,6 +29,22 @@ from .pwtp_llm_gpu_v08 import (
     polar_express_gpu_batched_optimal,
     solve_adaptive_gram_inv,
 )
+from .pwtp_dit_gpu import (
+    DataParallelPWTPDiT2GPU,
+    DiTConfig,
+    PWTPDiT,
+    TorchDiT,
+    make_shared_dit_init,
+)
+from .pwtp_prot_gpu import (
+    DataParallelPWTPProt2GPU,
+    ProtConfig,
+    PWTPProtLM,
+    TorchProtLM,
+    decode_protein,
+    encode_protein,
+    make_shared_prot_init,
+)
 from .turbo_pwtp import TurboPWTPConvNet, TurboPWTPMLP, TurboPWTPTransformer
 from .wtp_cnn import PWTPConvNet
 from .wtp_core import WTPNetwork, make_shared_init, newton_schulz_polar
@@ -62,6 +78,20 @@ __all__ = [
     "DataParallelPWTP2GPUv07",
     "PWTPModernLLMv08",
     "DataParallelPWTP2GPUv08",
+    # Visual Generative Flow Matching / DiT (v0.9.0)
+    "DiTConfig",
+    "PWTPDiT",
+    "DataParallelPWTPDiT2GPU",
+    "TorchDiT",
+    "make_shared_dit_init",
+    # Protein Language Model (v0.10.0)
+    "ProtConfig",
+    "PWTPProtLM",
+    "DataParallelPWTPProt2GPU",
+    "TorchProtLM",
+    "encode_protein",
+    "decode_protein",
+    "make_shared_prot_init",
     # Mathematical primitives & shared deterministic init
     "make_shared_init",
     "make_shared_modern_llm_init",

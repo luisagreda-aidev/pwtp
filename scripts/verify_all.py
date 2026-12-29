@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""One-command scientific audit for PWTP v0.8.0.
+"""One-command scientific audit for PWTP v0.10.0.
 
 Verifies:
-  1. All 7 Python unit test suites (CPU + GPU engine parity + public API, 0 autograd).
-  2. All 6 standalone Lean 4.36.0 proof files (136 theorems, 0 sorryAx, 0 native_decide)
-     and all 20/20 intentionally falsified negative controls in parallel (when `lean` is installed).
+  1. All 9 Python unit test suites (CPU + GPU LLM/DiT/Prot parity + public API, 0 autograd).
+  2. All 8 standalone Lean 4.36.0 proof files (176 theorems, 0 sorryAx, 0 native_decide)
+     and all 26/26 intentionally falsified negative controls in parallel (when `lean` is installed).
   3. Optional SHA-256 verification against `SHA256SUMS.txt` if present.
 """
 
@@ -80,6 +80,8 @@ def main() -> int:
         "tests/test_pwtp_llm_gpu.py",
         "tests/test_pwtp_llm_gpu_v07.py",
         "tests/test_pwtp_llm_gpu_v08.py",
+        "tests/test_pwtp_dit_gpu.py",
+        "tests/test_pwtp_prot_gpu.py",
         "tests/test_pwtp_package_api.py",
     ]
     print("=== 1. Python Unit Tests & Zero-Autograd Suites ===")
@@ -89,12 +91,12 @@ def main() -> int:
             print(f"[FAIL] {rel}", file=sys.stderr)
             return res.returncode
 
-    print("\n=== 2. Standalone Lean 4.36.0 Proofs (136 Theorems + 20/20 Neg Controls) ===")
+    print("\n=== 2. Standalone Lean 4.36.0 Proofs (176 Theorems + 26/26 Neg Controls) ===")
     if lean:
         lean_dir = root_lean = ROOT / "lean"
         pos_files = [
             lean_dir / fname
-            for fname in ("WTP.lean", "WTP_Modern.lean", "WTP_Deep.lean", "WTP_SwarmExp.lean", "WTP_GPU.lean", "WTP_Adaptive.lean")
+            for fname in ("WTP.lean", "WTP_Modern.lean", "WTP_Deep.lean", "WTP_SwarmExp.lean", "WTP_GPU.lean", "WTP_Adaptive.lean", "WTP_DiT.lean", "WTP_Prot.lean")
         ]
         neg_files = sorted(root_lean.glob("NegControl*.lean"))
         workers = min(6, os.cpu_count() or 4)

@@ -1,0 +1,118 @@
+{
+  "dataset": "AFHQv2 (Real Animal Faces 64x64)",
+  "classes": [
+    "cat",
+    "dog",
+    "wild"
+  ],
+  "params": 32459184,
+  "steps": 1427,
+  "images_seen": 182656,
+  "epochs_equiv": 13.23,
+  "train_wall_s": 1080.2,
+  "ms_per_step": 756.97,
+  "img_per_sec_2gpu": 169.1,
+  "peak_vram": {
+    "gpu0_mb": 5152.1,
+    "gpu1_mb": 4352.1
+  },
+  "final_val_mse": 0.14074,
+  "fid_n": 2000,
+  "fid": 226.476,
+  "inception_score": 3.108,
+  "credit_cosine_end": {
+    "blocks_mean": 0.9397,
+    "blocks_min": 0.9383,
+    "blocks_max": 0.9406,
+    "out_cos": 0.9481,
+    "ada_max": 0.9401,
+    "all_max": 0.9481
+  },
+  "max_all_cos_observed": 0.9532,
+  "cos_cap_0975_passed": true,
+  "grid_png": "portraits64_0bp_grid.png",
+  "ode_strip_png": "portraits64_0bp_ode_strip.png",
+  "checkpoint": "pwtp_dit_s4_64_0bp.pt",
+  "history": [
+    {
+      "iter": 500,
+      "step": 500,
+      "elapsed_s": 152.1,
+      "val_mse": 0.14201,
+      "cos_mean": 0.9379,
+      "cos_max": 0.9532,
+      "cs": 1024.0,
+      "skip": 0
+    },
+    {
+      "iter": 1000,
+      "step": 1000,
+      "elapsed_s": 301.2,
+      "val_mse": 0.14074,
+      "cos_mean": 0.939,
+      "cos_max": 0.9478,
+      "cs": 1024.0,
+      "skip": 0
+    },
+    {
+      "iter": 1500,
+      "step": 1422,
+      "elapsed_s": 444.9,
+      "val_mse": NaN,
+      "cos_mean": 0.9394,
+      "cos_max": 0.9493,
+      "cs": 16.0,
+      "skip": 78
+    },
+    {
+      "iter": 2000,
+      "step": 1425,
+      "elapsed_s": 565.7,
+      "val_mse": NaN,
+      "cos_mean": 0.9397,
+      "cos_max": 0.9486,
+      "cs": 16.0,
+      "skip": 575
+    },
+    {
+      "iter": 2500,
+      "step": 1426,
+      "elapsed_s": 686.7,
+      "val_mse": NaN,
+      "cos_mean": 0.9397,
+      "cos_max": 0.9483,
+      "cs": 16.0,
+      "skip": 1074
+    },
+    {
+      "iter": 3000,
+      "step": 1426,
+      "elapsed_s": 807.6,
+      "val_mse": NaN,
+      "cos_mean": 0.9397,
+      "cos_max": 0.9483,
+      "cs": 16.0,
+      "skip": 1574
+    },
+    {
+      "iter": 3500,
+      "step": 1427,
+      "elapsed_s": 928.6,
+      "val_mse": NaN,
+      "cos_mean": 0.9397,
+      "cos_max": 0.9481,
+      "cs": 16.0,
+      "skip": 2073
+    },
+    {
+      "iter": 4000,
+      "step": 1427,
+      "elapsed_s": 1049.4,
+      "val_mse": NaN,
+      "cos_mean": 0.9397,
+      "cos_max": 0.9481,
+      "cs": 16.0,
+      "skip": 2573
+    }
+  ]
+}

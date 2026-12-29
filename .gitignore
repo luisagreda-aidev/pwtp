@@ -35,5 +35,8 @@ paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
 
-# Large release archives (distributed via GitHub Releases & Zenodo)
+# Large release archives & trained checkpoints (distributed via GitHub Releases, Zenodo & Hugging Face)
 PWTP-*-Zenodo-Release.zip
+*.pt
+*.safetensors
+results/**/data/

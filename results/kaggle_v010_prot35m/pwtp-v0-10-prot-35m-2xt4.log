@@ -1,0 +1,83 @@
+[{"stream_name":"stderr","time":8.877231278,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.877319057,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.877330051,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.87733401,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.492580028,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.492620525,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.49262641,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.492630712,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":18.092332991,"data":"Python: 3.13.16 | PyTorch: 2.11.0+cu130 | CUDA: 13.0\n"}
+,{"stream_name":"stdout","time":18.611738013,"data":"Triton: 3.6.0\n"}
+,{"stream_name":"stdout","time":18.61177199,"data":"Detected GPUs: 2\n"}
+,{"stream_name":"stdout","time":18.814097683,"data":"  GPU 0: Tesla T4 | 15.64 GB VRAM | sm_75\n"}
+,{"stream_name":"stdout","time":18.814125405,"data":"  GPU 1: Tesla T4 | 15.64 GB VRAM | sm_75\n"}
+,{"stream_name":"stdout","time":23.591195272,"data":"Environment ready!\n"}
+,{"stream_name":"stdout","time":24.857164562,"data":"=== GPU PREFLIGHT: 6-KERNEL MASKED BIDIRECTIONAL PROTEIN TRITON AUDIT (T4 sm_75) ===\n"}
+,{"stream_name":"stdout","time":29.618063246,"data":"  [1. Triton Masked-Bidir Softmax] ok=True | fwd=1.22e-04 cred=3.05e-05\n"}
+,{"stream_name":"stdout","time":37.57844095,"data":"  [2. Triton Masked-Bidir Flash  ] ok=True | diff(u/q/k/v)=2.4e-04/6.1e-05/6.1e-05/1.2e-04 | T=256 Soft=1.69ms vs Flash=24.03ms\n"}
+,{"stream_name":"stdout","time":38.430675397,"data":"  [3. Triton RMSNorm             ] ok=True | fwd=1.95e-03 dx=9.77e-04\n"}
+,{"stream_name":"stdout","time":39.324785982,"data":"  [4. Triton SwiGLU              ] ok=True | fwd=1.95e-03 cred=4.88e-04\n"}
+,{"stream_name":"stdout","time":39.77080874,"data":"  [5. Triton 1D RoPE             ] ok=True | fwd=1.94e-03 inv=1.95e-03\n"}
+,{"stream_name":"stdout","time":40.265400154,"data":"  [6. Triton Fused AdamW         ] ok=True | p_diff=7.45e-09\n"}
+,{"stream_name":"stdout","time":41.725991363,"data":"[PREFLIGHT PASS] fwd_diff=2.46e-07 | 0-autograd=True | Triton={'softmax': True, 'flash': True, 'rmsnorm': True, 'swiglu': True, 'rope': True, 'adamw': True}\n"}
+,{"stream_name":"stderr","time":41.96194244,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":41.96197073,"data":"\n"}
+,{"stream_name":"stderr","time":41.961975834,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stdout","time":1090.149740397,"data":"PDB Secondary Structure Q3 ready: train=6000 | val=500 | CB513=513 | TS115=115 | CASP12=21\n"}
+,{"stream_name":"stdout","time":1091.53545123,"data":"DeepLoc ready: train=6000 | test=1842 | 10 compartments: ['Cell.membrane', 'Cytoplasm', 'Endoplasmic.reticulum', 'Extracellular', 'Golgi.apparatus', 'Lysosome/Vacuole', 'Mitochondrion', 'Nucleus', 'Peroxisome', 'Plastid']\n"}
+,{"stream_name":"stdout","time":1091.535492902,"data":"Pretraining Corpus (ConvergeBio/uniref50) ready in 1049.6s | train=78,000 seqs (~19,077,485 aa) | val=2,000 seqs\n"}
+,{"stream_name":"stdout","time":1092.085354997,"data":"=== EXP 0: 36.2M PWTP-Prot-35M GPU MICRO-PROFILER (B=32, T=256, 1x T4) ===\n"}
+,{"stream_name":"stdout","time":1099.578231148,"data":"  0-BP PWTP-Prot-35M (Masked Bidir Softmax)      | 280.55 ms/st |    29,200 res/s | VRAM= 3217 MB\n"}
+,{"stream_name":"stdout","time":1115.104764276,"data":"  0-BP PWTP-Prot-35M (Masked Bidir Flash)        | 628.04 ms/st |    13,044 res/s | VRAM= 2920 MB\n"}
+,{"stream_name":"stdout","time":1127.485404061,"data":"  Backprop AdamW (Fused + PyTorch SDPA)          | 283.42 ms/st |    28,904 res/s | VRAM= 3415 MB\n"}
+,{"stream_name":"stdout","time":1135.713359173,"data":"  Backprop Muon-5NS (Batched + PyTorch SDPA)     | 332.38 ms/st |    24,646 res/s | VRAM= 3281 MB\n"}
+,{"stream_name":"stdout","time":1135.713391501,"data":"Selected T=256 mode: Masked Bidir Softmax (Flash ALWAYS enabled for T=1,024!)\n"}
+,{"stream_name":"stdout","time":1136.226324539,"data":"=== BASELINE: UNTRAINED SHARED-INIT CONTROL (0 STEPS) ===\n"}
+,{"stream_name":"stdout","time":1180.64007438,"data":"    -\u003e [BIOLOGY random_init] BLOSUM62 rho=-0.020 (r=-0.043) | Q3 CB513=51.72% TS115=55.21% CASP12=55.49% | DeepLoc 10-cls=43.76% Mem=68.08% (44.1s)\n"}
+,{"stream_name":"stdout","time":1180.640104939,"data":"\n"}
+,{"stream_name":"stdout","time":1180.64011891,"data":"=== EXP 1: UNIREF50 36.2M EQUAL-WALL-CLOCK SHOWDOWN (600s/arm, B_global=64, T=256, 2x T4=True) ===\n"}
+,{"stream_name":"stdout","time":1254.992988963,"data":"  [UniRef50 0-BP PWTP-Prot] st=  250 | t= 61.7s | PPL=14.400 (19.98%) | cos_blk=0.9281 all_max=0.9395 skip=0\n"}
+,{"stream_name":"stdout","time":1320.573372057,"data":"  [UniRef50 0-BP PWTP-Prot] st=  500 | t=124.0s | PPL=14.115 (20.54%) | cos_blk=0.9369 all_max=0.9391 skip=0\n"}
+,{"stream_name":"stdout","time":1449.205557893,"data":"  [UniRef50 0-BP PWTP-Prot] st= 1000 | t=248.0s | PPL=13.839 (20.99%) | cos_blk=0.9390 all_max=0.9401 skip=0\n"}
+,{"stream_name":"stdout","time":1578.547259534,"data":"  [UniRef50 0-BP PWTP-Prot] st= 1500 | t=372.8s | PPL=13.653 (21.42%) | cos_blk=0.9398 all_max=0.9407 skip=0\n"}
+,{"stream_name":"stdout","time":1704.945282494,"data":"  [UniRef50 0-BP PWTP-Prot] st= 2000 | t=494.7s | PPL=13.546 (21.67%) | cos_blk=0.9399 all_max=0.9401 skip=0\n"}
+,{"stream_name":"stdout","time":1858.141724999,"data":"    -\u003e [BIOLOGY pwtp_v010  ] BLOSUM62 rho=+0.202 (r=+0.221) | Q3 CB513=60.76% TS115=63.77% CASP12=63.71% | DeepLoc 10-cls=45.44% Mem=72.49% (41.6s)\n"}
+,{"stream_name":"stdout","time":1858.493957785,"data":"    -\u003e [1UBQ Ubiquitin 0-BP DMS] Pseudo-PPL = 15.986 | Masked sites (T7, L15) top-1: [(7, ('D', 0.1057)), (15, ('E', 0.1083))]\n"}
+,{"stream_name":"stdout","time":1858.49398604,"data":"  Saved downloadable 0-BP Protein checkpoint -\u003e pwtp_prot_35m_uniref50_0bp.pt (144.9 MB)\n"}
+,{"stream_name":"stdout","time":1966.854732065,"data":"  [UniRef50 BP-MUON ] st=  250 | t= 92.0s | PPL=14.333 (19.96%)\n"}
+,{"stream_name":"stdout","time":2062.426767772,"data":"  [UniRef50 BP-MUON ] st=  500 | t=183.2s | PPL=13.998 (20.76%)\n"}
+,{"stream_name":"stdout","time":2247.844885637,"data":"  [UniRef50 BP-MUON ] st= 1000 | t=363.0s | PPL=13.679 (21.30%)\n"}
+,{"stream_name":"stdout","time":2432.858000112,"data":"  [UniRef50 BP-MUON ] st= 1500 | t=542.3s | PPL=13.460 (21.76%)\n"}
+,{"stream_name":"stdout","time":2557.204111167,"data":"    -\u003e [BIOLOGY muon_fast  ] BLOSUM62 rho=+0.098 (r=+0.093) | Q3 CB513=62.25% TS115=65.70% CASP12=65.14% | DeepLoc 10-cls=46.69% Mem=72.22% (59.5s)\n"}
+,{"stream_name":"stdout","time":2654.306497679,"data":"  [UniRef50 BP-ADAMW] st=  250 | t= 82.4s | PPL=14.529 (19.50%)\n"}
+,{"stream_name":"stdout","time":2740.608228458,"data":"  [UniRef50 BP-ADAMW] st=  500 | t=164.4s | PPL=14.231 (20.19%)\n"}
+,{"stream_name":"stdout","time":2908.354890643,"data":"  [UniRef50 BP-ADAMW] st= 1000 | t=326.6s | PPL=13.899 (20.92%)\n"}
+,{"stream_name":"stdout","time":3076.173558283,"data":"  [UniRef50 BP-ADAMW] st= 1500 | t=488.8s | PPL=13.717 (21.36%)\n"}
+,{"stream_name":"stdout","time":3255.228074226,"data":"    -\u003e [BIOLOGY adamw_fast ] BLOSUM62 rho=+0.011 (r=+0.020) | Q3 CB513=60.65% TS115=63.75% CASP12=64.48% | DeepLoc 10-cls=45.60% Mem=73.14% (59.9s)\n"}
+,{"stream_name":"stdout","time":3255.471352588,"data":"\n"}
+,{"stream_name":"stdout","time":3255.471385458,"data":"=== EXP 1 (UNIREF50 36.2M EQUAL-600s 2x T4) SUMMARY ===\n"}
+,{"stream_name":"stdout","time":3255.471400798,"data":"  0-BP PWTP-Prot-35M v0.10.0 (2x T4)      | st=2436 (246.4ms) |  60,560 res/s | PPL=13.344 (22.02%) | CB513=60.76% | DL10=45.44% | BLOS=+0.202\n"}
+,{"stream_name":"stdout","time":3255.471406845,"data":"  Backprop-Muon5NS(Batched+SDPA)+LA (2x T4) | st=1661 (361.4ms) |  43,530 res/s | PPL=13.300 (22.22%) | CB513=62.25% | DL10=46.69% | BLOS=+0.098\n"}
+,{"stream_name":"stdout","time":3255.471411811,"data":"  Backprop-AdamW(Fused+SDPA)+LA (2x T4)   | st=1843 (325.6ms) |  50,857 res/s | PPL=13.529 (21.80%) | CB513=60.65% | DL10=45.60% | BLOS=+0.011\n"}
+,{"stream_name":"stdout","time":3255.471417088,"data":"  Paired 0-BP vs Muon-Fast : {'n_blocks': 32, 'delta_ppl': 0.0439, 'delta_ppl_ci95': [0.025, 0.0617], 'delta_ppl_ucb95': 0.059}\n"}
+,{"stream_name":"stdout","time":3255.471422114,"data":"  Paired 0-BP vs AdamW-Fast: {'n_blocks': 32, 'delta_ppl': -0.1849, 'delta_ppl_ci95': [-0.2191, -0.1526], 'delta_ppl_ucb95': -0.1573}\n"}
+,{"stream_name":"stdout","time":3255.654389942,"data":"=== EXP 3: 36.2M PWTP-Prot-35M LONG-PROTEIN (T=1,024 AA) VRAM \u0026 OOM BOUNDARY ON 1x T4 ===\n"}
+,{"stream_name":"stdout","time":3260.13657849,"data":"  [36.2M T=1024 B= 4] 0-BP Flash={'ok': True, 'vram_mb': 2634.2, 'ms': 920.7} | BP-AdamW+SDPA={'ok': True, 'vram_mb': 3550.9, 'ms': 177.4}\n"}
+,{"stream_name":"stdout","time":3267.605775262,"data":"  [36.2M T=1024 B= 8] 0-BP Flash={'ok': True, 'vram_mb': 4920.3, 'ms': 1774.6} | BP-AdamW+SDPA={'ok': True, 'vram_mb': 4840.3, 'ms': 343.5}\n"}
+,{"stream_name":"stdout","time":3278.181396371,"data":"  [36.2M T=1024 B=12] 0-BP Flash={'ok': True, 'vram_mb': 5802.5, 'ms': 2615.8} | BP-AdamW+SDPA={'ok': True, 'vram_mb': 6140.8, 'ms': 500.4}\n"}
+,{"stream_name":"stdout","time":3291.867724944,"data":"  [36.2M T=1024 B=16] 0-BP Flash={'ok': True, 'vram_mb': 6695.9, 'ms': 3472.0} | BP-AdamW+SDPA={'ok': True, 'vram_mb': 7427.6, 'ms': 672.5}\n"}
+,{"stream_name":"stdout","time":3311.748703237,"data":"  [36.2M T=1024 B=24] 0-BP Flash={'ok': True, 'vram_mb': 8456.6, 'ms': 5180.9} | BP-AdamW+SDPA={'ok': True, 'vram_mb': 10006.0, 'ms': 1026.5}\n"}
+,{"stream_name":"stdout","time":3337.758389454,"data":"  [36.2M T=1024 B=32] 0-BP Flash={'ok': True, 'vram_mb': 10230.8, 'ms': 6919.5} | BP-AdamW+SDPA={'ok': True, 'vram_mb': 12594.1, 'ms': 1376.7}\n"}
+,{"stream_name":"stdout","time":3337.970738756,"data":"Saved complete PWTP-Prot-35M audit JSON -\u003e /kaggle/working/pwtp_v010_prot35m_kaggle_2xt4.json (11,961 bytes)\n"}
+,{"stream_name":"stdout","time":3341.679325699,"data":"Saved all summary, BLOSUM62 \u0026 1UBQ DMS figures!\n"}
+,{"stream_name":"stderr","time":3347.842884803,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3347.842915125,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3348.011795911,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3348.011820645,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3348.807975519,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":3348.934547211,"data":"[NbConvertApp] Writing 1189272 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":3351.497187665,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3353.878267262,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":3353.878306379,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":3353.878889503,"data":"[NbConvertApp] Writing 2458705 bytes to __results__.html\n"}
+]

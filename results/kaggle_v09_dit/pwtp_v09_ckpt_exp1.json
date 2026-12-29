@@ -1,0 +1,137 @@
+{
+  "dataset": "CIFAR-10 (32x32, 10 classes)",
+  "wall_sec": 720.0,
+  "b_global": 128,
+  "fid_n": 5000,
+  "ode_steps": 30,
+  "cfg_scale": 1.5,
+  "real_vs_real_fid_sanity": 10.087,
+  "real_is": 9.796,
+  "arms": {
+    "pwtp_v09": {
+      "arm": "0-BP PWTP-DiT v0.9.0 (2x T4)",
+      "params": 32434188,
+      "steps": 2437,
+      "images_seen": 311936,
+      "epochs_equiv": 6.24,
+      "train_wall_s": 720.07,
+      "ms_per_step": 295.47,
+      "img_per_sec_1gpu": 225.3,
+      "img_per_sec_2gpu": 448.7,
+      "gpu_scaling_x": 1.99,
+      "peak_vram": {
+        "gpu0_mb": 4613.0,
+        "gpu1_mb": 4318.0
+      },
+      "final_val_mse": 0.14774,
+      "fid_5k": 43.764,
+      "inception_score": 3.944,
+      "credit_cosine_end": {
+        "blocks_mean": 0.94,
+        "blocks_min": 0.9398,
+        "blocks_max": 0.9401,
+        "out_cos": 0.9401,
+        "ada_max": 0.9402,
+        "all_max": 0.9402
+      },
+      "max_all_cos_observed": 0.9407,
+      "cos_cap_0975_passed": true,
+      "skipped_overflow_steps": 0,
+      "grid_png": "cifar10_0bp_pwtp_grid.png",
+      "checkpoint": "pwtp_dit_s2_cifar10_0bp.pt",
+      "history": [
+        {
+          "step": 500,
+          "elapsed_s": 148.0,
+          "val_mse": 0.16147,
+          "cos_mean": 0.9381,
+          "cos_max": 0.9404,
+          "cs": 1024.0,
+          "skip": 0
+        },
+        {
+          "step": 1000,
+          "elapsed_s": 295.0,
+          "val_mse": 0.15452,
+          "cos_mean": 0.9392,
+          "cos_max": 0.9407,
+          "cs": 1024.0,
+          "skip": 0
+        },
+        {
+          "step": 2000,
+          "elapsed_s": 590.5,
+          "val_mse": 0.14897,
+          "cos_mean": 0.9399,
+          "cos_max": 0.9401,
+          "cs": 1024.0,
+          "skip": 0
+        }
+      ]
+    },
+    "muon_fast": {
+      "arm": "Backprop-Muon5NS(Batched+SDPA) (2x T4)",
+      "params": 32434188,
+      "steps": 1628,
+      "images_seen": 208384,
+      "epochs_equiv": 4.17,
+      "train_wall_s": 720.0,
+      "ms_per_step": 442.26,
+      "img_per_sec_1gpu": 161.9,
+      "img_per_sec_2gpu": 292.4,
+      "gpu_scaling_x": 1.81,
+      "peak_vram": {
+        "gpu0_mb": 4900.7,
+        "gpu1_mb": 4203.0
+      },
+      "final_val_mse": 0.14543,
+      "fid_5k": 33.859,
+      "inception_score": 3.91,
+      "grid_png": "cifar10_bp_muon_grid.png",
+      "history": [
+        {
+          "step": 500,
+          "elapsed_s": 221.2,
+          "val_mse": 0.15478
+        },
+        {
+          "step": 1000,
+          "elapsed_s": 442.3,
+          "val_mse": 0.14878
+        }
+      ]
+    },
+    "adamw_fast": {
+      "arm": "Backprop-AdamW(Fused+SDPA) (2x T4)",
+      "params": 32434188,
+      "steps": 1706,
+      "images_seen": 218368,
+      "epochs_equiv": 4.37,
+      "train_wall_s": 720.32,
+      "ms_per_step": 422.23,
+      "img_per_sec_1gpu": 173.2,
+      "img_per_sec_2gpu": 305.6,
+      "gpu_scaling_x": 1.76,
+      "peak_vram": {
+        "gpu0_mb": 4989.8,
+        "gpu1_mb": 4213.8
+      },
+      "final_val_mse": 0.15182,
+      "fid_5k": 56.726,
+      "inception_score": 3.587,
+      "grid_png": "cifar10_bp_adamw_grid.png",
+      "history": [
+        {
+          "step": 500,
+          "elapsed_s": 211.3,
+          "val_mse": 0.16272
+        },
+        {
+          "step": 1000,
+          "elapsed_s": 422.3,
+          "val_mse": 0.15527
+        }
+      ]
+    }
+  }
+}

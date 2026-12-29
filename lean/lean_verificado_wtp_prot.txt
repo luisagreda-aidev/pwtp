@@ -1,0 +1,20 @@
+'WTPProt.finSum_zero' depends on axioms: [propext]
+'WTPProt.finSum_congr' does not depend on any axioms
+'WTPProt.finSum_add' depends on axioms: [propext, Quot.sound]
+'WTPProt.finSum_sub' depends on axioms: [propext, Quot.sound]
+'WTPProt.finSum_mul_left' depends on axioms: [propext]
+'WTPProt.finSum_mul_right' depends on axioms: [propext]
+'WTPProt.mlm_unmasked_zero_credit' does not depend on any axioms
+'WTPProt.mlm_masked_credit_zero_sum' depends on axioms: [propext, Quot.sound]
+'WTPProt.mlm_pad_position_zero_contribution' depends on axioms: [propext]
+'WTPProt.padding_keys_receive_zero_credit' depends on axioms: [propext]
+'WTPProt.padding_values_invariant_in_sum' does not depend on any axioms
+'WTPProt.masked_bidir_softmax_credit_zero_sum' depends on axioms: [propext, Quot.sound]
+'WTPProt.masked_bidir_softmax_shift_invariant' depends on axioms: [propext, Quot.sound]
+'WTPProt.rope1d_adjoint_exact' depends on axioms: [propext, Quot.sound]
+'WTPProt.rope1d_relative_angle_identity' depends on axioms: [propext, Quot.sound]
+'WTPProt.dms_delta_pll_logZ_cancellation' depends on axioms: [propext, Quot.sound]
+'WTPProt.dms_delta_pll_shift_invariant' depends on axioms: [propext, Quot.sound]
+'WTPProt.dms_delta_pll_antisymmetric' depends on axioms: [propext, Quot.sound]
+'WTPProt.dms_delta_pll_wildtype_zero' depends on axioms: [propext, Quot.sound]
+'WTPProt.ridge_probe_global_optimality' depends on axioms: [propext, Quot.sound]
