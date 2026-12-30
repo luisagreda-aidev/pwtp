@@ -1,0 +1,539 @@
+[{"stream_name":"stderr","time":11.004293685,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11.00434508,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11.004351935,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11.004355896,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":11.685847211,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11.685878957,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11.685883897,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11.685887681,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":24.00927502,"data":"Python: 3.13.16 | PyTorch: 2.11.0+cu130 | CUDA: 13.0\n"}
+,{"stream_name":"stdout","time":24.009306187,"data":"Detected GPUs: 2\n"}
+,{"stream_name":"stdout","time":24.212462923,"data":"  GPU 0: Tesla T4 | 15.64 GB VRAM | sm_75\n"}
+,{"stream_name":"stdout","time":24.212492744,"data":"  GPU 1: Tesla T4 | 15.64 GB VRAM | sm_75\n"}
+,{"stream_name":"stdout","time":24.212497217,"data":"  Installing `medmnist`...\n"}
+,{"stream_name":"stdout","time":28.350790545,"data":"  Package `PIL`: already installed\n"}
+,{"stream_name":"stdout","time":28.350826836,"data":"  Package `matplotlib`: already installed\n"}
+,{"stream_name":"stdout","time":28.350831579,"data":"Environment ready!\n"}
+,{"stream_name":"stdout","time":29.576701046,"data":"Unpacked \u0026 imported verified PWTP-MedContinual v0.11.0 cleanly!\n"}
+,{"stream_name":"stderr","time":39.519970291,"data":"\r0.00B [00:00, ?B/s]\n"}
+,{"stream_name":"stderr","time":39.621762936,"data":"\r0.00B [00:00, ?B/s]\r197kB [00:00, 1.94MB/s]\n"}
+,{"stream_name":"stderr","time":39.730641601,"data":"\r197kB [00:00, 1.94MB/s]\r524kB [00:00, 2.59MB/s]\n"}
+,{"stream_name":"stderr","time":39.840859904,"data":"\r524kB [00:00, 2.59MB/s]\r1.15MB [00:00, 4.02MB/s]\n"}
+,{"stream_name":"stderr","time":39.957414804,"data":"\r1.15MB [00:00, 4.02MB/s]\r1.70MB [00:00, 4.33MB/s]\n"}
+,{"stream_name":"stderr","time":40.125515181,"data":"\r1.70MB [00:00, 4.33MB/s]\r2.62MB [00:00, 4.85MB/s]\n"}
+,{"stream_name":"stderr","time":40.225902188,"data":"\r2.62MB [00:00, 4.85MB/s]\r13.7MB [00:00, 34.5MB/s]\n"}
+,{"stream_name":"stderr","time":40.326566624,"data":"\r13.7MB [00:00, 34.5MB/s]\r23.4MB [00:00, 52.5MB/s]\n"}
+,{"stream_name":"stderr","time":40.430653409,"data":"\r23.4MB [00:00, 52.5MB/s]\r34.1MB [00:00, 67.7MB/s]\n"}
+,{"stream_name":"stderr","time":40.530108491,"data":"\r34.1MB [00:00, 67.7MB/s]\r45.5MB [00:01, 81.2MB/s]\n"}
+,{"stream_name":"stderr","time":40.629782377,"data":"\r45.5MB [00:01, 81.2MB/s]\r56.9MB [00:01, 90.7MB/s]\n"}
+,{"stream_name":"stderr","time":40.730908397,"data":"\r56.9MB [00:01, 90.7MB/s]\r68.0MB [00:01, 96.2MB/s]\n"}
+,{"stream_name":"stderr","time":40.831145079,"data":"\r68.0MB [00:01, 96.2MB/s]\r79.4MB [00:01, 102MB/s] \n"}
+,{"stream_name":"stderr","time":40.942787486,"data":"\r79.4MB [00:01, 102MB/s] \r91.6MB [00:01, 104MB/s]\n"}
+,{"stream_name":"stderr","time":41.045359644,"data":"\r91.6MB [00:01, 104MB/s]\r104MB [00:01, 109MB/s] \n"}
+,{"stream_name":"stderr","time":41.153912328,"data":"\r104MB [00:01, 109MB/s] \r116MB [00:01, 110MB/s]\n"}
+,{"stream_name":"stderr","time":41.258686884,"data":"\r116MB [00:01, 110MB/s]\r129MB [00:01, 112MB/s]\n"}
+,{"stream_name":"stderr","time":41.358589074,"data":"\r129MB [00:01, 112MB/s]\r140MB [00:01, 114MB/s]\n"}
+,{"stream_name":"stderr","time":41.944872678,"data":"\r140MB [00:01, 114MB/s]\r152MB [00:02, 47.1MB/s]\n"}
+,{"stream_name":"stderr","time":42.59561453,"data":"\r152MB [00:02, 47.1MB/s]\r160MB [00:03, 29.2MB/s]\n"}
+,{"stream_name":"stderr","time":42.752051749,"data":"\r160MB [00:03, 29.2MB/s]\r167MB [00:03, 31.0MB/s]\n"}
+,{"stream_name":"stderr","time":42.927388776,"data":"\r167MB [00:03, 31.0MB/s]\r172MB [00:03, 31.3MB/s]\n"}
+,{"stream_name":"stderr","time":43.03090887,"data":"\r172MB [00:03, 31.3MB/s]\r180MB [00:03, 37.9MB/s]\n"}
+,{"stream_name":"stderr","time":43.130995949,"data":"\r180MB [00:03, 37.9MB/s]\r198MB [00:03, 59.9MB/s]\n"}
+,{"stream_name":"stderr","time":43.231704643,"data":"\r198MB [00:03, 59.9MB/s]\r210MB [00:03, 71.5MB/s]\n"}
+,{"stream_name":"stderr","time":43.331659489,"data":"\r210MB [00:03, 71.5MB/s]\r227MB [00:03, 93.4MB/s]\n"}
+,{"stream_name":"stderr","time":43.436349048,"data":"\r227MB [00:03, 93.4MB/s]\r244MB [00:03, 109MB/s] \n"}
+,{"stream_name":"stderr","time":43.541350195,"data":"\r244MB [00:03, 109MB/s] \r261MB [00:04, 124MB/s]\n"}
+,{"stream_name":"stderr","time":43.641117949,"data":"\r261MB [00:04, 124MB/s]\r280MB [00:04, 140MB/s]\n"}
+,{"stream_name":"stderr","time":43.741966893,"data":"\r280MB [00:04, 140MB/s]\r299MB [00:04, 153MB/s]\n"}
+,{"stream_name":"stderr","time":43.842143483,"data":"\r299MB [00:04, 153MB/s]\r317MB [00:04, 162MB/s]\n"}
+,{"stream_name":"stderr","time":43.942240377,"data":"\r317MB [00:04, 162MB/s]\r336MB [00:04, 170MB/s]\n"}
+,{"stream_name":"stderr","time":44.043858249,"data":"\r336MB [00:04, 170MB/s]\r354MB [00:04, 172MB/s]\n"}
+,{"stream_name":"stderr","time":44.144217703,"data":"\r354MB [00:04, 172MB/s]\r373MB [00:04, 177MB/s]\n"}
+,{"stream_name":"stderr","time":44.680614369,"data":"\r373MB [00:04, 177MB/s]\r391MB [00:05, 77.8MB/s]\n"}
+,{"stream_name":"stderr","time":45.695641063,"data":"\r391MB [00:05, 77.8MB/s]\r405MB [00:06, 35.9MB/s]\n"}
+,{"stream_name":"stderr","time":45.803267085,"data":"\r405MB [00:06, 35.9MB/s]\r422MB [00:06, 46.8MB/s]\n"}
+,{"stream_name":"stderr","time":45.904543553,"data":"\r422MB [00:06, 46.8MB/s]\r439MB [00:06, 60.3MB/s]\n"}
+,{"stream_name":"stderr","time":46.009842623,"data":"\r439MB [00:06, 60.3MB/s]\r459MB [00:06, 77.4MB/s]\n"}
+,{"stream_name":"stderr","time":46.111657908,"data":"\r459MB [00:06, 77.4MB/s]\r476MB [00:06, 92.6MB/s]\n"}
+,{"stream_name":"stderr","time":46.211832209,"data":"\r476MB [00:06, 92.6MB/s]\r494MB [00:06, 109MB/s] \n"}
+,{"stream_name":"stderr","time":46.318115083,"data":"\r494MB [00:06, 109MB/s] \r512MB [00:06, 123MB/s]\n"}
+,{"stream_name":"stderr","time":46.417705983,"data":"\r512MB [00:06, 123MB/s]\r532MB [00:06, 139MB/s]\n"}
+,{"stream_name":"stderr","time":46.519741736,"data":"\r532MB [00:06, 139MB/s]\r550MB [00:06, 149MB/s]\n"}
+,{"stream_name":"stderr","time":46.619613852,"data":"\r550MB [00:06, 149MB/s]\r568MB [00:07, 158MB/s]\n"}
+,{"stream_name":"stderr","time":46.724087771,"data":"\r568MB [00:07, 158MB/s]\r587MB [00:07, 163MB/s]\n"}
+,{"stream_name":"stderr","time":47.760312347,"data":"\r587MB [00:07, 163MB/s]\r604MB [00:08, 46.6MB/s]\n"}
+,{"stream_name":"stderr","time":48.346585381,"data":"\r604MB [00:08, 46.6MB/s]\r617MB [00:08, 37.0MB/s]\n"}
+,{"stream_name":"stderr","time":48.743346165,"data":"\r617MB [00:08, 37.0MB/s]\r627MB [00:09, 33.6MB/s]\n"}
+,{"stream_name":"stderr","time":49.025799341,"data":"\r627MB [00:09, 33.6MB/s]\r635MB [00:09, 32.1MB/s]\n"}
+,{"stream_name":"stderr","time":49.265057072,"data":"\r635MB [00:09, 32.1MB/s]\r641MB [00:09, 30.7MB/s]\n"}
+,{"stream_name":"stderr","time":49.548733806,"data":"\r641MB [00:09, 30.7MB/s]\r646MB [00:10, 27.3MB/s]\n"}
+,{"stream_name":"stderr","time":49.906320945,"data":"\r646MB [00:10, 27.3MB/s]\r650MB [00:10, 22.2MB/s]\n"}
+,{"stream_name":"stderr","time":50.213927961,"data":"\r650MB [00:10, 22.2MB/s]\r653MB [00:10, 18.9MB/s]\n"}
+,{"stream_name":"stderr","time":50.478522133,"data":"\r653MB [00:10, 18.9MB/s]\r656MB [00:10, 16.5MB/s]\n"}
+,{"stream_name":"stderr","time":50.723357589,"data":"\r656MB [00:10, 16.5MB/s]\r658MB [00:11, 14.4MB/s]\n"}
+,{"stream_name":"stderr","time":50.831056735,"data":"\r658MB [00:11, 14.4MB/s]\r671MB [00:11, 29.6MB/s]\n"}
+,{"stream_name":"stderr","time":50.932675817,"data":"\r671MB [00:11, 29.6MB/s]\r690MB [00:11, 53.6MB/s]\n"}
+,{"stream_name":"stderr","time":51.035833623,"data":"\r690MB [00:11, 53.6MB/s]\r708MB [00:11, 75.8MB/s]\n"}
+,{"stream_name":"stderr","time":51.136164864,"data":"\r708MB [00:11, 75.8MB/s]\r727MB [00:11, 101MB/s] \n"}
+,{"stream_name":"stderr","time":51.23609239,"data":"\r727MB [00:11, 101MB/s] \r743MB [00:11, 113MB/s]\n"}
+,{"stream_name":"stderr","time":51.336196842,"data":"\r743MB [00:11, 113MB/s]\r763MB [00:11, 134MB/s]\n"}
+,{"stream_name":"stderr","time":51.436501329,"data":"\r763MB [00:11, 134MB/s]\r780MB [00:11, 143MB/s]\n"}
+,{"stream_name":"stderr","time":51.536467016,"data":"\r780MB [00:11, 143MB/s]\r799MB [00:12, 155MB/s]\n"}
+,{"stream_name":"stderr","time":51.637533145,"data":"\r799MB [00:12, 155MB/s]\r818MB [00:12, 164MB/s]\n"}
+,{"stream_name":"stderr","time":51.982566717,"data":"\r818MB [00:12, 164MB/s]\r835MB [00:12, 99.0MB/s]\n"}
+,{"stream_name":"stderr","time":53.225654977,"data":"\r835MB [00:12, 99.0MB/s]\r849MB [00:13, 33.2MB/s]\n"}
+,{"stream_name":"stderr","time":53.617600662,"data":"\r849MB [00:13, 33.2MB/s]\r859MB [00:14, 31.3MB/s]\n"}
+,{"stream_name":"stderr","time":53.924559111,"data":"\r859MB [00:14, 31.3MB/s]\r867MB [00:14, 30.0MB/s]\n"}
+,{"stream_name":"stderr","time":54.174585053,"data":"\r867MB [00:14, 30.0MB/s]\r873MB [00:14, 29.0MB/s]\n"}
+,{"stream_name":"stderr","time":54.402142312,"data":"\r873MB [00:14, 29.0MB/s]\r878MB [00:14, 27.6MB/s]\n"}
+,{"stream_name":"stderr","time":54.770409321,"data":"\r878MB [00:14, 27.6MB/s]\r883MB [00:15, 22.4MB/s]\n"}
+,{"stream_name":"stderr","time":55.075308699,"data":"\r883MB [00:15, 22.4MB/s]\r886MB [00:15, 19.2MB/s]\n"}
+,{"stream_name":"stderr","time":55.513610201,"data":"\r886MB [00:15, 19.2MB/s]\r889MB [00:15, 14.4MB/s]\n"}
+,{"stream_name":"stderr","time":55.614585988,"data":"\r889MB [00:15, 14.4MB/s]\r899MB [00:16, 24.5MB/s]\n"}
+,{"stream_name":"stderr","time":55.714695034,"data":"\r899MB [00:16, 24.5MB/s]\r918MB [00:16, 45.5MB/s]\n"}
+,{"stream_name":"stderr","time":55.815151411,"data":"\r918MB [00:16, 45.5MB/s]\r935MB [00:16, 66.0MB/s]\n"}
+,{"stream_name":"stderr","time":55.915535787,"data":"\r935MB [00:16, 66.0MB/s]\r952MB [00:16, 84.4MB/s]\n"}
+,{"stream_name":"stderr","time":56.016483573,"data":"\r952MB [00:16, 84.4MB/s]\r970MB [00:16, 103MB/s] \n"}
+,{"stream_name":"stderr","time":56.126728682,"data":"\r970MB [00:16, 103MB/s] \r989MB [00:16, 122MB/s]\n"}
+,{"stream_name":"stderr","time":56.227118496,"data":"\r989MB [00:16, 122MB/s]\r1.01GB [00:16, 138MB/s]\n"}
+,{"stream_name":"stderr","time":56.327923436,"data":"\r1.01GB [00:16, 138MB/s]\r1.03GB [00:16, 149MB/s]\n"}
+,{"stream_name":"stderr","time":56.436919203,"data":"\r1.03GB [00:16, 149MB/s]\r1.05GB [00:16, 157MB/s]\n"}
+,{"stream_name":"stderr","time":56.538946453,"data":"\r1.05GB [00:16, 157MB/s]\r1.07GB [00:17, 170MB/s]\n"}
+,{"stream_name":"stderr","time":56.552053043,"data":"\r1.07GB [00:17, 170MB/s]\r1.07GB [00:17, 62.8MB/s]\n"}
+,{"stream_name":"stderr","time":56.636988145,"data":"\r1.07GB [00:17, 62.8MB/s]\n"}
+,{"stream_name":"stderr","time":56.637009093,"data":"\n"}
+,{"stream_name":"stderr","time":56.637013332,"data":"\n"}
+,{"stream_name":"stdout","time":70.547767118,"data":"  [PathMNIST  ] train=(16000, 3, 64, 64) | test=(7180, 3, 64, 64) |  9 classes (Colon Pathology (H\u0026E Histology))\n"}
+,{"stream_name":"stderr","time":70.579251991,"data":"\r0.00B [00:00, ?B/s]\n"}
+,{"stream_name":"stderr","time":70.684757956,"data":"\r0.00B [00:00, ?B/s]\r328kB [00:00, 3.13MB/s]\n"}
+,{"stream_name":"stderr","time":70.792771431,"data":"\r328kB [00:00, 3.13MB/s]\r1.11MB [00:00, 5.59MB/s]\n"}
+,{"stream_name":"stderr","time":70.911073053,"data":"\r1.11MB [00:00, 5.59MB/s]\r1.67MB [00:00, 5.17MB/s]\n"}
+,{"stream_name":"stderr","time":71.023988953,"data":"\r1.67MB [00:00, 5.17MB/s]\r2.29MB [00:00, 5.30MB/s]\n"}
+,{"stream_name":"stderr","time":71.132166219,"data":"\r2.29MB [00:00, 5.30MB/s]\r2.95MB [00:00, 5.57MB/s]\n"}
+,{"stream_name":"stderr","time":71.240406607,"data":"\r2.95MB [00:00, 5.57MB/s]\r3.90MB [00:00, 6.65MB/s]\n"}
+,{"stream_name":"stderr","time":71.347300155,"data":"\r3.90MB [00:00, 6.65MB/s]\r4.65MB [00:00, 6.77MB/s]\n"}
+,{"stream_name":"stderr","time":71.455512009,"data":"\r4.65MB [00:00, 6.77MB/s]\r5.34MB [00:00, 6.64MB/s]\n"}
+,{"stream_name":"stderr","time":71.562322649,"data":"\r5.34MB [00:00, 6.64MB/s]\r6.19MB [00:00, 7.05MB/s]\n"}
+,{"stream_name":"stderr","time":71.668553671,"data":"\r6.19MB [00:00, 7.05MB/s]\r7.05MB [00:01, 7.35MB/s]\n"}
+,{"stream_name":"stderr","time":71.774259404,"data":"\r7.05MB [00:01, 7.35MB/s]\r7.80MB [00:01, 7.28MB/s]\n"}
+,{"stream_name":"stderr","time":71.932900512,"data":"\r7.80MB [00:01, 7.28MB/s]\r8.55MB [00:01, 6.29MB/s]\n"}
+,{"stream_name":"stderr","time":72.057941678,"data":"\r8.55MB [00:01, 6.29MB/s]\r9.21MB [00:01, 5.98MB/s]\n"}
+,{"stream_name":"stderr","time":72.18187302,"data":"\r9.21MB [00:01, 5.98MB/s]\r9.83MB [00:01, 5.69MB/s]\n"}
+,{"stream_name":"stderr","time":72.361273559,"data":"\r9.83MB [00:01, 5.69MB/s]\r10.4MB [00:01, 4.76MB/s]\n"}
+,{"stream_name":"stderr","time":72.468841774,"data":"\r10.4MB [00:01, 4.76MB/s]\r11.0MB [00:01, 4.94MB/s]\n"}
+,{"stream_name":"stderr","time":72.626428203,"data":"\r11.0MB [00:01, 4.94MB/s]\r11.5MB [00:02, 4.39MB/s]\n"}
+,{"stream_name":"stderr","time":72.732674962,"data":"\r11.5MB [00:02, 4.39MB/s]\r12.1MB [00:02, 4.67MB/s]\n"}
+,{"stream_name":"stderr","time":72.840138918,"data":"\r12.1MB [00:02, 4.67MB/s]\r12.8MB [00:02, 5.05MB/s]\n"}
+,{"stream_name":"stderr","time":72.946742456,"data":"\r12.8MB [00:02, 5.05MB/s]\r13.4MB [00:02, 5.27MB/s]\n"}
+,{"stream_name":"stderr","time":73.052756798,"data":"\r13.4MB [00:02, 5.27MB/s]\r14.0MB [00:02, 5.35MB/s]\n"}
+,{"stream_name":"stderr","time":73.162548621,"data":"\r14.0MB [00:02, 5.35MB/s]\r14.5MB [00:02, 5.27MB/s]\n"}
+,{"stream_name":"stderr","time":73.26845922,"data":"\r14.5MB [00:02, 5.27MB/s]\r15.1MB [00:02, 5.36MB/s]\n"}
+,{"stream_name":"stderr","time":73.375100558,"data":"\r15.1MB [00:02, 5.36MB/s]\r15.8MB [00:02, 5.49MB/s]\n"}
+,{"stream_name":"stderr","time":73.481155274,"data":"\r15.8MB [00:02, 5.49MB/s]\r16.4MB [00:02, 5.51MB/s]\n"}
+,{"stream_name":"stderr","time":73.587587448,"data":"\r16.4MB [00:02, 5.51MB/s]\r17.0MB [00:03, 5.70MB/s]\n"}
+,{"stream_name":"stderr","time":73.694383714,"data":"\r17.0MB [00:03, 5.70MB/s]\r17.6MB [00:03, 5.68MB/s]\n"}
+,{"stream_name":"stderr","time":73.800098377,"data":"\r17.6MB [00:03, 5.68MB/s]\r18.3MB [00:03, 5.81MB/s]\n"}
+,{"stream_name":"stderr","time":73.906758068,"data":"\r18.3MB [00:03, 5.81MB/s]\r18.9MB [00:03, 5.82MB/s]\n"}
+,{"stream_name":"stderr","time":74.012991001,"data":"\r18.9MB [00:03, 5.82MB/s]\r19.5MB [00:03, 5.83MB/s]\n"}
+,{"stream_name":"stderr","time":74.119363203,"data":"\r19.5MB [00:03, 5.83MB/s]\r20.2MB [00:03, 6.02MB/s]\n"}
+,{"stream_name":"stderr","time":74.225946883,"data":"\r20.2MB [00:03, 6.02MB/s]\r20.8MB [00:03, 6.06MB/s]\n"}
+,{"stream_name":"stderr","time":74.332156148,"data":"\r20.8MB [00:03, 6.06MB/s]\r21.5MB [00:03, 6.09MB/s]\n"}
+,{"stream_name":"stderr","time":74.480952639,"data":"\r21.5MB [00:03, 6.09MB/s]\r22.1MB [00:03, 5.38MB/s]\n"}
+,{"stream_name":"stderr","time":74.586506451,"data":"\r22.1MB [00:03, 5.38MB/s]\r22.7MB [00:04, 5.35MB/s]\n"}
+,{"stream_name":"stderr","time":74.6945381,"data":"\r22.7MB [00:04, 5.35MB/s]\r23.4MB [00:04, 5.64MB/s]\n"}
+,{"stream_name":"stderr","time":74.870766521,"data":"\r23.4MB [00:04, 5.64MB/s]\r24.2MB [00:04, 5.17MB/s]\n"}
+,{"stream_name":"stderr","time":74.971028647,"data":"\r24.2MB [00:04, 5.17MB/s]\r39.7MB [00:04, 42.1MB/s]\n"}
+,{"stream_name":"stderr","time":75.080310502,"data":"\r39.7MB [00:04, 42.1MB/s]\r58.8MB [00:04, 78.9MB/s]\n"}
+,{"stream_name":"stderr","time":75.180649593,"data":"\r58.8MB [00:04, 78.9MB/s]\r77.7MB [00:04, 108MB/s] \n"}
+,{"stream_name":"stderr","time":75.28010484,"data":"\r77.7MB [00:04, 108MB/s] \r89.6MB [00:04, 111MB/s]\n"}
+,{"stream_name":"stderr","time":75.381252441,"data":"\r89.6MB [00:04, 111MB/s]\r109MB [00:04, 135MB/s] \n"}
+,{"stream_name":"stderr","time":75.481635523,"data":"\r109MB [00:04, 135MB/s] \r125MB [00:04, 142MB/s]\n"}
+,{"stream_name":"stderr","time":75.5815152,"data":"\r125MB [00:04, 142MB/s]\r144MB [00:05, 156MB/s]\n"}
+,{"stream_name":"stderr","time":75.935055775,"data":"\r144MB [00:05, 156MB/s]\r156MB [00:05, 29.2MB/s]\n"}
+,{"stream_name":"stderr","time":76.134846942,"data":"\r156MB [00:05, 29.2MB/s]\n"}
+,{"stream_name":"stderr","time":76.134875174,"data":"\n"}
+,{"stream_name":"stderr","time":76.134879845,"data":"\n"}
+,{"stream_name":"stdout","time":78.06531066,"data":"  [BloodMNIST ] train=(11959, 3, 64, 64) | test=(3421, 3, 64, 64) |  8 classes (Peripheral Blood Microscopy)\n"}
+,{"stream_name":"stderr","time":78.075468164,"data":"\r0.00B [00:00, ?B/s]\n"}
+,{"stream_name":"stderr","time":78.190394571,"data":"\r0.00B [00:00, ?B/s]\r164kB [00:00, 1.43MB/s]\n"}
+,{"stream_name":"stderr","time":78.302841717,"data":"\r164kB [00:00, 1.43MB/s]\r524kB [00:00, 2.47MB/s]\n"}
+,{"stream_name":"stderr","time":78.418187315,"data":"\r524kB [00:00, 2.47MB/s]\r1.44MB [00:00, 5.00MB/s]\n"}
+,{"stream_name":"stderr","time":78.533182253,"data":"\r1.44MB [00:00, 5.00MB/s]\r2.00MB [00:00, 4.94MB/s]\n"}
+,{"stream_name":"stderr","time":78.646919187,"data":"\r2.00MB [00:00, 4.94MB/s]\r3.08MB [00:00, 6.59MB/s]\n"}
+,{"stream_name":"stderr","time":78.760964621,"data":"\r3.08MB [00:00, 6.59MB/s]\r3.96MB [00:00, 6.98MB/s]\n"}
+,{"stream_name":"stderr","time":78.893987831,"data":"\r3.96MB [00:00, 6.98MB/s]\r4.69MB [00:00, 6.42MB/s]\n"}
+,{"stream_name":"stderr","time":79.02576793,"data":"\r4.69MB [00:00, 6.42MB/s]\r5.34MB [00:00, 5.93MB/s]\n"}
+,{"stream_name":"stderr","time":79.157879145,"data":"\r5.34MB [00:00, 5.93MB/s]\r5.96MB [00:01, 5.53MB/s]\n"}
+,{"stream_name":"stderr","time":79.271229005,"data":"\r5.96MB [00:01, 5.53MB/s]\r6.62MB [00:01, 5.60MB/s]\n"}
+,{"stream_name":"stderr","time":79.401023352,"data":"\r6.62MB [00:01, 5.60MB/s]\r7.21MB [00:01, 5.27MB/s]\n"}
+,{"stream_name":"stderr","time":79.515480257,"data":"\r7.21MB [00:01, 5.27MB/s]\r7.77MB [00:01, 5.15MB/s]\n"}
+,{"stream_name":"stderr","time":79.646488553,"data":"\r7.77MB [00:01, 5.15MB/s]\r8.29MB [00:01, 4.78MB/s]\n"}
+,{"stream_name":"stderr","time":79.762620278,"data":"\r8.29MB [00:01, 4.78MB/s]\r8.88MB [00:01, 4.87MB/s]\n"}
+,{"stream_name":"stderr","time":79.874893041,"data":"\r8.88MB [00:01, 4.87MB/s]\r9.47MB [00:01, 4.98MB/s]\n"}
+,{"stream_name":"stderr","time":80.01575329,"data":"\r9.47MB [00:01, 4.98MB/s]\r10.1MB [00:01, 4.71MB/s]\n"}
+,{"stream_name":"stderr","time":80.131428104,"data":"\r10.1MB [00:01, 4.71MB/s]\r10.6MB [00:02, 4.66MB/s]\n"}
+,{"stream_name":"stderr","time":80.244684096,"data":"\r10.6MB [00:02, 4.66MB/s]\r11.2MB [00:02, 4.81MB/s]\n"}
+,{"stream_name":"stderr","time":80.361256727,"data":"\r11.2MB [00:02, 4.81MB/s]\r11.8MB [00:02, 4.88MB/s]\n"}
+,{"stream_name":"stderr","time":80.474890116,"data":"\r11.8MB [00:02, 4.88MB/s]\r12.4MB [00:02, 4.98MB/s]\n"}
+,{"stream_name":"stderr","time":80.58810279,"data":"\r12.4MB [00:02, 4.98MB/s]\r13.0MB [00:02, 5.21MB/s]\n"}
+,{"stream_name":"stderr","time":80.701668875,"data":"\r13.0MB [00:02, 5.21MB/s]\r13.6MB [00:02, 5.29MB/s]\n"}
+,{"stream_name":"stderr","time":80.816446557,"data":"\r13.6MB [00:02, 5.29MB/s]\r14.3MB [00:02, 5.33MB/s]\n"}
+,{"stream_name":"stderr","time":80.92985671,"data":"\r14.3MB [00:02, 5.33MB/s]\r15.0MB [00:02, 5.63MB/s]\n"}
+,{"stream_name":"stderr","time":81.043882734,"data":"\r15.0MB [00:02, 5.63MB/s]\r15.6MB [00:02, 5.50MB/s]\n"}
+,{"stream_name":"stderr","time":81.15749687,"data":"\r15.6MB [00:02, 5.50MB/s]\r16.3MB [00:03, 5.66MB/s]\n"}
+,{"stream_name":"stderr","time":81.271108228,"data":"\r16.3MB [00:03, 5.66MB/s]\r16.9MB [00:03, 5.70MB/s]\n"}
+,{"stream_name":"stderr","time":81.38586573,"data":"\r16.9MB [00:03, 5.70MB/s]\r17.6MB [00:03, 5.79MB/s]\n"}
+,{"stream_name":"stderr","time":81.498624358,"data":"\r17.6MB [00:03, 5.79MB/s]\r18.3MB [00:03, 5.79MB/s]\n"}
+,{"stream_name":"stderr","time":81.611180187,"data":"\r18.3MB [00:03, 5.79MB/s]\r18.9MB [00:03, 5.89MB/s]\n"}
+,{"stream_name":"stderr","time":81.907914816,"data":"\r18.9MB [00:03, 5.89MB/s]\r19.6MB [00:03, 3.89MB/s]\n"}
+,{"stream_name":"stderr","time":82.023055007,"data":"\r19.6MB [00:03, 3.89MB/s]\r20.1MB [00:03, 4.05MB/s]\n"}
+,{"stream_name":"stderr","time":82.171596892,"data":"\r20.1MB [00:03, 4.05MB/s]\r20.6MB [00:04, 3.82MB/s]\n"}
+,{"stream_name":"stderr","time":82.285037892,"data":"\r20.6MB [00:04, 3.82MB/s]\r21.1MB [00:04, 4.01MB/s]\n"}
+,{"stream_name":"stderr","time":82.398497149,"data":"\r21.1MB [00:04, 4.01MB/s]\r21.7MB [00:04, 4.32MB/s]\n"}
+,{"stream_name":"stderr","time":82.516032138,"data":"\r21.7MB [00:04, 4.32MB/s]\r22.2MB [00:04, 4.28MB/s]\n"}
+,{"stream_name":"stderr","time":82.629491459,"data":"\r22.2MB [00:04, 4.28MB/s]\r22.7MB [00:04, 4.45MB/s]\n"}
+,{"stream_name":"stderr","time":82.745896736,"data":"\r22.7MB [00:04, 4.45MB/s]\r23.4MB [00:04, 4.71MB/s]\n"}
+,{"stream_name":"stderr","time":82.869689959,"data":"\r23.4MB [00:04, 4.71MB/s]\r23.9MB [00:04, 4.49MB/s]\n"}
+,{"stream_name":"stderr","time":82.988445423,"data":"\r23.9MB [00:04, 4.49MB/s]\r24.4MB [00:04, 4.63MB/s]\n"}
+,{"stream_name":"stderr","time":83.101269313,"data":"\r24.4MB [00:04, 4.63MB/s]\r25.0MB [00:05, 4.80MB/s]\n"}
+,{"stream_name":"stderr","time":83.214714235,"data":"\r25.0MB [00:05, 4.80MB/s]\r25.7MB [00:05, 5.08MB/s]\n"}
+,{"stream_name":"stderr","time":83.327879149,"data":"\r25.7MB [00:05, 5.08MB/s]\r26.4MB [00:05, 5.37MB/s]\n"}
+,{"stream_name":"stderr","time":83.440802153,"data":"\r26.4MB [00:05, 5.37MB/s]\r27.0MB [00:05, 5.42MB/s]\n"}
+,{"stream_name":"stderr","time":83.554123762,"data":"\r27.0MB [00:05, 5.42MB/s]\r27.6MB [00:05, 5.44MB/s]\n"}
+,{"stream_name":"stderr","time":83.666733267,"data":"\r27.6MB [00:05, 5.44MB/s]\r28.2MB [00:05, 5.47MB/s]\n"}
+,{"stream_name":"stderr","time":83.779815263,"data":"\r28.2MB [00:05, 5.47MB/s]\r28.9MB [00:05, 5.48MB/s]\n"}
+,{"stream_name":"stderr","time":83.891809382,"data":"\r28.9MB [00:05, 5.48MB/s]\r29.5MB [00:05, 5.59MB/s]\n"}
+,{"stream_name":"stderr","time":84.004694378,"data":"\r29.5MB [00:05, 5.59MB/s]\r30.2MB [00:05, 5.65MB/s]\n"}
+,{"stream_name":"stderr","time":84.117085174,"data":"\r30.2MB [00:05, 5.65MB/s]\r30.8MB [00:06, 5.70MB/s]\n"}
+,{"stream_name":"stderr","time":84.230668725,"data":"\r30.8MB [00:06, 5.70MB/s]\r31.4MB [00:06, 5.55MB/s]\n"}
+,{"stream_name":"stderr","time":84.368574651,"data":"\r31.4MB [00:06, 5.55MB/s]\r32.0MB [00:06, 5.20MB/s]\n"}
+,{"stream_name":"stderr","time":84.482771881,"data":"\r32.0MB [00:06, 5.20MB/s]\r32.6MB [00:06, 5.19MB/s]\n"}
+,{"stream_name":"stderr","time":84.647489403,"data":"\r32.6MB [00:06, 5.19MB/s]\r33.2MB [00:06, 4.44MB/s]\n"}
+,{"stream_name":"stderr","time":84.761381977,"data":"\r33.2MB [00:06, 4.44MB/s]\r33.7MB [00:06, 4.56MB/s]\n"}
+,{"stream_name":"stderr","time":84.873562507,"data":"\r33.7MB [00:06, 4.56MB/s]\r34.3MB [00:06, 4.83MB/s]\n"}
+,{"stream_name":"stderr","time":84.987408759,"data":"\r34.3MB [00:06, 4.83MB/s]\r34.9MB [00:06, 4.77MB/s]\n"}
+,{"stream_name":"stderr","time":85.152201281,"data":"\r34.9MB [00:06, 4.77MB/s]\r35.4MB [00:07, 4.11MB/s]\n"}
+,{"stream_name":"stderr","time":85.270225376,"data":"\r35.4MB [00:07, 4.11MB/s]\r35.9MB [00:07, 4.20MB/s]\n"}
+,{"stream_name":"stderr","time":85.38665946,"data":"\r35.9MB [00:07, 4.20MB/s]\r36.5MB [00:07, 4.60MB/s]\n"}
+,{"stream_name":"stderr","time":85.499582867,"data":"\r36.5MB [00:07, 4.60MB/s]\r37.2MB [00:07, 4.86MB/s]\n"}
+,{"stream_name":"stderr","time":85.61325386,"data":"\r37.2MB [00:07, 4.86MB/s]\r37.7MB [00:07, 4.95MB/s]\n"}
+,{"stream_name":"stderr","time":85.72965855,"data":"\r37.7MB [00:07, 4.95MB/s]\r38.4MB [00:07, 5.07MB/s]\n"}
+,{"stream_name":"stderr","time":85.842970308,"data":"\r38.4MB [00:07, 5.07MB/s]\r39.0MB [00:07, 5.27MB/s]\n"}
+,{"stream_name":"stderr","time":85.955931239,"data":"\r39.0MB [00:07, 5.27MB/s]\r39.7MB [00:07, 5.52MB/s]\n"}
+,{"stream_name":"stderr","time":86.096629206,"data":"\r39.7MB [00:07, 5.52MB/s]\r40.3MB [00:08, 4.98MB/s]\n"}
+,{"stream_name":"stderr","time":86.211541803,"data":"\r40.3MB [00:08, 4.98MB/s]\r40.9MB [00:08, 5.02MB/s]\n"}
+,{"stream_name":"stderr","time":86.324242574,"data":"\r40.9MB [00:08, 5.02MB/s]\r41.4MB [00:08, 5.00MB/s]\n"}
+,{"stream_name":"stderr","time":86.446409759,"data":"\r41.4MB [00:08, 5.00MB/s]\r41.9MB [00:08, 4.78MB/s]\n"}
+,{"stream_name":"stderr","time":86.559047716,"data":"\r41.9MB [00:08, 4.78MB/s]\r42.5MB [00:08, 4.91MB/s]\n"}
+,{"stream_name":"stderr","time":86.67251288,"data":"\r42.5MB [00:08, 4.91MB/s]\r43.2MB [00:08, 5.08MB/s]\n"}
+,{"stream_name":"stderr","time":86.78609012,"data":"\r43.2MB [00:08, 5.08MB/s]\r43.8MB [00:08, 5.38MB/s]\n"}
+,{"stream_name":"stderr","time":86.899075071,"data":"\r43.8MB [00:08, 5.38MB/s]\r44.5MB [00:08, 5.41MB/s]\n"}
+,{"stream_name":"stderr","time":87.043725185,"data":"\r44.5MB [00:08, 5.41MB/s]\r45.0MB [00:08, 4.87MB/s]\n"}
+,{"stream_name":"stderr","time":87.156314773,"data":"\r45.0MB [00:08, 4.87MB/s]\r45.7MB [00:09, 5.21MB/s]\n"}
+,{"stream_name":"stderr","time":87.324970537,"data":"\r45.7MB [00:09, 5.21MB/s]\r46.3MB [00:09, 4.50MB/s]\n"}
+,{"stream_name":"stderr","time":87.452451652,"data":"\r46.3MB [00:09, 4.50MB/s]\r46.8MB [00:09, 4.32MB/s]\n"}
+,{"stream_name":"stderr","time":87.552453644,"data":"\r46.8MB [00:09, 4.32MB/s]\r58.6MB [00:09, 32.2MB/s]\n"}
+,{"stream_name":"stderr","time":87.655470484,"data":"\r58.6MB [00:09, 32.2MB/s]\r77.2MB [00:09, 71.3MB/s]\n"}
+,{"stream_name":"stderr","time":87.758091093,"data":"\r77.2MB [00:09, 71.3MB/s]\r95.3MB [00:09, 100MB/s] \n"}
+,{"stream_name":"stderr","time":87.788667934,"data":"\r95.3MB [00:09, 100MB/s] \r100MB [00:09, 10.3MB/s]\n"}
+,{"stream_name":"stderr","time":87.855322092,"data":"\r100MB [00:09, 10.3MB/s]\n"}
+,{"stream_name":"stderr","time":87.855344589,"data":"\n"}
+,{"stream_name":"stderr","time":87.855348741,"data":"\n"}
+,{"stream_name":"stdout","time":89.154424192,"data":"  [DermaMNIST ] train=(7007, 3, 64, 64) | test=(2005, 3, 64, 64) |  7 classes (Skin Cancer Dermoscopy (HAM10000))\n"}
+,{"stream_name":"stderr","time":89.23434957,"data":"\r0.00B [00:00, ?B/s]\n"}
+,{"stream_name":"stderr","time":89.339038628,"data":"\r0.00B [00:00, ?B/s]\r328kB [00:00, 3.14MB/s]\n"}
+,{"stream_name":"stderr","time":89.444997044,"data":"\r328kB [00:00, 3.14MB/s]\r1.05MB [00:00, 5.31MB/s]\n"}
+,{"stream_name":"stderr","time":89.551123202,"data":"\r1.05MB [00:00, 5.31MB/s]\r2.00MB [00:00, 6.98MB/s]\n"}
+,{"stream_name":"stderr","time":89.658055924,"data":"\r2.00MB [00:00, 6.98MB/s]\r2.79MB [00:00, 7.13MB/s]\n"}
+,{"stream_name":"stderr","time":89.764701393,"data":"\r2.79MB [00:00, 7.13MB/s]\r3.57MB [00:00, 7.22MB/s]\n"}
+,{"stream_name":"stderr","time":89.87432591,"data":"\r3.57MB [00:00, 7.22MB/s]\r4.33MB [00:00, 7.10MB/s]\n"}
+,{"stream_name":"stderr","time":89.98145471,"data":"\r4.33MB [00:00, 7.10MB/s]\r5.05MB [00:00, 6.98MB/s]\n"}
+,{"stream_name":"stderr","time":90.088654867,"data":"\r5.05MB [00:00, 6.98MB/s]\r5.77MB [00:00, 6.90MB/s]\n"}
+,{"stream_name":"stderr","time":90.212271775,"data":"\r5.77MB [00:00, 6.90MB/s]\r6.49MB [00:00, 6.53MB/s]\n"}
+,{"stream_name":"stderr","time":90.318026524,"data":"\r6.49MB [00:00, 6.53MB/s]\r7.18MB [00:01, 6.52MB/s]\n"}
+,{"stream_name":"stderr","time":90.459001926,"data":"\r7.18MB [00:01, 6.52MB/s]\r7.83MB [00:01, 5.85MB/s]\n"}
+,{"stream_name":"stderr","time":90.573397081,"data":"\r7.83MB [00:01, 5.85MB/s]\r8.45MB [00:01, 5.73MB/s]\n"}
+,{"stream_name":"stderr","time":90.680789864,"data":"\r8.45MB [00:01, 5.73MB/s]\r9.04MB [00:01, 5.66MB/s]\n"}
+,{"stream_name":"stderr","time":90.7868785,"data":"\r9.04MB [00:01, 5.66MB/s]\r9.70MB [00:01, 5.81MB/s]\n"}
+,{"stream_name":"stderr","time":90.896677444,"data":"\r9.70MB [00:01, 5.81MB/s]\r10.3MB [00:01, 5.83MB/s]\n"}
+,{"stream_name":"stderr","time":91.011855548,"data":"\r10.3MB [00:01, 5.83MB/s]\r10.9MB [00:01, 5.55MB/s]\n"}
+,{"stream_name":"stderr","time":91.118201433,"data":"\r10.9MB [00:01, 5.55MB/s]\r11.5MB [00:01, 5.55MB/s]\n"}
+,{"stream_name":"stderr","time":91.304947149,"data":"\r11.5MB [00:01, 5.55MB/s]\r12.1MB [00:02, 4.55MB/s]\n"}
+,{"stream_name":"stderr","time":91.413210923,"data":"\r12.1MB [00:02, 4.55MB/s]\r12.6MB [00:02, 4.62MB/s]\n"}
+,{"stream_name":"stderr","time":91.527951362,"data":"\r12.6MB [00:02, 4.62MB/s]\r13.2MB [00:02, 4.69MB/s]\n"}
+,{"stream_name":"stderr","time":91.644155846,"data":"\r13.2MB [00:02, 4.69MB/s]\r13.8MB [00:02, 4.80MB/s]\n"}
+,{"stream_name":"stderr","time":91.755330029,"data":"\r13.8MB [00:02, 4.80MB/s]\r14.4MB [00:02, 4.94MB/s]\n"}
+,{"stream_name":"stderr","time":91.862620754,"data":"\r14.4MB [00:02, 4.94MB/s]\r14.9MB [00:02, 5.10MB/s]\n"}
+,{"stream_name":"stderr","time":91.970302171,"data":"\r14.9MB [00:02, 5.10MB/s]\r15.6MB [00:02, 5.30MB/s]\n"}
+,{"stream_name":"stderr","time":92.076825254,"data":"\r15.6MB [00:02, 5.30MB/s]\r16.1MB [00:02, 5.28MB/s]\n"}
+,{"stream_name":"stderr","time":92.182161727,"data":"\r16.1MB [00:02, 5.28MB/s]\r16.7MB [00:02, 5.37MB/s]\n"}
+,{"stream_name":"stderr","time":92.296831363,"data":"\r16.7MB [00:02, 5.37MB/s]\r17.3MB [00:03, 5.21MB/s]\n"}
+,{"stream_name":"stderr","time":92.401921401,"data":"\r17.3MB [00:03, 5.21MB/s]\r17.8MB [00:03, 5.14MB/s]\n"}
+,{"stream_name":"stderr","time":92.562372051,"data":"\r17.8MB [00:03, 5.14MB/s]\r18.3MB [00:03, 4.42MB/s]\n"}
+,{"stream_name":"stderr","time":92.667775042,"data":"\r18.3MB [00:03, 4.42MB/s]\r18.9MB [00:03, 4.65MB/s]\n"}
+,{"stream_name":"stderr","time":92.831609671,"data":"\r18.9MB [00:03, 4.65MB/s]\r19.4MB [00:03, 4.04MB/s]\n"}
+,{"stream_name":"stderr","time":92.938196126,"data":"\r19.4MB [00:03, 4.04MB/s]\r19.9MB [00:03, 4.34MB/s]\n"}
+,{"stream_name":"stderr","time":93.040731845,"data":"\r19.9MB [00:03, 4.34MB/s]\r20.4MB [00:03, 4.38MB/s]\n"}
+,{"stream_name":"stderr","time":93.147875596,"data":"\r20.4MB [00:03, 4.38MB/s]\r20.9MB [00:03, 4.44MB/s]\n"}
+,{"stream_name":"stderr","time":93.254033821,"data":"\r20.9MB [00:03, 4.44MB/s]\r21.5MB [00:04, 4.84MB/s]\n"}
+,{"stream_name":"stderr","time":93.360187468,"data":"\r21.5MB [00:04, 4.84MB/s]\r22.1MB [00:04, 5.14MB/s]\n"}
+,{"stream_name":"stderr","time":93.512993552,"data":"\r22.1MB [00:04, 5.14MB/s]\r22.8MB [00:04, 4.82MB/s]\n"}
+,{"stream_name":"stderr","time":93.628163671,"data":"\r22.8MB [00:04, 4.82MB/s]\r23.3MB [00:04, 4.83MB/s]\n"}
+,{"stream_name":"stderr","time":93.738535102,"data":"\r23.3MB [00:04, 4.83MB/s]\r24.0MB [00:04, 5.15MB/s]\n"}
+,{"stream_name":"stderr","time":93.851490324,"data":"\r24.0MB [00:04, 5.15MB/s]\r24.5MB [00:04, 4.99MB/s]\n"}
+,{"stream_name":"stderr","time":93.959521155,"data":"\r24.5MB [00:04, 4.99MB/s]\r25.2MB [00:04, 5.30MB/s]\n"}
+,{"stream_name":"stderr","time":94.072739299,"data":"\r25.2MB [00:04, 5.30MB/s]\r25.7MB [00:04, 5.18MB/s]\n"}
+,{"stream_name":"stderr","time":94.179615706,"data":"\r25.7MB [00:04, 5.18MB/s]\r26.2MB [00:04, 5.10MB/s]\n"}
+,{"stream_name":"stderr","time":94.287169075,"data":"\r26.2MB [00:04, 5.10MB/s]\r26.9MB [00:05, 5.30MB/s]\n"}
+,{"stream_name":"stderr","time":94.393949601,"data":"\r26.9MB [00:05, 5.30MB/s]\r27.6MB [00:05, 5.64MB/s]\n"}
+,{"stream_name":"stderr","time":94.499478434,"data":"\r27.6MB [00:05, 5.64MB/s]\r28.2MB [00:05, 5.81MB/s]\n"}
+,{"stream_name":"stderr","time":94.605489215,"data":"\r28.2MB [00:05, 5.81MB/s]\r28.9MB [00:05, 5.92MB/s]\n"}
+,{"stream_name":"stderr","time":94.774335644,"data":"\r28.9MB [00:05, 5.92MB/s]\r29.5MB [00:05, 5.02MB/s]\n"}
+,{"stream_name":"stderr","time":94.881005656,"data":"\r29.5MB [00:05, 5.02MB/s]\r30.1MB [00:05, 5.16MB/s]\n"}
+,{"stream_name":"stderr","time":95.013690759,"data":"\r30.1MB [00:05, 5.16MB/s]\r30.6MB [00:05, 4.85MB/s]\n"}
+,{"stream_name":"stderr","time":95.12057775,"data":"\r30.6MB [00:05, 4.85MB/s]\r31.2MB [00:05, 5.03MB/s]\n"}
+,{"stream_name":"stderr","time":95.281790357,"data":"\r31.2MB [00:05, 5.03MB/s]\r31.8MB [00:06, 4.37MB/s]\n"}
+,{"stream_name":"stderr","time":95.388349987,"data":"\r31.8MB [00:06, 4.37MB/s]\r32.3MB [00:06, 4.59MB/s]\n"}
+,{"stream_name":"stderr","time":95.516607483,"data":"\r32.3MB [00:06, 4.59MB/s]\r32.8MB [00:06, 4.36MB/s]\n"}
+,{"stream_name":"stderr","time":95.623007809,"data":"\r32.8MB [00:06, 4.36MB/s]\r33.3MB [00:06, 4.43MB/s]\n"}
+,{"stream_name":"stderr","time":95.738423048,"data":"\r33.3MB [00:06, 4.43MB/s]\r33.8MB [00:06, 4.30MB/s]\n"}
+,{"stream_name":"stderr","time":95.844605135,"data":"\r33.8MB [00:06, 4.30MB/s]\r34.2MB [00:06, 4.30MB/s]\n"}
+,{"stream_name":"stderr","time":95.974784034,"data":"\r34.2MB [00:06, 4.30MB/s]\r34.8MB [00:06, 4.38MB/s]\n"}
+,{"stream_name":"stderr","time":96.089818663,"data":"\r34.8MB [00:06, 4.38MB/s]\r35.4MB [00:06, 4.60MB/s]\n"}
+,{"stream_name":"stderr","time":96.195158657,"data":"\r35.4MB [00:06, 4.60MB/s]\r45.0MB [00:06, 28.6MB/s]\n"}
+,{"stream_name":"stderr","time":96.295943193,"data":"\r45.0MB [00:06, 28.6MB/s]\r48.4MB [00:07, 30.1MB/s]\n"}
+,{"stream_name":"stderr","time":96.401767894,"data":"\r48.4MB [00:07, 30.1MB/s]\r67.4MB [00:07, 73.6MB/s]\n"}
+,{"stream_name":"stderr","time":96.509909066,"data":"\r67.4MB [00:07, 73.6MB/s]\r82.9MB [00:07, 94.4MB/s]\n"}
+,{"stream_name":"stderr","time":96.612722876,"data":"\r82.9MB [00:07, 94.4MB/s]\r99.2MB [00:07, 113MB/s] \n"}
+,{"stream_name":"stderr","time":96.712883551,"data":"\r99.2MB [00:07, 113MB/s] \r113MB [00:07, 120MB/s] \n"}
+,{"stream_name":"stderr","time":97.238298428,"data":"\r113MB [00:07, 120MB/s] \r125MB [00:08, 54.1MB/s]\n"}
+,{"stream_name":"stderr","time":97.819201075,"data":"\r125MB [00:08, 54.1MB/s]\r135MB [00:08, 34.3MB/s]\n"}
+,{"stream_name":"stderr","time":98.171614964,"data":"\r135MB [00:08, 34.3MB/s]\r141MB [00:08, 29.8MB/s]\n"}
+,{"stream_name":"stderr","time":98.596034331,"data":"\r141MB [00:08, 29.8MB/s]\r147MB [00:09, 23.9MB/s]\n"}
+,{"stream_name":"stderr","time":98.770741596,"data":"\r147MB [00:09, 23.9MB/s]\r151MB [00:09, 24.0MB/s]\n"}
+,{"stream_name":"stderr","time":98.915748902,"data":"\r151MB [00:09, 24.0MB/s]\r155MB [00:09, 24.2MB/s]\n"}
+,{"stream_name":"stderr","time":99.054163787,"data":"\r155MB [00:09, 24.2MB/s]\r158MB [00:09, 24.2MB/s]\n"}
+,{"stream_name":"stderr","time":99.170374853,"data":"\r158MB [00:09, 24.2MB/s]\r161MB [00:09, 24.6MB/s]\n"}
+,{"stream_name":"stderr","time":99.285036771,"data":"\r161MB [00:09, 24.6MB/s]\r164MB [00:10, 24.8MB/s]\n"}
+,{"stream_name":"stderr","time":99.627949399,"data":"\r164MB [00:10, 24.8MB/s]\r167MB [00:10, 17.2MB/s]\n"}
+,{"stream_name":"stderr","time":99.898848595,"data":"\r167MB [00:10, 17.2MB/s]\r169MB [00:10, 14.0MB/s]\n"}
+,{"stream_name":"stderr","time":100.001356289,"data":"\r169MB [00:10, 14.0MB/s]\r172MB [00:10, 15.3MB/s]\n"}
+,{"stream_name":"stderr","time":100.100911797,"data":"\r172MB [00:10, 15.3MB/s]\r174MB [00:10, 16.2MB/s]\n"}
+,{"stream_name":"stderr","time":100.207229114,"data":"\r174MB [00:10, 16.2MB/s]\r176MB [00:10, 18.0MB/s]\n"}
+,{"stream_name":"stderr","time":100.307052142,"data":"\r176MB [00:10, 18.0MB/s]\r178MB [00:11, 18.7MB/s]\n"}
+,{"stream_name":"stderr","time":100.413361825,"data":"\r178MB [00:11, 18.7MB/s]\r181MB [00:11, 20.5MB/s]\n"}
+,{"stream_name":"stderr","time":100.514231026,"data":"\r181MB [00:11, 20.5MB/s]\r183MB [00:11, 21.0MB/s]\n"}
+,{"stream_name":"stderr","time":100.633310282,"data":"\r183MB [00:11, 21.0MB/s]\r186MB [00:11, 21.0MB/s]\n"}
+,{"stream_name":"stderr","time":100.727734225,"data":"\r186MB [00:11, 21.0MB/s]\r188MB [00:11, 22.0MB/s]\n"}
+,{"stream_name":"stderr","time":100.834904285,"data":"\r188MB [00:11, 22.0MB/s]\r191MB [00:11, 22.5MB/s]\n"}
+,{"stream_name":"stderr","time":100.944185522,"data":"\r191MB [00:11, 22.5MB/s]\r193MB [00:11, 22.9MB/s]\n"}
+,{"stream_name":"stderr","time":101.051275626,"data":"\r193MB [00:11, 22.9MB/s]\r196MB [00:11, 23.8MB/s]\n"}
+,{"stream_name":"stderr","time":101.158174781,"data":"\r196MB [00:11, 23.8MB/s]\r199MB [00:11, 24.4MB/s]\n"}
+,{"stream_name":"stderr","time":101.21228873,"data":"\r199MB [00:11, 24.4MB/s]\r200MB [00:11, 16.7MB/s]\n"}
+,{"stream_name":"stderr","time":101.25193873,"data":"\r200MB [00:11, 16.7MB/s]\n"}
+,{"stream_name":"stderr","time":101.251958406,"data":"\n"}
+,{"stream_name":"stderr","time":101.251962666,"data":"\n"}
+,{"stream_name":"stdout","time":105.100344432,"data":"  [OrganAMNIST] train=(16000, 3, 64, 64) | test=(17778, 3, 64, 64) | 11 classes (Abdominal CT (Axial Organs))\n"}
+,{"stream_name":"stderr","time":105.125957952,"data":"\r0.00B [00:00, ?B/s]\n"}
+,{"stream_name":"stderr","time":105.231623238,"data":"\r0.00B [00:00, ?B/s]\r164kB [00:00, 1.56MB/s]\n"}
+,{"stream_name":"stderr","time":105.335650759,"data":"\r164kB [00:00, 1.56MB/s]\r360kB [00:00, 1.75MB/s]\n"}
+,{"stream_name":"stderr","time":105.439912864,"data":"\r360kB [00:00, 1.75MB/s]\r786kB [00:00, 2.82MB/s]\n"}
+,{"stream_name":"stderr","time":105.58477,"data":"\r786kB [00:00, 2.82MB/s]\r1.41MB [00:00, 3.53MB/s]\n"}
+,{"stream_name":"stderr","time":105.69053487,"data":"\r1.41MB [00:00, 3.53MB/s]\r2.13MB [00:00, 4.61MB/s]\n"}
+,{"stream_name":"stderr","time":105.874756209,"data":"\r2.13MB [00:00, 4.61MB/s]\r2.62MB [00:00, 3.73MB/s]\n"}
+,{"stream_name":"stderr","time":105.980866071,"data":"\r2.62MB [00:00, 3.73MB/s]\r3.24MB [00:00, 4.31MB/s]\n"}
+,{"stream_name":"stderr","time":106.121011813,"data":"\r3.24MB [00:00, 4.31MB/s]\r3.74MB [00:00, 4.04MB/s]\n"}
+,{"stream_name":"stderr","time":106.231456208,"data":"\r3.74MB [00:00, 4.04MB/s]\r4.59MB [00:01, 5.05MB/s]\n"}
+,{"stream_name":"stderr","time":106.337037477,"data":"\r4.59MB [00:01, 5.05MB/s]\r5.60MB [00:01, 6.30MB/s]\n"}
+,{"stream_name":"stderr","time":106.444288943,"data":"\r5.60MB [00:01, 6.30MB/s]\r6.39MB [00:01, 6.59MB/s]\n"}
+,{"stream_name":"stderr","time":106.550935372,"data":"\r6.39MB [00:01, 6.59MB/s]\r7.73MB [00:01, 8.33MB/s]\n"}
+,{"stream_name":"stderr","time":106.67500524,"data":"\r7.73MB [00:01, 8.33MB/s]\r8.62MB [00:01, 7.94MB/s]\n"}
+,{"stream_name":"stderr","time":106.799391071,"data":"\r8.62MB [00:01, 7.94MB/s]\r9.44MB [00:01, 7.51MB/s]\n"}
+,{"stream_name":"stderr","time":106.905484513,"data":"\r9.44MB [00:01, 7.51MB/s]\r10.2MB [00:01, 7.49MB/s]\n"}
+,{"stream_name":"stderr","time":107.071739472,"data":"\r10.2MB [00:01, 7.49MB/s]\r11.0MB [00:01, 6.43MB/s]\n"}
+,{"stream_name":"stderr","time":107.255918679,"data":"\r11.0MB [00:01, 6.43MB/s]\r11.7MB [00:02, 5.41MB/s]\n"}
+,{"stream_name":"stderr","time":107.356386124,"data":"\r11.7MB [00:02, 5.41MB/s]\r12.4MB [00:02, 5.74MB/s]\n"}
+,{"stream_name":"stderr","time":107.574740177,"data":"\r12.4MB [00:02, 5.74MB/s]\r13.0MB [00:02, 4.54MB/s]\n"}
+,{"stream_name":"stderr","time":107.679925685,"data":"\r13.0MB [00:02, 4.54MB/s]\r13.6MB [00:02, 4.78MB/s]\n"}
+,{"stream_name":"stderr","time":107.803651335,"data":"\r13.6MB [00:02, 4.78MB/s]\r14.2MB [00:02, 4.70MB/s]\n"}
+,{"stream_name":"stderr","time":107.909092559,"data":"\r14.2MB [00:02, 4.70MB/s]\r14.8MB [00:02, 5.00MB/s]\n"}
+,{"stream_name":"stderr","time":108.046944887,"data":"\r14.8MB [00:02, 5.00MB/s]\r15.3MB [00:02, 4.70MB/s]\n"}
+,{"stream_name":"stderr","time":108.153048377,"data":"\r15.3MB [00:02, 4.70MB/s]\r15.9MB [00:03, 4.84MB/s]\n"}
+,{"stream_name":"stderr","time":108.259907421,"data":"\r15.9MB [00:03, 4.84MB/s]\r16.5MB [00:03, 5.03MB/s]\n"}
+,{"stream_name":"stderr","time":108.366902512,"data":"\r16.5MB [00:03, 5.03MB/s]\r17.1MB [00:03, 5.33MB/s]\n"}
+,{"stream_name":"stderr","time":108.474497614,"data":"\r17.1MB [00:03, 5.33MB/s]\r17.7MB [00:03, 5.29MB/s]\n"}
+,{"stream_name":"stderr","time":108.580568453,"data":"\r17.7MB [00:03, 5.29MB/s]\r18.3MB [00:03, 5.37MB/s]\n"}
+,{"stream_name":"stderr","time":108.687232662,"data":"\r18.3MB [00:03, 5.37MB/s]\r18.8MB [00:03, 5.32MB/s]\n"}
+,{"stream_name":"stderr","time":108.794198261,"data":"\r18.8MB [00:03, 5.32MB/s]\r19.4MB [00:03, 5.38MB/s]\n"}
+,{"stream_name":"stderr","time":108.899692965,"data":"\r19.4MB [00:03, 5.38MB/s]\r20.1MB [00:03, 5.53MB/s]\n"}
+,{"stream_name":"stderr","time":109.004874938,"data":"\r20.1MB [00:03, 5.53MB/s]\r20.7MB [00:03, 5.83MB/s]\n"}
+,{"stream_name":"stderr","time":109.109594479,"data":"\r20.7MB [00:03, 5.83MB/s]\r21.3MB [00:03, 5.77MB/s]\n"}
+,{"stream_name":"stderr","time":109.214572986,"data":"\r21.3MB [00:03, 5.77MB/s]\r22.0MB [00:04, 6.00MB/s]\n"}
+,{"stream_name":"stderr","time":109.319892383,"data":"\r22.0MB [00:04, 6.00MB/s]\r22.6MB [00:04, 5.97MB/s]\n"}
+,{"stream_name":"stderr","time":109.424911918,"data":"\r22.6MB [00:04, 5.97MB/s]\r23.3MB [00:04, 5.96MB/s]\n"}
+,{"stream_name":"stderr","time":109.529898442,"data":"\r23.3MB [00:04, 5.96MB/s]\r23.9MB [00:04, 5.95MB/s]\n"}
+,{"stream_name":"stderr","time":109.739169585,"data":"\r23.9MB [00:04, 5.95MB/s]\r24.5MB [00:04, 4.59MB/s]\n"}
+,{"stream_name":"stderr","time":109.844548695,"data":"\r24.5MB [00:04, 4.59MB/s]\r25.1MB [00:04, 4.84MB/s]\n"}
+,{"stream_name":"stderr","time":109.977396513,"data":"\r25.1MB [00:04, 4.84MB/s]\r25.8MB [00:04, 4.87MB/s]\n"}
+,{"stream_name":"stderr","time":110.083744977,"data":"\r25.8MB [00:04, 4.87MB/s]\r26.3MB [00:04, 4.88MB/s]\n"}
+,{"stream_name":"stderr","time":110.18881112,"data":"\r26.3MB [00:04, 4.88MB/s]\r26.9MB [00:05, 5.08MB/s]\n"}
+,{"stream_name":"stderr","time":110.295166293,"data":"\r26.9MB [00:05, 5.08MB/s]\r27.4MB [00:05, 5.12MB/s]\n"}
+,{"stream_name":"stderr","time":110.400452341,"data":"\r27.4MB [00:05, 5.12MB/s]\r28.1MB [00:05, 5.43MB/s]\n"}
+,{"stream_name":"stderr","time":110.50309214,"data":"\r28.1MB [00:05, 5.43MB/s]\r28.6MB [00:05, 5.44MB/s]\n"}
+,{"stream_name":"stderr","time":110.604715395,"data":"\r28.6MB [00:05, 5.44MB/s]\r31.3MB [00:05, 11.3MB/s]\n"}
+,{"stream_name":"stderr","time":110.716548541,"data":"\r31.3MB [00:05, 11.3MB/s]\r32.4MB [00:05, 11.0MB/s]\n"}
+,{"stream_name":"stderr","time":110.818543074,"data":"\r32.4MB [00:05, 11.0MB/s]\r40.5MB [00:05, 30.6MB/s]\n"}
+,{"stream_name":"stderr","time":110.918189453,"data":"\r40.5MB [00:05, 30.6MB/s]\r52.5MB [00:05, 56.5MB/s]\n"}
+,{"stream_name":"stderr","time":111.018960824,"data":"\r52.5MB [00:05, 56.5MB/s]\r67.3MB [00:05, 82.9MB/s]\n"}
+,{"stream_name":"stderr","time":111.125927313,"data":"\r67.3MB [00:05, 82.9MB/s]\r80.4MB [00:05, 95.3MB/s]\n"}
+,{"stream_name":"stderr","time":111.522976557,"data":"\r80.4MB [00:05, 95.3MB/s]\r90.1MB [00:06, 51.3MB/s]\n"}
+,{"stream_name":"stderr","time":111.811499498,"data":"\r90.1MB [00:06, 51.3MB/s]\r97.6MB [00:06, 41.4MB/s]\n"}
+,{"stream_name":"stderr","time":112.067361033,"data":"\r97.6MB [00:06, 41.4MB/s]\r104MB [00:06, 35.5MB/s] \n"}
+,{"stream_name":"stderr","time":112.450444854,"data":"\r104MB [00:06, 35.5MB/s] \r109MB [00:07, 26.1MB/s]\n"}
+,{"stream_name":"stderr","time":112.589844811,"data":"\r109MB [00:07, 26.1MB/s]\r112MB [00:07, 26.3MB/s]\n"}
+,{"stream_name":"stderr","time":112.721479241,"data":"\r112MB [00:07, 26.3MB/s]\r116MB [00:07, 26.4MB/s]\n"}
+,{"stream_name":"stderr","time":112.838693986,"data":"\r116MB [00:07, 26.4MB/s]\r119MB [00:07, 26.7MB/s]\n"}
+,{"stream_name":"stderr","time":112.951849511,"data":"\r119MB [00:07, 26.7MB/s]\r122MB [00:07, 27.0MB/s]\n"}
+,{"stream_name":"stderr","time":113.070938486,"data":"\r122MB [00:07, 27.0MB/s]\r125MB [00:07, 26.6MB/s]\n"}
+,{"stream_name":"stderr","time":113.176577763,"data":"\r125MB [00:07, 26.6MB/s]\r128MB [00:08, 26.8MB/s]\n"}
+,{"stream_name":"stderr","time":113.288839988,"data":"\r128MB [00:08, 26.8MB/s]\r131MB [00:08, 26.4MB/s]\n"}
+,{"stream_name":"stderr","time":113.394705741,"data":"\r131MB [00:08, 26.4MB/s]\r134MB [00:08, 26.3MB/s]\n"}
+,{"stream_name":"stderr","time":113.525049521,"data":"\r134MB [00:08, 26.3MB/s]\r137MB [00:08, 24.6MB/s]\n"}
+,{"stream_name":"stderr","time":113.630680082,"data":"\r137MB [00:08, 24.6MB/s]\r139MB [00:08, 24.9MB/s]\n"}
+,{"stream_name":"stderr","time":113.737252675,"data":"\r139MB [00:08, 24.9MB/s]\r142MB [00:08, 25.4MB/s]\n"}
+,{"stream_name":"stderr","time":113.866600801,"data":"\r142MB [00:08, 25.4MB/s]\r145MB [00:08, 23.7MB/s]\n"}
+,{"stream_name":"stderr","time":113.973013,"data":"\r145MB [00:08, 23.7MB/s]\r147MB [00:08, 23.7MB/s]\n"}
+,{"stream_name":"stderr","time":114.247030035,"data":"\r147MB [00:08, 23.7MB/s]\r150MB [00:09, 16.2MB/s]\n"}
+,{"stream_name":"stderr","time":114.347480218,"data":"\r150MB [00:09, 16.2MB/s]\r152MB [00:09, 18.1MB/s]\n"}
+,{"stream_name":"stderr","time":114.45321322,"data":"\r152MB [00:09, 18.1MB/s]\r155MB [00:09, 19.5MB/s]\n"}
+,{"stream_name":"stderr","time":114.560948418,"data":"\r155MB [00:09, 19.5MB/s]\r158MB [00:09, 21.4MB/s]\n"}
+,{"stream_name":"stderr","time":114.669335066,"data":"\r158MB [00:09, 21.4MB/s]\r161MB [00:09, 22.7MB/s]\n"}
+,{"stream_name":"stderr","time":114.775684453,"data":"\r161MB [00:09, 22.7MB/s]\r163MB [00:09, 23.8MB/s]\n"}
+,{"stream_name":"stderr","time":114.882477561,"data":"\r163MB [00:09, 23.8MB/s]\r166MB [00:09, 24.3MB/s]\n"}
+,{"stream_name":"stderr","time":114.990699039,"data":"\r166MB [00:09, 24.3MB/s]\r169MB [00:09, 25.0MB/s]\n"}
+,{"stream_name":"stderr","time":115.098515824,"data":"\r169MB [00:09, 25.0MB/s]\r172MB [00:09, 25.6MB/s]\n"}
+,{"stream_name":"stderr","time":115.205822426,"data":"\r172MB [00:09, 25.6MB/s]\r175MB [00:10, 26.0MB/s]\n"}
+,{"stream_name":"stderr","time":115.313508563,"data":"\r175MB [00:10, 26.0MB/s]\r178MB [00:10, 26.4MB/s]\n"}
+,{"stream_name":"stderr","time":115.421431001,"data":"\r178MB [00:10, 26.4MB/s]\r181MB [00:10, 26.7MB/s]\n"}
+,{"stream_name":"stderr","time":115.528522309,"data":"\r181MB [00:10, 26.7MB/s]\r184MB [00:10, 26.9MB/s]\n"}
+,{"stream_name":"stderr","time":115.638003361,"data":"\r184MB [00:10, 26.9MB/s]\r186MB [00:10, 26.7MB/s]\n"}
+,{"stream_name":"stderr","time":115.74312229,"data":"\r186MB [00:10, 26.7MB/s]\r189MB [00:10, 26.8MB/s]\n"}
+,{"stream_name":"stderr","time":116.016499639,"data":"\r189MB [00:10, 26.8MB/s]\r192MB [00:10, 18.0MB/s]\n"}
+,{"stream_name":"stderr","time":116.267154673,"data":"\r192MB [00:10, 18.0MB/s]\r194MB [00:11, 14.2MB/s]\n"}
+,{"stream_name":"stderr","time":116.373406507,"data":"\r194MB [00:11, 14.2MB/s]\r197MB [00:11, 16.4MB/s]\n"}
+,{"stream_name":"stderr","time":116.473859971,"data":"\r197MB [00:11, 16.4MB/s]\r200MB [00:11, 18.4MB/s]\n"}
+,{"stream_name":"stderr","time":116.585164598,"data":"\r200MB [00:11, 18.4MB/s]\r202MB [00:11, 19.3MB/s]\n"}
+,{"stream_name":"stderr","time":116.684999013,"data":"\r202MB [00:11, 19.3MB/s]\r204MB [00:11, 20.0MB/s]\n"}
+,{"stream_name":"stderr","time":116.958762646,"data":"\r204MB [00:11, 20.0MB/s]\r206MB [00:11, 14.2MB/s]\n"}
+,{"stream_name":"stderr","time":117.064454784,"data":"\r206MB [00:11, 14.2MB/s]\r209MB [00:11, 16.5MB/s]\n"}
+,{"stream_name":"stderr","time":117.165581032,"data":"\r209MB [00:11, 16.5MB/s]\r212MB [00:12, 18.3MB/s]\n"}
+,{"stream_name":"stderr","time":117.274039429,"data":"\r212MB [00:12, 18.3MB/s]\r214MB [00:12, 20.4MB/s]\n"}
+,{"stream_name":"stderr","time":117.380985747,"data":"\r214MB [00:12, 20.4MB/s]\r217MB [00:12, 22.2MB/s]\n"}
+,{"stream_name":"stderr","time":117.487086862,"data":"\r217MB [00:12, 22.2MB/s]\r220MB [00:12, 23.5MB/s]\n"}
+,{"stream_name":"stderr","time":117.592883025,"data":"\r220MB [00:12, 23.5MB/s]\r223MB [00:12, 24.6MB/s]\n"}
+,{"stream_name":"stderr","time":117.703864455,"data":"\r223MB [00:12, 24.6MB/s]\r226MB [00:12, 24.2MB/s]\n"}
+,{"stream_name":"stderr","time":117.811669192,"data":"\r226MB [00:12, 24.2MB/s]\r229MB [00:12, 25.1MB/s]\n"}
+,{"stream_name":"stderr","time":117.917144951,"data":"\r229MB [00:12, 25.1MB/s]\r232MB [00:12, 25.9MB/s]\n"}
+,{"stream_name":"stderr","time":118.058235346,"data":"\r232MB [00:12, 25.9MB/s]\r234MB [00:12, 23.3MB/s]\n"}
+,{"stream_name":"stderr","time":118.179126947,"data":"\r234MB [00:12, 23.3MB/s]\r237MB [00:13, 22.4MB/s]\n"}
+,{"stream_name":"stderr","time":118.284699095,"data":"\r237MB [00:13, 22.4MB/s]\r239MB [00:13, 23.5MB/s]\n"}
+,{"stream_name":"stderr","time":118.391350563,"data":"\r239MB [00:13, 23.5MB/s]\r242MB [00:13, 24.7MB/s]\n"}
+,{"stream_name":"stderr","time":118.493972362,"data":"\r242MB [00:13, 24.7MB/s]\r245MB [00:13, 24.7MB/s]\n"}
+,{"stream_name":"stderr","time":118.615965768,"data":"\r245MB [00:13, 24.7MB/s]\r248MB [00:13, 24.0MB/s]\n"}
+,{"stream_name":"stderr","time":118.73363518,"data":"\r248MB [00:13, 24.0MB/s]\r250MB [00:13, 23.0MB/s]\n"}
+,{"stream_name":"stderr","time":118.839639492,"data":"\r250MB [00:13, 23.0MB/s]\r253MB [00:13, 23.5MB/s]\n"}
+,{"stream_name":"stderr","time":118.945269386,"data":"\r253MB [00:13, 23.5MB/s]\r255MB [00:13, 24.1MB/s]\n"}
+,{"stream_name":"stderr","time":119.211488298,"data":"\r255MB [00:13, 24.1MB/s]\r258MB [00:14, 16.5MB/s]\n"}
+,{"stream_name":"stderr","time":119.311090684,"data":"\r258MB [00:14, 16.5MB/s]\r261MB [00:14, 19.0MB/s]\n"}
+,{"stream_name":"stderr","time":119.424716942,"data":"\r261MB [00:14, 19.0MB/s]\r263MB [00:14, 19.7MB/s]\n"}
+,{"stream_name":"stderr","time":119.531604136,"data":"\r263MB [00:14, 19.7MB/s]\r265MB [00:14, 20.3MB/s]\n"}
+,{"stream_name":"stderr","time":119.631645837,"data":"\r265MB [00:14, 20.3MB/s]\r268MB [00:14, 21.8MB/s]\n"}
+,{"stream_name":"stderr","time":119.73490885,"data":"\r268MB [00:14, 21.8MB/s]\r271MB [00:14, 22.4MB/s]\n"}
+,{"stream_name":"stderr","time":119.840813315,"data":"\r271MB [00:14, 22.4MB/s]\r273MB [00:14, 23.7MB/s]\n"}
+,{"stream_name":"stderr","time":119.978214743,"data":"\r273MB [00:14, 23.7MB/s]\r276MB [00:14, 21.6MB/s]\n"}
+,{"stream_name":"stderr","time":120.089979909,"data":"\r276MB [00:14, 21.6MB/s]\r278MB [00:14, 21.2MB/s]\n"}
+,{"stream_name":"stderr","time":120.191113842,"data":"\r278MB [00:14, 21.2MB/s]\r281MB [00:15, 22.1MB/s]\n"}
+,{"stream_name":"stderr","time":120.301690567,"data":"\r281MB [00:15, 22.1MB/s]\r283MB [00:15, 23.2MB/s]\n"}
+,{"stream_name":"stderr","time":120.408553668,"data":"\r283MB [00:15, 23.2MB/s]\r286MB [00:15, 24.4MB/s]\n"}
+,{"stream_name":"stderr","time":120.514457823,"data":"\r286MB [00:15, 24.4MB/s]\r289MB [00:15, 24.6MB/s]\n"}
+,{"stream_name":"stderr","time":120.620369874,"data":"\r289MB [00:15, 24.6MB/s]\r292MB [00:15, 25.6MB/s]\n"}
+,{"stream_name":"stderr","time":120.726436014,"data":"\r292MB [00:15, 25.6MB/s]\r295MB [00:15, 26.0MB/s]\n"}
+,{"stream_name":"stderr","time":120.841019305,"data":"\r295MB [00:15, 26.0MB/s]\r298MB [00:15, 25.8MB/s]\n"}
+,{"stream_name":"stderr","time":120.950109058,"data":"\r298MB [00:15, 25.8MB/s]\r301MB [00:15, 26.0MB/s]\n"}
+,{"stream_name":"stderr","time":121.06149126,"data":"\r301MB [00:15, 26.0MB/s]\r303MB [00:15, 25.9MB/s]\n"}
+,{"stream_name":"stderr","time":121.168793929,"data":"\r303MB [00:15, 25.9MB/s]\r306MB [00:16, 26.0MB/s]\n"}
+,{"stream_name":"stderr","time":121.275006098,"data":"\r306MB [00:16, 26.0MB/s]\r309MB [00:16, 25.7MB/s]\n"}
+,{"stream_name":"stderr","time":121.36780672,"data":"\r309MB [00:16, 25.7MB/s]\r312MB [00:16, 19.2MB/s]\n"}
+,{"stream_name":"stderr","time":121.36878612,"data":"\r312MB [00:16, 19.2MB/s]\n"}
+,{"stream_name":"stderr","time":121.368800876,"data":"\n"}
+,{"stream_name":"stderr","time":121.368804494,"data":"\n"}
+,{"stream_name":"stdout","time":127.900151991,"data":"  [OCTMNIST   ] train=(16000, 3, 64, 64) | test=(1000, 3, 64, 64) |  4 classes (Retinal OCT (Maculopathy))\n"}
+,{"stream_name":"stdout","time":127.900185734,"data":"All 5 official MedMNIST v2 64x64 clinical datasets ready in 94.4s! Total train=66,966 | Total unseen test=31,384 | Classes=39\n"}
+,{"stream_name":"stdout","time":128.099960544,"data":"=== GPU PREFLIGHT AUDIT (11.17M PWTP-MedContinual v0.11.0 on CUDA) ===\n"}
+,{"stream_name":"stdout","time":153.264023827,"data":"[PREFLIGHT PASS] params=11,183,335 | fwd_diff=7.57e-06 | 0-autograd=True (216 tensors) | FP16 SP-PE max_drift=9.16e-08 | cos_max=0.9436 \u003c= 0.975\n"}
+,{"stream_name":"stdout","time":153.72566237,"data":"=== EXP 0: 11.17M ResNet-18-GN 1x T4 MICRO-PROFILER (B=64, 64x64, ACTIVE CONTINUAL CONSTRAINTS) ===\n"}
+,{"stream_name":"stdout","time":161.193303593,"data":"  0-BP PWTP-MedContinual v0.11.0 (SP-PE+Q_cons)  | 137.68 ms/st |   464.8 img/s | VRAM= 1185.8 MB\n"}
+,{"stream_name":"stdout","time":163.749106121,"data":"  Backprop AdamW (Fused + AMP FP16)              |  44.22 ms/st |  1447.4 img/s | VRAM=  730.3 MB\n"}
+,{"stream_name":"stdout","time":165.93296477,"data":"  Backprop Muon-5NS (Batched + AMP FP16)         |  87.19 ms/st |   734.1 img/s | VRAM=  684.0 MB\n"}
+,{"stream_name":"stdout","time":169.408972789,"data":"  Backprop AdamW + Online EWC (0-Replay)         |  48.74 ms/st |  1313.1 img/s | VRAM=  883.4 MB\n"}
+,{"stream_name":"stdout","time":171.748978526,"data":"  Backprop AdamW + LwF Distillation (0-Replay)   | 103.55 ms/st |   618.1 img/s | VRAM= 1459.7 MB\n"}
+,{"stream_name":"stdout","time":171.749004401,"data":"Saved Exp 0 checkpoint!\n"}
+,{"stream_name":"stdout","time":172.002904532,"data":"=== EXP 1: 5-HOSPITAL MULTI-MODALITY CLINICAL CONTINUAL SHOWDOWN (750 st/hosp, B=128, 2xT4=True) ===\n"}
+,{"stream_name":"stdout","time":299.895892886,"data":"  [0-BP PWTP | After H1 PathMNIST  ] TIL=[88.175, 18.299, 6.434, 14.788, 27.9] | cos_max=0.9400 | skips=0\n"}
+,{"stream_name":"stdout","time":451.372606138,"data":"  [0-BP PWTP | After H2 BloodMNIST ] TIL=[49.164, 98.071, 10.175, 9.591, 20.8] | cos_max=0.9400 | skips=0\n"}
+,{"stream_name":"stdout","time":640.538813938,"data":"  [0-BP PWTP | After H3 DermaMNIST ] TIL=[25.752, 60.158, 78.304, 7.83, 25.6] | cos_max=0.9401 | skips=0\n"}
+,{"stream_name":"stdout","time":878.307558336,"data":"  [0-BP PWTP | After H4 OrganAMNIST] TIL=[23.482, 52.821, 74.214, 90.938, 22.5] | cos_max=0.9406 | skips=0\n"}
+,{"stream_name":"stdout","time":1158.703202411,"data":"  [0-BP PWTP | After H5 OCTMNIST   ] TIL=[18.175, 47.208, 62.444, 34.875, 77.9] | cos_max=0.9406 | skips=0\n"}
+,{"stream_name":"stdout","time":1159.197615137,"data":"  Saved downloadable 0-BP 5-Hospital checkpoint -\u003e pwtp_medcontinual_11m_5mod_0bp.pt (189.4 MB)\n"}
+,{"stream_name":"stdout","time":1159.197662866,"data":"  [0-BP PWTP SUMMARY] TIL Avg=48.12% | Forgetting=48.20% | BWT=-48.20% | Task1=18.18% | Task-ID-Free 39-cls Woodbury=29.83% | H1-\u003eH5 Q_cons drift=1.22e+00\n"}
+,{"stream_name":"stdout","time":1368.499491706,"data":"  [adamw      | After H1 PathMNIST  ] TIL=[83.816, 7.659, 8.479, 6.367, 26.6]\n"}
+,{"stream_name":"stdout","time":1568.229908671,"data":"  [adamw      | After H2 BloodMNIST ] TIL=[29.833, 97.545, 1.945, 9.973, 27.6]\n"}
+,{"stream_name":"stdout","time":1766.596863044,"data":"  [adamw      | After H3 DermaMNIST ] TIL=[12.159, 27.156, 75.711, 9.326, 27.7]\n"}
+,{"stream_name":"stdout","time":1966.392034938,"data":"  [adamw      | After H4 OrganAMNIST] TIL=[10.919, 18.766, 52.668, 91.315, 27.3]\n"}
+,{"stream_name":"stdout","time":2165.346449942,"data":"  [adamw      | After H5 OCTMNIST   ] TIL=[10.153, 16.925, 63.192, 26.415, 84.1]\n"}
+,{"stream_name":"stdout","time":2165.34648615,"data":"  [Backprop AdamW (Naive Sequential, 0-Replay)] Avg=40.16% | Forgetting=57.92% | BWT=-57.92% | Task1=10.15% | 512 img/s\n"}
+,{"stream_name":"stdout","time":2399.641860681,"data":"  [muon       | After H1 PathMNIST  ] TIL=[90.487, 8.039, 3.99, 11.075, 21.8]\n"}
+,{"stream_name":"stdout","time":2631.996888921,"data":"  [muon       | After H2 BloodMNIST ] TIL=[15.836, 97.983, 10.274, 10.974, 25.2]\n"}
+,{"stream_name":"stdout","time":2863.875018744,"data":"  [muon       | After H3 DermaMNIST ] TIL=[18.621, 51.827, 77.357, 8.623, 24.9]\n"}
+,{"stream_name":"stdout","time":3096.154293433,"data":"  [muon       | After H4 OrganAMNIST] TIL=[6.908, 29.845, 27.431, 93.222, 25.7]\n"}
+,{"stream_name":"stdout","time":3329.908817262,"data":"  [muon       | After H5 OCTMNIST   ] TIL=[17.019, 16.925, 39.501, 33.823, 83.8]\n"}
+,{"stream_name":"stdout","time":3329.908852555,"data":"  [Backprop Muon-5NS (Naive Sequential, 0-Replay)] Avg=38.21% | Forgetting=62.95% | BWT=-62.95% | Task1=17.02% | 435 img/s\n"}
+,{"stream_name":"stdout","time":3530.233397136,"data":"  [ewc        | After H1 PathMNIST  ] TIL=[84.624, 8.477, 6.234, 8.37, 27.7]\n"}
+,{"stream_name":"stdout","time":3737.459734231,"data":"  [ewc        | After H2 BloodMNIST ] TIL=[35.543, 97.749, 2.893, 8.882, 25.0]\n"}
+,{"stream_name":"stdout","time":3943.062025632,"data":"  [ewc        | After H3 DermaMNIST ] TIL=[18.788, 41.947, 75.461, 8.662, 27.2]\n"}
+,{"stream_name":"stdout","time":4147.099208898,"data":"  [ewc        | After H4 OrganAMNIST] TIL=[11.685, 19.76, 52.968, 89.673, 23.0]\n"}
+,{"stream_name":"stdout","time":4352.62659954,"data":"  [ewc        | After H5 OCTMNIST   ] TIL=[15.933, 26.25, 55.561, 16.819, 80.9]\n"}
+,{"stream_name":"stdout","time":4352.626646281,"data":"  [Backprop AdamW + Online EWC (0-Replay)] Avg=39.09% | Forgetting=58.24% | BWT=-58.24% | Task1=15.93% | 502 img/s\n"}
+,{"stream_name":"stdout","time":4552.217830507,"data":"  [lwf        | After H1 PathMNIST  ] TIL=[83.774, 7.279, 8.778, 10.67, 26.8]\n"}
+,{"stream_name":"stdout","time":4872.512870141,"data":"  [lwf        | After H2 BloodMNIST ] TIL=[74.136, 97.106, 63.142, 3.33, 28.4]\n"}
+,{"stream_name":"stdout","time":5187.91160393,"data":"  [lwf        | After H3 DermaMNIST ] TIL=[61.685, 56.504, 76.01, 2.413, 19.5]\n"}
+,{"stream_name":"stdout","time":5503.719931281,"data":"  [lwf        | After H4 OrganAMNIST] TIL=[44.206, 45.981, 68.928, 89.993, 18.6]\n"}
+,{"stream_name":"stdout","time":5818.229978131,"data":"  [lwf        | After H5 OCTMNIST   ] TIL=[33.022, 20.257, 66.983, 64.428, 81.4]\n"}
+,{"stream_name":"stdout","time":5818.230024174,"data":"  [Backprop AdamW + LwF (0-Replay)] Avg=53.22% | Forgetting=40.55% | BWT=-40.55% | Task1=33.02% | 342 img/s\n"}
+,{"stream_name":"stdout","time":6768.759738537,"data":"  [JOINT ORACLE (HIPAA-Violating Pool)] Per-Hospital=[83.357, 97.048, 74.763, 88.61, 75.0] | Avg=83.76%\n"}
+,{"stream_name":"stdout","time":6768.796296834,"data":"Saved Exp 1 5-Hospital checkpoint!\n"}
+,{"stream_name":"stdout","time":6769.449122652,"data":"=== EXP 2: TASK-ID-FREE CLASS-INCREMENTAL Split-PathMNIST (3x3 = 9 Classes, 0 Replay, 0 Task ID) ===\n"}
+,{"stream_name":"stdout","time":6850.812429604,"data":"  [0-BP PWTP-Woodbury CIL | After Phase 1] 9-cls=35.14% | phases=[99.96, 0.0, 0.0]\n"}
+,{"stream_name":"stdout","time":6937.572540169,"data":"  [0-BP PWTP-Woodbury CIL | After Phase 2] 9-cls=43.17% | phases=[36.173, 96.727, 0.0]\n"}
+,{"stream_name":"stdout","time":7056.263855663,"data":"  [0-BP PWTP-Woodbury CIL | After Phase 3] 9-cls=37.51% | phases=[11.252, 7.607, 93.403]\n"}
+,{"stream_name":"stdout","time":7185.966164812,"data":"  [BP-adamw CIL | After Phase 1] 9-cls=35.08% | phases=[99.802, 0.0, 0.0]\n"}
+,{"stream_name":"stdout","time":7312.819971461,"data":"  [BP-adamw CIL | After Phase 2] 9-cls=30.74% | phases=[0.0, 97.612, 0.0]\n"}
+,{"stream_name":"stdout","time":7439.098795016,"data":"  [BP-adamw CIL | After Phase 3] 9-cls=31.06% | phases=[0.0, 0.0, 93.111]\n"}
+,{"stream_name":"stdout","time":7565.248368576,"data":"  [BP-ewc   CIL | After Phase 1] 9-cls=34.99% | phases=[99.525, 0.0, 0.0]\n"}
+,{"stream_name":"stdout","time":7694.74687539,"data":"  [BP-ewc   CIL | After Phase 2] 9-cls=30.53% | phases=[0.0, 96.948, 0.0]\n"}
+,{"stream_name":"stdout","time":7825.839698183,"data":"  [BP-ewc   CIL | After Phase 3] 9-cls=30.59% | phases=[0.0, 0.0, 91.691]\n"}
+,{"stream_name":"stdout","time":7950.901261694,"data":"  [BP-lwf   CIL | After Phase 1] 9-cls=35.06% | phases=[99.723, 0.0, 0.0]\n"}
+,{"stream_name":"stdout","time":8152.606520936,"data":"  [BP-lwf   CIL | After Phase 2] 9-cls=43.98% | phases=[83.796, 46.13, 0.0]\n"}
+,{"stream_name":"stdout","time":8353.22273532,"data":"  [BP-lwf   CIL | After Phase 3] 9-cls=48.93% | phases=[77.655, 44.98, 22.38]\n"}
+,{"stream_name":"stdout","time":8718.477250018,"data":"  [JOINT ORACLE CIL] 9-cls=87.31% | phases=[96.751, 81.645, 82.714]\n"}
+,{"stream_name":"stdout","time":8718.47733028,"data":"Saved Exp 2 Split-PathMNIST CIL checkpoint!\n"}
+,{"stream_name":"stdout","time":8723.100448293,"data":"ALL EXPERIMENTS, CHECKPOINTS \u0026 PUBLICATION FIGURES COMPLETE!\n"}
+,{"stream_name":"stderr","time":8731.52590516,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":8731.52595191,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":8731.779646999,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":8731.779678199,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":8732.711914497,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":8732.849926272,"data":"[NbConvertApp] Writing 242374 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":8735.313018418,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":8736.114155964,"data":"[NbConvertApp] Writing 731658 bytes to __results__.html\n"}
+]

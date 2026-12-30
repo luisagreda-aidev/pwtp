@@ -45,6 +45,18 @@ from .pwtp_prot_gpu import (
     encode_protein,
     make_shared_prot_init,
 )
+from .pwtp_med_continual import (
+    DEFAULT_MED_MODALITIES,
+    DEFAULT_MED_NUM_CLASSES,
+    DataParallelPWTPMed2GPU,
+    LwFTeacher,
+    MedResNetConfig,
+    OnlineEWCState,
+    PWTPMedResNet,
+    TorchMedResNet,
+    continual_metrics_from_matrix,
+    make_shared_med_init,
+)
 from .turbo_pwtp import TurboPWTPConvNet, TurboPWTPMLP, TurboPWTPTransformer
 from .wtp_cnn import PWTPConvNet
 from .wtp_core import WTPNetwork, make_shared_init, newton_schulz_polar
@@ -92,6 +104,17 @@ __all__ = [
     "encode_protein",
     "decode_protein",
     "make_shared_prot_init",
+    # Replay-Free Continual Medical Vision (v0.11.0)
+    "DEFAULT_MED_MODALITIES",
+    "DEFAULT_MED_NUM_CLASSES",
+    "MedResNetConfig",
+    "PWTPMedResNet",
+    "DataParallelPWTPMed2GPU",
+    "TorchMedResNet",
+    "OnlineEWCState",
+    "LwFTeacher",
+    "continual_metrics_from_matrix",
+    "make_shared_med_init",
     # Mathematical primitives & shared deterministic init
     "make_shared_init",
     "make_shared_modern_llm_init",

@@ -1,0 +1,145 @@
+{
+  "pwtp_woodbury_cil": {
+    "arm": "0-BP PWTP-MedContinual + Privacy-Safe Woodbury (0-Replay, 0-TaskID)",
+    "overall_9cls_acc": 37.507,
+    "per_phase_acc": [
+      11.252,
+      7.607,
+      93.403
+    ],
+    "acc_matrix": [
+      [
+        99.96,
+        0.0,
+        0.0
+      ],
+      [
+        36.173,
+        96.727,
+        0.0
+      ],
+      [
+        11.252,
+        7.607,
+        93.403
+      ]
+    ],
+    "metrics": {
+      "avg_acc": 37.421,
+      "forgetting": 88.914,
+      "bwt": -88.914,
+      "task1_retention": 11.252
+    },
+    "stored_patient_images": 0,
+    "max_cos": 0.9401
+  },
+  "bp_adamw_cil": {
+    "arm": "Backprop AdamW (Naive CIL, 0-Replay)",
+    "overall_9cls_acc": 31.058,
+    "per_phase_acc": [
+      0.0,
+      0.0,
+      93.111
+    ],
+    "acc_matrix": [
+      [
+        99.802,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        97.612,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        93.111
+      ]
+    ],
+    "metrics": {
+      "avg_acc": 31.037,
+      "forgetting": 98.707,
+      "bwt": -98.707,
+      "task1_retention": 0.0
+    },
+    "stored_patient_images": 0
+  },
+  "bp_ewc_cil": {
+    "arm": "Backprop AdamW + Online EWC (CIL, 0-Replay)",
+    "overall_9cls_acc": 30.585,
+    "per_phase_acc": [
+      0.0,
+      0.0,
+      91.691
+    ],
+    "acc_matrix": [
+      [
+        99.525,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        96.948,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        91.691
+      ]
+    ],
+    "metrics": {
+      "avg_acc": 30.564,
+      "forgetting": 98.237,
+      "bwt": -98.237,
+      "task1_retention": 0.0
+    },
+    "stored_patient_images": 0
+  },
+  "bp_lwf_cil": {
+    "arm": "Backprop AdamW + LwF (CIL, 0-Replay)",
+    "overall_9cls_acc": 48.928,
+    "per_phase_acc": [
+      77.655,
+      44.98,
+      22.38
+    ],
+    "acc_matrix": [
+      [
+        99.723,
+        0.0,
+        0.0
+      ],
+      [
+        83.796,
+        46.13,
+        0.0
+      ],
+      [
+        77.655,
+        44.98,
+        22.38
+      ]
+    ],
+    "metrics": {
+      "avg_acc": 48.338,
+      "forgetting": 11.609,
+      "bwt": -11.609,
+      "task1_retention": 77.655
+    },
+    "stored_patient_images": 0
+  },
+  "bp_joint_cil": {
+    "arm": "Backprop AdamW Joint Oracle (All 9 Classes Pooled)",
+    "overall_9cls_acc": 87.312,
+    "per_phase_acc": [
+      96.751,
+      81.645,
+      82.714
+    ],
+    "stored_patient_images": 16000
+  }
+}

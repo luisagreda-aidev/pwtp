@@ -1,0 +1,44 @@
+{
+  "preflight": {
+    "backbone_params": 11163328,
+    "total_params": 11183335,
+    "fwd_diff_fp32": 7.569789886474609e-06,
+    "zero_autograd_verified": true,
+    "tensors_audited": 216,
+    "fp16_sp_pe_max_rel_drift": 9.160435057292744e-08,
+    "cos_max": 0.9436,
+    "skipped_overflow_steps": 0
+  },
+  "exp0": [
+    {
+      "label": "0-BP PWTP-MedContinual v0.11.0 (SP-PE+Q_cons)",
+      "ms_per_step": 137.68,
+      "img_per_sec": 464.8,
+      "peak_vram_mb": 1185.8
+    },
+    {
+      "label": "Backprop AdamW (Fused + AMP FP16)",
+      "ms_per_step": 44.22,
+      "img_per_sec": 1447.4,
+      "peak_vram_mb": 730.3
+    },
+    {
+      "label": "Backprop Muon-5NS (Batched + AMP FP16)",
+      "ms_per_step": 87.19,
+      "img_per_sec": 734.1,
+      "peak_vram_mb": 684.0
+    },
+    {
+      "label": "Backprop AdamW + Online EWC (0-Replay)",
+      "ms_per_step": 48.74,
+      "img_per_sec": 1313.1,
+      "peak_vram_mb": 883.4
+    },
+    {
+      "label": "Backprop AdamW + LwF Distillation (0-Replay)",
+      "ms_per_step": 103.55,
+      "img_per_sec": 618.1,
+      "peak_vram_mb": 1459.7
+    }
+  ]
+}

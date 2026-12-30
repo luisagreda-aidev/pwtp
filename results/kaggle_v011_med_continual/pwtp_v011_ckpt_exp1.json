@@ -1,0 +1,782 @@
+{
+  "pwtp_v011": {
+    "arm": "0-BP PWTP-MedContinual v0.11.0 (0-Replay)",
+    "zero_backprop": true,
+    "stored_patient_images": 0,
+    "acc_matrix": [
+      [
+        88.175,
+        18.299,
+        6.434,
+        14.788,
+        27.9
+      ],
+      [
+        49.164,
+        98.071,
+        10.175,
+        9.591,
+        20.8
+      ],
+      [
+        25.752,
+        60.158,
+        78.304,
+        7.83,
+        25.6
+      ],
+      [
+        23.482,
+        52.821,
+        74.214,
+        90.938,
+        22.5
+      ],
+      [
+        18.175,
+        47.208,
+        62.444,
+        34.875,
+        77.9
+      ]
+    ],
+    "metrics": {
+      "avg_acc": 48.12,
+      "forgetting": 48.197,
+      "bwt": -48.197,
+      "task1_retention": 18.175
+    },
+    "woodbury_39cls_avg": 29.832,
+    "woodbury_39cls_per_modality": [
+      4.248,
+      19.351,
+      12.768,
+      39.391,
+      73.4
+    ],
+    "subspace_drift_h1_after_h5": {
+      "layers_audited": 21,
+      "max_rel_drift": 1.2197058182686795,
+      "mean_rel_drift": 0.7372787297607379
+    },
+    "rank_history": [
+      {
+        "task_id": 0,
+        "samples_scanned": 1024,
+        "stored_patient_images": 0,
+        "mean_rank_frac": 0.1913,
+        "ranks": {
+          "stem": [
+            4,
+            27
+          ],
+          "s0.b0.conv1": [
+            15,
+            576
+          ],
+          "s0.b0.conv2": [
+            73,
+            576
+          ],
+          "s0.b0.down": [
+            13,
+            64
+          ],
+          "s0.b1.conv1": [
+            75,
+            576
+          ],
+          "s0.b1.conv2": [
+            92,
+            576
+          ],
+          "s1.b0.conv1": [
+            79,
+            576
+          ],
+          "s1.b0.conv2": [
+            204,
+            1152
+          ],
+          "s1.b0.down": [
+            19,
+            64
+          ],
+          "s1.b1.conv1": [
+            165,
+            1152
+          ],
+          "s1.b1.conv2": [
+            191,
+            1152
+          ],
+          "s2.b0.conv1": [
+            253,
+            1152
+          ],
+          "s2.b0.conv2": [
+            507,
+            2304
+          ],
+          "s2.b0.down": [
+            38,
+            128
+          ],
+          "s2.b1.conv1": [
+            507,
+            2304
+          ],
+          "s2.b1.conv2": [
+            507,
+            2304
+          ],
+          "s3.b0.conv1": [
+            507,
+            2304
+          ],
+          "s3.b0.conv2": [
+            1014,
+            4608
+          ],
+          "s3.b0.down": [
+            77,
+            256
+          ],
+          "s3.b1.conv1": [
+            828,
+            4608
+          ],
+          "s3.b1.conv2": [
+            753,
+            4608
+          ]
+        }
+      },
+      {
+        "task_id": 1,
+        "samples_scanned": 1024,
+        "stored_patient_images": 0,
+        "mean_rank_frac": 0.3559,
+        "ranks": {
+          "stem": [
+            4,
+            27
+          ],
+          "s0.b0.conv1": [
+            19,
+            576
+          ],
+          "s0.b0.conv2": [
+            92,
+            576
+          ],
+          "s0.b0.down": [
+            19,
+            64
+          ],
+          "s0.b1.conv1": [
+            101,
+            576
+          ],
+          "s0.b1.conv2": [
+            129,
+            576
+          ],
+          "s1.b0.conv1": [
+            117,
+            576
+          ],
+          "s1.b0.conv2": [
+            316,
+            1152
+          ],
+          "s1.b0.down": [
+            38,
+            64
+          ],
+          "s1.b1.conv1": [
+            279,
+            1152
+          ],
+          "s1.b1.conv2": [
+            343,
+            1152
+          ],
+          "s2.b0.conv1": [
+            506,
+            1152
+          ],
+          "s2.b0.conv2": [
+            1014,
+            2304
+          ],
+          "s2.b0.down": [
+            76,
+            128
+          ],
+          "s2.b1.conv1": [
+            1014,
+            2304
+          ],
+          "s2.b1.conv2": [
+            1014,
+            2304
+          ],
+          "s3.b0.conv1": [
+            1014,
+            2304
+          ],
+          "s3.b0.conv2": [
+            2028,
+            4608
+          ],
+          "s3.b0.down": [
+            154,
+            256
+          ],
+          "s3.b1.conv1": [
+            1842,
+            4608
+          ],
+          "s3.b1.conv2": [
+            1767,
+            4608
+          ]
+        }
+      },
+      {
+        "task_id": 2,
+        "samples_scanned": 1024,
+        "stored_patient_images": 0,
+        "mean_rank_frac": 0.5393,
+        "ranks": {
+          "stem": [
+            4,
+            27
+          ],
+          "s0.b0.conv1": [
+            41,
+            576
+          ],
+          "s0.b0.conv2": [
+            146,
+            576
+          ],
+          "s0.b0.down": [
+            37,
+            64
+          ],
+          "s0.b1.conv1": [
+            160,
+            576
+          ],
+          "s0.b1.conv2": [
+            186,
+            576
+          ],
+          "s1.b0.conv1": [
+            181,
+            576
+          ],
+          "s1.b0.conv2": [
+            464,
+            1152
+          ],
+          "s1.b0.down": [
+            54,
+            64
+          ],
+          "s1.b1.conv1": [
+            446,
+            1152
+          ],
+          "s1.b1.conv2": [
+            516,
+            1152
+          ],
+          "s2.b0.conv1": [
+            759,
+            1152
+          ],
+          "s2.b0.conv2": [
+            1521,
+            2304
+          ],
+          "s2.b0.down": [
+            109,
+            128
+          ],
+          "s2.b1.conv1": [
+            1521,
+            2304
+          ],
+          "s2.b1.conv2": [
+            1521,
+            2304
+          ],
+          "s3.b0.conv1": [
+            1521,
+            2304
+          ],
+          "s3.b0.conv2": [
+            3042,
+            4608
+          ],
+          "s3.b0.down": [
+            218,
+            256
+          ],
+          "s3.b1.conv1": [
+            2856,
+            4608
+          ],
+          "s3.b1.conv2": [
+            2781,
+            4608
+          ]
+        }
+      },
+      {
+        "task_id": 3,
+        "samples_scanned": 1024,
+        "stored_patient_images": 0,
+        "mean_rank_frac": 0.6556,
+        "ranks": {
+          "stem": [
+            4,
+            27
+          ],
+          "s0.b0.conv1": [
+            80,
+            576
+          ],
+          "s0.b0.conv2": [
+            225,
+            576
+          ],
+          "s0.b0.down": [
+            51,
+            64
+          ],
+          "s0.b1.conv1": [
+            250,
+            576
+          ],
+          "s0.b1.conv2": [
+            269,
+            576
+          ],
+          "s1.b0.conv1": [
+            271,
+            576
+          ],
+          "s1.b0.conv2": [
+            602,
+            1152
+          ],
+          "s1.b0.down": [
+            54,
+            64
+          ],
+          "s1.b1.conv1": [
+            608,
+            1152
+          ],
+          "s1.b1.conv2": [
+            665,
+            1152
+          ],
+          "s2.b0.conv1": [
+            899,
+            1152
+          ],
+          "s2.b0.conv2": [
+            1797,
+            2304
+          ],
+          "s2.b0.down": [
+            109,
+            128
+          ],
+          "s2.b1.conv1": [
+            1797,
+            2304
+          ],
+          "s2.b1.conv2": [
+            1797,
+            2304
+          ],
+          "s3.b0.conv1": [
+            1797,
+            2304
+          ],
+          "s3.b0.conv2": [
+            3594,
+            4608
+          ],
+          "s3.b0.down": [
+            218,
+            256
+          ],
+          "s3.b1.conv1": [
+            3594,
+            4608
+          ],
+          "s3.b1.conv2": [
+            3594,
+            4608
+          ]
+        }
+      },
+      {
+        "task_id": 4,
+        "samples_scanned": 1024,
+        "stored_patient_images": 0,
+        "mean_rank_frac": 0.6879,
+        "ranks": {
+          "stem": [
+            4,
+            27
+          ],
+          "s0.b0.conv1": [
+            106,
+            576
+          ],
+          "s0.b0.conv2": [
+            264,
+            576
+          ],
+          "s0.b0.down": [
+            54,
+            64
+          ],
+          "s0.b1.conv1": [
+            300,
+            576
+          ],
+          "s0.b1.conv2": [
+            323,
+            576
+          ],
+          "s1.b0.conv1": [
+            323,
+            576
+          ],
+          "s1.b0.conv2": [
+            688,
+            1152
+          ],
+          "s1.b0.down": [
+            54,
+            64
+          ],
+          "s1.b1.conv1": [
+            699,
+            1152
+          ],
+          "s1.b1.conv2": [
+            735,
+            1152
+          ],
+          "s2.b0.conv1": [
+            899,
+            1152
+          ],
+          "s2.b0.conv2": [
+            1797,
+            2304
+          ],
+          "s2.b0.down": [
+            109,
+            128
+          ],
+          "s2.b1.conv1": [
+            1797,
+            2304
+          ],
+          "s2.b1.conv2": [
+            1797,
+            2304
+          ],
+          "s3.b0.conv1": [
+            1797,
+            2304
+          ],
+          "s3.b0.conv2": [
+            3594,
+            4608
+          ],
+          "s3.b0.down": [
+            218,
+            256
+          ],
+          "s3.b1.conv1": [
+            3594,
+            4608
+          ],
+          "s3.b1.conv2": [
+            3594,
+            4608
+          ]
+        }
+      }
+    ],
+    "train_wall_s": 872.98,
+    "consolidate_wall_s": 27.71,
+    "img_per_sec_2gpu": 549.8,
+    "peak_vram_mb": {
+      "gpu0": 1816.5,
+      "gpu1": 1415.8
+    },
+    "max_cos_observed": 0.9406,
+    "skipped_overflow_steps": 0,
+    "checkpoint": "pwtp_medcontinual_11m_5mod_0bp.pt"
+  },
+  "bp_adamw": {
+    "arm": "Backprop AdamW (Naive Sequential, 0-Replay)",
+    "zero_backprop": false,
+    "stored_patient_images": 0,
+    "acc_matrix": [
+      [
+        83.816,
+        7.659,
+        8.479,
+        6.367,
+        26.6
+      ],
+      [
+        29.833,
+        97.545,
+        1.945,
+        9.973,
+        27.6
+      ],
+      [
+        12.159,
+        27.156,
+        75.711,
+        9.326,
+        27.7
+      ],
+      [
+        10.919,
+        18.766,
+        52.668,
+        91.315,
+        27.3
+      ],
+      [
+        10.153,
+        16.925,
+        63.192,
+        26.415,
+        84.1
+      ]
+    ],
+    "metrics": {
+      "avg_acc": 40.157,
+      "forgetting": 57.925,
+      "bwt": -57.925,
+      "task1_retention": 10.153
+    },
+    "train_wall_s": 937.61,
+    "consolidate_wall_s": 0.0,
+    "img_per_sec_2gpu": 511.9,
+    "peak_vram_mb": {
+      "gpu0": 2564.5,
+      "gpu1": 673.0
+    }
+  },
+  "bp_muon": {
+    "arm": "Backprop Muon-5NS (Naive Sequential, 0-Replay)",
+    "zero_backprop": false,
+    "stored_patient_images": 0,
+    "acc_matrix": [
+      [
+        90.487,
+        8.039,
+        3.99,
+        11.075,
+        21.8
+      ],
+      [
+        15.836,
+        97.983,
+        10.274,
+        10.974,
+        25.2
+      ],
+      [
+        18.621,
+        51.827,
+        77.357,
+        8.623,
+        24.9
+      ],
+      [
+        6.908,
+        29.845,
+        27.431,
+        93.222,
+        25.7
+      ],
+      [
+        17.019,
+        16.925,
+        39.501,
+        33.823,
+        83.8
+      ]
+    ],
+    "metrics": {
+      "avg_acc": 38.214,
+      "forgetting": 62.945,
+      "bwt": -62.945,
+      "task1_retention": 17.019
+    },
+    "train_wall_s": 1102.81,
+    "consolidate_wall_s": 0.0,
+    "img_per_sec_2gpu": 435.3,
+    "peak_vram_mb": {
+      "gpu0": 923.6,
+      "gpu1": 646.9
+    }
+  },
+  "bp_ewc": {
+    "arm": "Backprop AdamW + Online EWC (0-Replay)",
+    "zero_backprop": false,
+    "stored_patient_images": 0,
+    "acc_matrix": [
+      [
+        84.624,
+        8.477,
+        6.234,
+        8.37,
+        27.7
+      ],
+      [
+        35.543,
+        97.749,
+        2.893,
+        8.882,
+        25.0
+      ],
+      [
+        18.788,
+        41.947,
+        75.461,
+        8.662,
+        27.2
+      ],
+      [
+        11.685,
+        19.76,
+        52.968,
+        89.673,
+        23.0
+      ],
+      [
+        15.933,
+        26.25,
+        55.561,
+        16.819,
+        80.9
+      ]
+    ],
+    "metrics": {
+      "avg_acc": 39.093,
+      "forgetting": 58.236,
+      "bwt": -58.236,
+      "task1_retention": 15.933
+    },
+    "train_wall_s": 957.04,
+    "consolidate_wall_s": 5.45,
+    "img_per_sec_2gpu": 501.5,
+    "peak_vram_mb": {
+      "gpu0": 1011.6,
+      "gpu1": 646.9
+    }
+  },
+  "bp_lwf": {
+    "arm": "Backprop AdamW + LwF (0-Replay)",
+    "zero_backprop": false,
+    "stored_patient_images": 0,
+    "acc_matrix": [
+      [
+        83.774,
+        7.279,
+        8.778,
+        10.67,
+        26.8
+      ],
+      [
+        74.136,
+        97.106,
+        63.142,
+        3.33,
+        28.4
+      ],
+      [
+        61.685,
+        56.504,
+        76.01,
+        2.413,
+        19.5
+      ],
+      [
+        44.206,
+        45.981,
+        68.928,
+        89.993,
+        18.6
+      ],
+      [
+        33.022,
+        20.257,
+        66.983,
+        64.428,
+        81.4
+      ]
+    ],
+    "metrics": {
+      "avg_acc": 53.218,
+      "forgetting": 40.548,
+      "bwt": -40.548,
+      "task1_retention": 33.022
+    },
+    "train_wall_s": 1403.51,
+    "consolidate_wall_s": 0.03,
+    "img_per_sec_2gpu": 342.0,
+    "peak_vram_mb": {
+      "gpu0": 2204.9,
+      "gpu1": 646.9
+    }
+  },
+  "bp_joint": {
+    "arm": "Backprop AdamW Joint Oracle (Privacy-Violating Pool)",
+    "zero_backprop": false,
+    "stored_patient_images": 66966,
+    "acc_matrix": [
+      [
+        83.357,
+        97.048,
+        74.763,
+        88.61,
+        75.0
+      ]
+    ],
+    "metrics": {
+      "avg_acc": 83.756,
+      "forgetting": 0.0,
+      "bwt": 0.0,
+      "task1_retention": 83.357
+    },
+    "train_wall_s": 938.16,
+    "consolidate_wall_s": 0.0,
+    "img_per_sec_2gpu": 511.6,
+    "peak_vram_mb": {
+      "gpu0": 958.7,
+      "gpu1": 646.9
+    }
+  }
+}

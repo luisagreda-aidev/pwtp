@@ -250,6 +250,60 @@ def cmd_analyze_protein(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_diagnose_med(args: argparse.Namespace) -> int:
+    device = args.device
+    if device == "auto":
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+    use_cuda = device.startswith("cuda")
+
+    ckpt_path = Path(args.checkpoint)
+    if not ckpt_path.exists():
+        print(f"Error: checkpoint not found at {ckpt_path}", file=sys.stderr)
+        return 1
+    img_path = Path(args.image)
+    if not img_path.exists():
+        print(f"Error: image not found at {img_path}", file=sys.stderr)
+        return 1
+
+    from PIL import Image
+    import numpy as np
+
+    t0 = time.perf_counter()
+    model, meta = pwtp.PWTPMedResNet.load_checkpoint(ckpt_path, device=device, use_fp16=use_cuda)
+    audit = pwtp.verify_zero_autograd(model)
+    assert audit["zero_autograd_verified"], f"Zero-autograd check failed: {audit}"
+
+    sz = model.cfg.img_size
+    im = Image.open(img_path).convert("RGB").resize((sz, sz), Image.BILINEAR)
+    arr = np.asarray(im, dtype=np.float32) / 255.0
+    x = (torch.from_numpy(arr).permute(2, 0, 1).unsqueeze(0) - 0.5) * 2.0
+
+    use_wb = bool(args.task_id < 0 or args.woodbury)
+    tid = None if use_wb else int(args.task_id)
+    logits = model.forward(x, task_id=tid, use_woodbury=use_wb)[0]
+    probs = torch.softmax(logits, dim=-1)
+    k = min(args.top_k, probs.numel())
+    vals, inds = torch.topk(probs, k=k)
+
+    class_labels: list[str] = []
+    if use_wb and isinstance(meta.get("global_class_names"), list):
+        class_labels = list(meta["global_class_names"])
+    elif (not use_wb) and isinstance(meta.get("task_class_names"), list) and tid is not None and tid < len(meta["task_class_names"]):
+        class_labels = list(meta["task_class_names"][tid])
+
+    mode_str = f"Task-ID-Free Unified Woodbury Head ({model.cfg.total_classes} classes)" if use_wb else f"Modality #{tid} ({model.cfg.task_names[tid] if tid is not None and tid < len(model.cfg.task_names) else tid})"
+    print(f"PWTP-MedContinual Zero-Backprop Medical Image Inference ({model.param_count():,} params | device={device} | 0-autograd verified)")
+    print(f"  Checkpoint : {ckpt_path} (step={model.step_count}, stored_patient_images={model.stored_patient_images})")
+    print(f"  Mode       : {mode_str}")
+    print(f"  Top-{k} Predictions:")
+    for rank_i, (prob, idx) in enumerate(zip(vals.tolist(), inds.tolist()), start=1):
+        lbl = class_labels[idx] if idx < len(class_labels) else f"class_{idx}"
+        print(f"    {rank_i}. [{idx:2d}] {lbl}: {prob * 100:.2f}%")
+    print(f"  Elapsed    : {(time.perf_counter() - t0) * 1000:.1f} ms")
+    print("  Disclaimer : Research prototype trained without backpropagation — NOT for clinical diagnosis.")
+    return 0
+
+
 def cmd_verify(args: argparse.Namespace) -> int:
     root = _repo_root()
     test_files = [
@@ -261,6 +315,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
         "tests/test_pwtp_llm_gpu_v08.py",
         "tests/test_pwtp_dit_gpu.py",
         "tests/test_pwtp_prot_gpu.py",
+        "tests/test_pwtp_med_continual.py",
         "tests/test_pwtp_package_api.py",
     ]
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
@@ -280,7 +335,7 @@ def cmd_verify(args: argparse.Namespace) -> int:
             print("Error: `lean` not found on PATH (required for --lean).", file=sys.stderr)
             return 1
         lean_dir = root / "lean"
-        proofs = ["WTP.lean", "WTP_Modern.lean", "WTP_Deep.lean", "WTP_SwarmExp.lean", "WTP_GPU.lean", "WTP_Adaptive.lean", "WTP_DiT.lean", "WTP_Prot.lean"]
+        proofs = ["WTP.lean", "WTP_Modern.lean", "WTP_Deep.lean", "WTP_SwarmExp.lean", "WTP_GPU.lean", "WTP_Adaptive.lean", "WTP_DiT.lean", "WTP_Prot.lean", "WTP_MedContinual.lean"]
         for fname in proofs:
             fpath = lean_dir / fname
             print(f"\n=== Verifying Lean 4: lean/{fname} ===")
@@ -325,9 +380,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_rust.set_defaults(func=cmd_build_rust)
 
     p_ver = sub.add_parser("verify", help="Run unit tests and optional Lean 4 formal proof audits.")
-    p_ver.add_argument("--lean", action="store_true", help="Also verify all 176 Lean 4 proofs & 26/26 negative controls.")
+    p_ver.add_argument("--lean", action="store_true", help="Also verify all 196 Lean 4 proofs & 29/29 negative controls.")
     p_ver.add_argument("--all", action="store_true", help="Run full verification including Lean 4.")
     p_ver.set_defaults(func=cmd_verify)
+
+    p_med = sub.add_parser("diagnose-med", help="Zero-backprop continual medical image inference with PWTP-MedContinual.")
+    p_med.add_argument("--checkpoint", required=True, help="Path to a `.pt` checkpoint saved by `PWTPMedResNet.save_checkpoint`.")
+    p_med.add_argument("--image", required=True, help="Path to an input medical image (PNG/JPEG).")
+    p_med.add_argument("--task-id", type=int, default=0, help="Modality head index (0..4) or -1 for Task-ID-Free Woodbury mode (default: 0).")
+    p_med.add_argument("--woodbury", action="store_true", help="Force Task-ID-Free Privacy-Safe Woodbury Unified Head.")
+    p_med.add_argument("--top-k", type=int, default=3, help="Top-k predicted classes (default: 3).")
+    p_med.add_argument("--device", default="auto", help="Device: auto, cpu, or cuda (default: auto).")
+    p_med.set_defaults(func=cmd_diagnose_med)
 
     p_prot = sub.add_parser("analyze-protein", help="Zero-backprop masked restoration & Deep Mutational Scanning with PWTP-Prot-35M.")
     p_prot.add_argument("--checkpoint", required=True, help="Path to a `.pt` checkpoint saved by `PWTPProtLM.save_checkpoint`.")
