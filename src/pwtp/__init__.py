@@ -1,14 +1,14 @@
-"""PWTP — Polar-Woodbury Target Propagation Scientific Framework (v0.8.0).
+"""PWTP — Polar-Woodbury Target Propagation Scientific Framework (v0.11.0).
 
 Strictly zero-backpropagation deep learning across CPU and multi-GPU architectures:
   - 0 `loss.backward()` calls (`requires_grad=False`, `@torch.no_grad()` globally)
   - Adaptive-Lambda Group Gauss-Newton credit (`cos_max <= 0.9477 < 0.975`)
   - Associative scale-invariant two-sided Woodbury curvature + Minimax Polar Express
-  - 7 Triton GPU kernels (including O(T) VRAM Flash-Credit attention & Fused AdamW+FP16)
-  - 7 multi-threaded zero-dependency Rust NHWC C-ABI CPU kernels
-  - Pure 0-W-read Forward-Only Deep covariance probes
-  - Zero-replay continual learning (`ContinualRGB` & `Q_cons` null-space projection)
-  - 136 standalone Lean 4.36.0 formal proofs (`0 Mathlib`, `0 sorryAx`, `20/20` neg controls)
+  - Subspace-Protected Polar Express (`SP-PE`) & exact zero-drift continual consolidation (`Q_cons`)
+  - GPU Model Zoo: Causal LLMs (`v0.8.0`), Rectified Flow DiT (`v0.9.0`), Protein LM (`v0.10.0`), Continual Medical Vision (`v0.11.0`)
+  - Triton GPU kernels (including O(T) VRAM Flash-Credit attention & Fused AdamW+FP16) & 7 Rust NHWC CPU kernels
+  - Pure 0-W-read Forward-Only Deep covariance probes & zero-replay continual learning
+  - 196 standalone Lean 4.36.0 formal proofs (`0 Mathlib`, `0 sorryAx`, `29/29` neg controls)
 
 Official Repository: https://github.com/luisagreda-aidev/pwtp
 Zenodo Concept DOI:  https://doi.org/10.5281/zenodo.25641480

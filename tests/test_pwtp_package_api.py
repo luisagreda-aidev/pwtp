@@ -15,7 +15,7 @@ from pwtp.cli import main as cli_main
 
 
 def test_public_exports_and_metadata() -> None:
-    assert pwtp.__version__ == "0.8.0"
+    assert pwtp.__version__ == "0.11.0"
     assert pwtp.__concept_doi__ == "10.5281/zenodo.25641480"
     assert pwtp.__version_doi__ == "10.5281/zenodo.25706322"
     assert pwtp.__repo_url__ == "https://github.com/luisagreda-aidev/pwtp"

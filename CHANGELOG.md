@@ -2,6 +2,25 @@
 
 All notable scientific and engineering milestones of **Polar-Woodbury Target Propagation (PWTP)** are documented here. Every release preserves prior engines and benchmark logs unmodified for full longitudinal reproducibility.
 
+## [0.11.0] — 2026-12-29 (`PWTP-MedContinual`: Replay-Free Continual Medical Vision + `SP-PE`)
+- **Zero-Backprop Replay-Free Continual Medical Engine (`src/wtp/pwtp_med_continual.py`, `11.18M` ResNet-18 with Stateless Parameterless GroupNorm `affine=False`):**
+  - Introduces **Subspace-Protected Polar Express (`SP-PE`)** + Subspace-Protected Decoupled Weight Decay, verified empirically at `9.16e-8` max relative drift across all 21 convs in CUDA FP16 (`cos_max = 0.9406 <= 0.975`, `0` skipped steps, `stored_patient_images = 0`).
+  - **2× T4 5-Hospital `MedMNIST v2` (`64×64` RGB, 39 clinical classes, `31,384` official test scans, 0 replay):** `0-BP PWTP-MedContinual` achieves **`549.8 img/s`** (#1 fastest continual arm, `1.61×` faster than `LwF`), `-29.2%` GPU0 VRAM vs `Backprop AdamW`, and **`48.12%`** final 5-hospital average accuracy (`BloodMNIST 98.07%` and `DermaMNIST 78.30%` immediate #1), beating `Backprop + Online EWC` (`39.09%`, `+9.03 pp`), `Backprop AdamW` (`40.16%`, `+7.96 pp`), and `Backprop Muon-5NS` (`38.21%`, `+9.91 pp`), while trailing `Backprop + LwF` (`53.22%`, teacher distillation).
+  - **Hard Task-ID-Free `Split-PathMNIST` (`3×3 = 9` classes, 0 replay, 0 Task ID):** `0-BP PWTP + Privacy-Safe Woodbury` reaches **`37.51%`** (only non-distillation arm avoiding `0%/0%` collapse), beating `Backprop AdamW` (`31.06%`) and `Online EWC` (`30.59%`), trailing `LwF` (`48.93%`).
+  - Added `pwtp diagnose-med` CLI, `7/7` unit tests (`tests/test_pwtp_med_continual.py`), and **20 standalone Lean 4.36.0 proofs** in `lean/WTP_MedContinual.lean` (`3/3` negative controls rejected → **196 total theorems, 29/29 neg controls**).
+
+## [0.10.0] — 2026-12-29 (`PWTP-Prot-35M`: Zero-Backprop ESM-2-Scale Protein Language Model)
+- **Bidirectional Protein Transformer (`src/wtp/pwtp_prot_gpu.py`, `36.22M` params, `L=12, D=512, H=8`, ESM-2 33-token vocabulary, padding-masked Triton Softmax & `O(T)` Flash-Credit):**
+  - **2× T4 `UniRef50` Equal Wall-Clock (`600 s`, `2,048` unseen validation proteins):** `0-BP PWTP-Prot-35M` reaches **`13.344` MLM PPL (`22.02%` acc)** at **`60,560 res/s` (`2.03×` 2-GPU scaling, `39.91M` residues, `0` FP16 skips, `cos_max = 0.9407`)**, statistically beating `Backprop AdamW (Fused+SDPA)` (`13.529` PPL, `Δ = -0.185`, `CI95 [-0.219, -0.153]`, `1.19×` faster) and trailing `Backprop Muon-5NS` (`13.300` PPL, `22.22%` acc) by `+0.044` PPL while running `1.39×` faster.
+  - **Frozen `512`-d Real Biology Transfer (Zero Fine-Tuning):** #1 unsupervised **BLOSUM62** amino-acid chemistry (`Spearman ρ = +0.202, p = 0.0052` vs Muon `+0.098` n.s. and AdamW `+0.011` n.s.); PDB Secondary Structure `Q3` (`CB513 60.76%`, `TS115 63.77%`, `CASP12 63.71%` — matching/beating `AdamW` on `CB513/TS115`, trailing `Muon` by `1.4–1.9 pp`); `DeepLoc` Membrane (`72.49%`, beating `Muon 72.22%`); zero-shot Ubiquitin `1UBQ` & Human Insulin B-chain DMS; `T=1,024` `-18.8%` to `-25.8%` VRAM savings (`-2.36 GB` at `B=32`) with Turing `sm_75` Flash latency trade-off.
+  - Added `pwtp analyze-protein` CLI, `7/7` unit tests (`tests/test_pwtp_prot_gpu.py`), and **20 standalone Lean 4.36.0 proofs** in `lean/WTP_Prot.lean` (`3/3` negative controls rejected → 176 theorems).
+
+## [0.9.0] — 2026-12-28 (`PWTP-DiT`: Zero-Backprop Rectified Flow / Diffusion Transformer)
+- **Bidirectional Visual Generative Transformer (`src/wtp/pwtp_dit_gpu.py`, `32.4M` DiT-S/2, 2D Axial RoPE, Fused Triton AdaLN-Zero, Bidirectional Triton Softmax & `O(N)` Flash-Credit, Dynamic FP16 Credit Scaler):**
+  - **2× T4 CIFAR-10 `32×32` Equal Wall-Clock (`720 s`, Heun-30 + CFG `1.5`, real Inception-v3 FID-5K):** `0-BP PWTP-DiT` (`448.7 img/s`, `1.99×` scaling, `4,613 MB` GPU0, `cos_max = 0.9407`, `0` skips) achieves **`FID-5K = 43.76`, `IS = 3.944` (#1)**, decisively beating `Backprop AdamW (Fused+SDPA)` (`FID = 56.73`, `IS = 3.587`, `305.6 img/s`, `4,990 MB`) on every metric (`-12.96 FID`, `1.47×` faster), while running `1.53×` faster than `Backprop Muon-5NS` (`FID = 33.86`, `IS = 3.910`).
+  - **`128×128` (`N=1,024`) VRAM Stress Test (`1× T4`):** `-14.1%` to `-22.7%` peak VRAM savings (`-1.98 GB` at `B=48`) vs `Backprop AdamW+SDPA`, with Turing `sm_75` Flash latency trade-off (`~5.6×`).
+  - Added `pwtp sample-dit` CLI, `7/7` unit tests (`tests/test_pwtp_dit_gpu.py`), and **20 standalone Lean 4.36.0 proofs** in `lean/WTP_DiT.lean` (`3/3` negative controls rejected → 156 theorems).
+
 ## [0.8.0] — 2026-12-28 (`PWTP-LLM Apex-GPU` + Open-Source Scientific Framework Release)
 - **Zenodo v3 DOI:** `10.5281/zenodo.25706322` (Concept DOI: `10.5281/zenodo.25641480`)
 - **GitHub Official Framework Release:** `https://github.com/luisagreda-aidev/pwtp` (`pip install -e .`, `pwtp` public API & CLI, CI workflows for Python + Rust + Lean 4, `CITATION.cff`, MIT License, `examples/`, `docs/`, `scripts/verify_all.py`, `SHA256SUMS.txt`).

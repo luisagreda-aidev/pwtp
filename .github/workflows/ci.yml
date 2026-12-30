@@ -37,6 +37,9 @@ jobs:
           python -B tests/test_pwtp_llm_gpu.py
           python -B tests/test_pwtp_llm_gpu_v07.py
           python -B tests/test_pwtp_llm_gpu_v08.py
+          python -B tests/test_pwtp_dit_gpu.py
+          python -B tests/test_pwtp_prot_gpu.py
+          python -B tests/test_pwtp_med_continual.py
           python -B tests/test_pwtp_package_api.py
 
   rust-nhwc-kernels:
@@ -52,7 +55,7 @@ jobs:
           ls -lh src/wtp/exp_rust_ops/libresnet_ops.so
 
   lean4-formal-proofs:
-    name: Lean 4.36.0 (136 Standalone Theorems + 20/20 Negative Controls)
+    name: Lean 4.36.0 (196 Standalone Theorems + 29/29 Negative Controls)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -60,10 +63,10 @@ jobs:
         run: |
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
-      - name: Verify all 6 Lean 4 proof modules (0 sorryAx, 0 native_decide)
+      - name: Verify all 9 Lean 4 proof modules (0 sorryAx, 0 native_decide)
         run: |
           lean --version
-          for f in WTP WTP_Modern WTP_Deep WTP_SwarmExp WTP_GPU WTP_Adaptive; do
+          for f in WTP WTP_Modern WTP_Deep WTP_SwarmExp WTP_GPU WTP_Adaptive WTP_DiT WTP_Prot WTP_MedContinual; do
             echo "=== Checking lean/${f}.lean ==="
             out=$(lean "lean/${f}.lean" 2>&1)
             echo "$out"
@@ -72,7 +75,7 @@ jobs:
               exit 1
             fi
           done
-      - name: Verify all 20/20 falsified negative controls are REJECTED
+      - name: Verify all 29/29 falsified negative controls are REJECTED
         run: |
           count=0
           for f in lean/NegControl*.lean; do
@@ -84,5 +87,5 @@ jobs:
               echo "REJECTED (expected): $f"
             fi
           done
-          echo "Verified $count/20 negative controls rejected."
-          test "$count" -eq 20
+          echo "Verified $count/29 negative controls rejected."
+          test "$count" -eq 29

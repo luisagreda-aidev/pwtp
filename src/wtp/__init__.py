@@ -6,7 +6,7 @@ on every trainable parameter (`loss.backward()` is never invoked).
 
 from __future__ import annotations
 
-__version__ = "0.8.0"
+__version__ = "0.11.0"
 __concept_doi__ = "10.5281/zenodo.25641480"
 __version_doi__ = "10.5281/zenodo.25706322"
 __repo_url__ = "https://github.com/luisagreda-aidev/pwtp"
