@@ -1024,8 +1024,12 @@ class PWTPDiT:
             W_gu_l = self.grp_gu.W_h[2 * l : 2 * l + 2].view(2 * D_ff, D)
             gu = F.linear(m2, W_gu_l)
             h_ff = fused_swiglu_fwd(gu, self.triton_swiglu)
+            if h_ff.dtype == torch.float16:
+                h_ff = h_ff.clamp_(-60000.0, 60000.0)
             ff_out = F.linear(h_ff, self.grp_d.W_h[l])
             x = x_mid + alp2_c * ff_out
+            if x.dtype == torch.float16:
+                x = x.clamp_(-60000.0, 60000.0)
 
             if save_cache:
                 # Omit `h_ff` from cache (recomputed in ~0.02 ms via SRAM Triton SwiGLU -> saves 400-1200 MB VRAM!)
@@ -1265,7 +1269,7 @@ class PWTPDiT:
             self.skipped_overflow_steps += 1
             self._good_scale_steps = 0
             if self.use_fp16:
-                self.credit_scale = max(16.0, self.credit_scale * 0.5)
+                self.credit_scale = max(1.0, self.credit_scale * 0.5)
             return False
 
         if self.use_fp16:

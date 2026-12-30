@@ -281,9 +281,10 @@ EVAL_MILESTONES = (5000, 12000, 22000, 35000)
 cfg = DiTConfig(img_size=32, patch_size=2, in_channels=3, d_model=384, n_heads=6, d_ff=1024, n_layers=12, n_classes=10, group_size=64)
 model = PWTPDiT(
     cfg, seed=42, device=dev0, use_fp16=True, use_triton=True, use_flash_attn=False,
-    lr=0.015, lr_cond=1.5e-3, momentum=0.90, weight_decay=0.01,
-    cos_target=0.940, cos_cap=0.955, polar_mode="pe_4ns",
-    inv_refresh=12, chol_refresh=60, ema_decay=0.999, cfg_drop_prob=0.10,
+    lr=0.010, lr_cond=5e-4, momentum=0.95, weight_decay=0.01,
+    rank=32, lam_woodbury=1.0, cos_target=0.940, cos_cap=0.955, polar_mode="pe_4ns",
+    use_woodbury=True, sketch_every=24, inv_refresh=8, chol_refresh=48,
+    ema_decay=0.999, cfg_drop_prob=0.10,
 )
 assert verify_zero_autograd_local(model)["zero_autograd_verified"]
 trainer = DataParallelPWTPDiT2GPU(model, secondary_device="cuda:1") if USE_2GPU else None
@@ -333,6 +334,8 @@ rng_flow = torch.Generator().manual_seed(4242)
 max_cos_seen = 0.0
 train_elapsed = 0.0
 t_chunk = time.perf_counter()
+consec_skips = 0
+lr_backoff = 1.0
 
 print(f"=== LONG 0-BP PWTP-DiT-S/2 TRAINING ({model.param_count():,} params | {TOTAL_STEPS:,} steps = {TOTAL_STEPS * B_GLOBAL / 50000:.1f} epochs | 2x T4={USE_2GPU}) ===")
 
@@ -345,13 +348,31 @@ for st in range(1, TOTAL_STEPS + 1):
     flip_mask = torch.rand((B_GLOBAL, 1, 1, 1), generator=rng_tr) < 0.5
     xb = torch.where(flip_mask, torch.flip(xb, dims=[-1]), xb)
     yb = Y_tr[idx]
-    lrs = cosine_step_lr(st)
+    lrs = cosine_step_lr(st) * lr_backoff
 
+    prev_skips = model.skipped_overflow_steps
     if trainer is not None:
         x_t, t_f, y_c, v_tgt = model.make_flow_batch(xb, yb, rng=rng_flow)
         trainer.train_flow_batch(x_t, t_f, y_c, v_tgt, lr_scale=lrs)
     else:
         model.train_batch(xb, yb, lr_scale=lrs, rng=rng_flow)
+
+    if model.skipped_overflow_steps > prev_skips:
+        consec_skips += 1
+        if consec_skips == 25 and model.ema is not None:
+            # Auto-recover from any transient FP16 spike: restore EMA shadow, halve LR, reset scale!
+            model._load_weight_dict_to_active(model.ema)
+            model.refresh_all_credit(exact=True)
+            model.credit_scale = 32.0
+            lr_backoff = max(0.25, lr_backoff * 0.5)
+            if trainer is not None:
+                trainer.sync_weights_to_secondary(sync_credit=True)
+            print(f"  [AUTO-RECOVER st={st}] 25 consecutive FP16 skips -> restored EMA, lr_backoff={lr_backoff:.2f}, credit_scale=32.0")
+        elif consec_skips >= 100:
+            print(f"  [EARLY-STOP st={st}] 100 consecutive FP16 skips -> aborting cleanly instead of wasting GPU quota!")
+            break
+    else:
+        consec_skips = 0
 
     if st % 2500 == 0 or st in EVAL_MILESTONES:
         for gi in range(torch.cuda.device_count()):
