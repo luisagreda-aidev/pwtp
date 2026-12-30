@@ -52,6 +52,14 @@ metrics:
 
 *Inception-v3 calibration reference: Real-vs-Real CIFAR-10 FID-5K = `10.09`, Real IS = `9.80`. All three arms start from byte-identical AdaLN-Zero weights (`seed=42`) and evaluate 5,000 class-balanced samples (500/class) using identical noise seeds.*
 
+### Unedited Visual Samples (`12 min` Equal Wall-Clock, Identical Noise Seeds)
+
+| `0-BP PWTP-DiT v0.9.0` (`FID-5K = 43.76`, `0 loss.backward()`) | `Backprop AdamW (Fused+SDPA)` (`FID-5K = 56.73`) |
+|---|---|
+| ![0-BP PWTP-DiT CIFAR-10](cifar10_0bp_pwtp_grid.png) | ![Backprop AdamW CIFAR-10](cifar10_bp_adamw_grid.png) |
+
+![PWTP-DiT v0.9.0 Benchmark Summary](pwtp_v09_dit_summary.png)
+
 ### Key Takeaways (Honest Scientific Scope)
 - **Decisively beats `Backprop AdamW (Fused + PyTorch SDPA)`** across every metric simultaneously: **`-12.96` better FID-5K** (`43.76` vs `56.73`), **`+0.357` higher Inception Score** (`3.944` vs `3.587`), **`1.47×` higher `2× T4` throughput** (`448.7` vs `305.6 img/s`), and **`-377 MB` lower VRAM** (`4,613` vs `4,990 MB`).
 - **Versus `Backprop Muon-5NS (Batched + PyTorch SDPA)`:** `0-BP PWTP-DiT` is **`1.53×` faster**, uses **`-288 MB` less VRAM**, and ranks **#1 in Inception Score** (`3.944` vs `3.910`), while `Backprop Muon-5NS` achieves lower FID-5K (`33.86` vs `43.76`) by using exact `W^T` gradients on the `10.6M` AdaLN-Zero conditioning layers.

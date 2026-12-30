@@ -3,6 +3,7 @@
 <p align="center">
   <a href="https://doi.org/10.5281/zenodo.25641480"><img src="https://img.shields.io/badge/Concept%20DOI-10.5281%2Fzenodo.25641480-0D5C5C.svg" alt="Concept DOI"></a>
   <a href="https://doi.org/10.5281/zenodo.25706322"><img src="https://img.shields.io/badge/Preprint%20DOI-10.5281%2Fzenodo.25706322-1F4E79.svg" alt="Preprint DOI"></a>
+  <a href="https://huggingface.co/collections/luisagreda-aidev/pwtp-zero-backprop-model-zoo-6b349ae6f19900f10d7a675d"><img src="https://img.shields.io/badge/Hugging%20Face-3%20Zero--BP%20Models-FFD21E.svg" alt="Hugging Face Models"></a>
   <a href="https://github.com/luisagreda-aidev/pwtp/actions/workflows/ci.yml"><img src="https://github.com/luisagreda-aidev/pwtp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Autograd-0%20loss.backward()-2E7D32.svg" alt="Zero Backpropagation">
   <img src="https://img.shields.io/badge/Lean%204.36.0-196%20Proofs%20%7C%2029%2F29%20Neg%20Ctrl-4A148C.svg" alt="196 Lean 4 Proofs">
@@ -75,7 +76,11 @@ Beyond causal LLMs, PWTP now spans three additional real-world scientific domain
 | **`PWTP-Prot-35M`** (`v0.10.0`, `36.2M`) | ESM-2-Scale Bidirectional Protein LM (`ConvergeBio/uniref50`, 12L, `D=512`, padding-masked Triton attention) | **`13.344` MLM PPL (`22.02%`)** at **`60,560 res/s` (`2.03×` scaling, `39.9M` residues, `600 s`)** — **statistically beats `Backprop AdamW`** (`13.529`, `Δ=-0.185` PPL, `CI95 [-0.219, -0.153]`, `1.19×` faster). Frozen `512`-d transfer: **#1 unsupervised BLOSUM62 (`ρ=+0.202, p=0.0052`)**, PDB `Q3` `CB513 60.76%` / `TS115 63.77%`, `DeepLoc` Membrane `72.49%` (beats `Muon 72.22%`) | Single-seed `10 min` pretraining; `Backprop Muon-5NS` leads by `0.044` PPL (`13.300`) and `+1.4–1.9 pp` on PDB `Q3` (`CB513 62.25%`); `T=1024` saves `-18.8%` to `-25.8%` VRAM (`-2.36 GB` at `B=32`) at `~5.0×` Flash latency | `pwtp analyze-protein` |
 | **`PWTP-MedContinual`** (`v0.11.0`, `11.2M`) | Replay-Free Continual Medical Vision (`ResNet-18-GN`, stateless GroupNorm, **Subspace-Protected Polar Express `SP-PE`**, `0` stored patient images) | 5-Hospital `MedMNIST v2` (`64×64`, 39 classes, `31,384` test scans): **`549.8 img/s` (#1 fastest)**, `-29.2%` VRAM vs `AdamW`, **`48.12%`** final avg (`Blood 98.1%`, `Derma 78.3%` immediate #1) — **beats `Backprop + Online EWC` (`39.09%`, `+9.03 pp`), `AdamW` (`40.16%`), `Muon-5NS` (`38.21%`)**. Task-ID-Free `Split-PathMNIST` CIL: **`37.51%`** vs `AdamW 31.06%` & `EWC 30.59%` | `Backprop + LwF` (extra frozen teacher model in VRAM, `342 img/s`) leads at `53.22%` (5-Hospital) and `48.93%` (`Split-PathMNIST`); `v0.11.0` used `energy_thresh=0.92` (`0.92^20=18.9%` survival), motivating `0.985–0.99` in `v0.11.1` | `pwtp diagnose-med` |
 
-- **Archived Logs & Model Cards:** [`results/kaggle_v09_dit/`](results/kaggle_v09_dit/) · [`results/kaggle_v010_prot35m/`](results/kaggle_v010_prot35m/) · [`results/kaggle_v011_med_continual/`](results/kaggle_v011_med_continual/) *(large `.pt` weights excluded via `.gitignore` for Hugging Face distribution).*
+- **Downloadable Zero-Backprop Checkpoints on Hugging Face Hub** ([Official Model Zoo Collection](https://huggingface.co/collections/luisagreda-aidev/pwtp-zero-backprop-model-zoo-6b349ae6f19900f10d7a675d)):
+  - **Model #1 (`PWTP-DiT-S/2`, `32.4M` CIFAR-10):** https://huggingface.co/luisagreda-aidev/pwtp-dit-s2-cifar10-0bp
+  - **Model #2 (`PWTP-Prot-35M`, `36.2M` UniRef50):** https://huggingface.co/luisagreda-aidev/pwtp-prot-35m-uniref50-0bp
+  - **Model #3 (`PWTP-MedContinual`, `11.2M` 5-Hospital + Split-PathMNIST):** https://huggingface.co/luisagreda-aidev/pwtp-medcontinual-11m-0bp
+- **Archived Logs & Model Cards:** [`results/kaggle_v09_dit/`](results/kaggle_v09_dit/) · [`results/kaggle_v010_prot35m/`](results/kaggle_v010_prot35m/) · [`results/kaggle_v011_med_continual/`](results/kaggle_v011_med_continual/) *(large `.pt` weights hosted on Hugging Face Hub and excluded via `.gitignore`).*
 
 ---
 

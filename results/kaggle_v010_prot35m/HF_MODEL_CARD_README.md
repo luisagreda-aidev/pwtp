@@ -76,6 +76,14 @@ All three arms initialize from byte-identical weights (`seed=42`) and train on i
 - **Real Protein Structure & Localization:** Beats `Backprop AdamW` on `CB513` (`60.76%` vs `60.65%`) and `TS115` (`63.77%` vs `63.75%`), beats `Backprop Muon-5NS` on `DeepLoc` Membrane/Soluble (`72.49%` vs `72.22%`), while `Backprop Muon-5NS` retains a `+1.4–1.9 pp` lead on PDB Q3 secondary structure.
 - **Zero-Shot Human Ubiquitin (`1UBQ`, `76 aa`) Deep Mutational Scan:** `Pseudo-Perplexity = 15.99` (`Mean PLL = -2.7717`), capturing strict initiator `M1` conservation and intolerance of disruptive aromatic/cysteine substitutions across the fold.
 
+### Verified Visual Diagnostics (UniRef50, BLOSUM62 & Zero-Shot Human DMS)
+
+![PWTP-Prot-35M Benchmark Summary](pwtp_v010_prot35m_summary.png)
+
+| Unsupervised BLOSUM62 Chemistry (`ρ = +0.202, p = 0.0052`) | Zero-Shot Human Ubiquitin (`1UBQ`) DMS Landscape |
+|---|---|
+| ![BLOSUM62 0-BP Heatmap](blosum62_0bp_heatmap.png) | ![Ubiquitin 1UBQ 0-BP DMS](ubiquitin_1ubq_0bp_dms.png) |
+
 ## 3. Long-Protein `T = 1,024` Peak VRAM Stress Test (`1× NVIDIA T4 15.64 GB`)
 
 | Batch (`B`) | Residues/Step | `0-BP PWTP-Prot` (Flash-Credit `O(T)`) | `Backprop AdamW (Fused+SDPA)` | VRAM Delta |

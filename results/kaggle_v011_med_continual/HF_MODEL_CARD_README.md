@@ -72,6 +72,14 @@ All arms share the exact byte-identical `11.18M` ResNet-18-GN initialization (`s
 
 `0-BP PWTP-MedContinual + Woodbury` beats `Backprop AdamW` (`+6.45 pp`) and `Backprop + Online EWC` (`+6.92 pp`) — the only non-distillation method to avoid total `0.0% / 0.0%` collapse on Phases 1 & 2 — while `Backprop + LwF` leads by `+11.42 pp`.
 
+### Verified Continual Learning Diagnostics & Unseen Clinical Predictions
+
+![PWTP-MedContinual 5-Hospital & Split-PathMNIST Summary](pwtp_v011_med_continual_summary.png)
+
+![Q_cons Orthogonal Subspace Utilization Across 21 Conv2d Layers](pwtp_v011_subspace_rank_and_drift.png)
+
+![Unseen Clinical Test Predictions After All 5 Hospitals](pwtp_v011_med_sample_predictions.png)
+
 ## Quickstart Inference (CPU or GPU, `0` Backprop)
 
 ```bash
