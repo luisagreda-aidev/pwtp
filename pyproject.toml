@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pwtp"
-version = "0.11.0"
-description = "Polar-Woodbury Target Propagation (PWTP): Strictly zero-backpropagation deep learning framework spanning LLMs, Diffusion Transformers (PWTP-DiT), Protein Language Models (PWTP-Prot-35M), Replay-Free Continual Medical Vision (PWTP-MedContinual), Triton/Rust kernels, and 196 standalone Lean 4 proofs."
+version = "0.12.0"
+description = "Polar-Woodbury Target Propagation (PWTP): Strictly zero-backpropagation deep learning framework spanning native-BF16 124.2M FineWeb-Edu LLMs, 90-epoch Diffusion Transformers (PWTP-DiT, FID-10K=13.37), Protein Language Models (PWTP-Prot-35M), Replay-Free Continual Medical Vision (PWTP-MedContinual v0.11.1, 78.65% 5-Hosp / 68.13% CIL), Triton/Rust kernels, and 196 standalone Lean 4 proofs."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.11"

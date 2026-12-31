@@ -1,4 +1,4 @@
-"""PWTP — Polar-Woodbury Target Propagation Scientific Framework (v0.11.0).
+"""PWTP — Polar-Woodbury Target Propagation Scientific Framework (v0.12.0).
 
 Strictly zero-backpropagation deep learning across CPU and multi-GPU architectures:
   - 0 `loss.backward()` calls (`requires_grad=False`, `@torch.no_grad()` globally)

@@ -40,3 +40,5 @@ PWTP-*-Zenodo-Release.zip
 *.pt
 *.safetensors
 results/**/data/
+.cache/
+results/**/.cache/

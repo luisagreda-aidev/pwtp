@@ -1,18 +1,18 @@
-# Polar-Woodbury Target Propagation (**PWTP**, `v0.11.0`)
+# Polar-Woodbury Target Propagation (**PWTP**, `v0.12.0`)
 
 <p align="center">
   <a href="https://doi.org/10.5281/zenodo.25641480"><img src="https://img.shields.io/badge/Concept%20DOI-10.5281%2Fzenodo.25641480-0D5C5C.svg" alt="Concept DOI"></a>
   <a href="https://doi.org/10.5281/zenodo.25706322"><img src="https://img.shields.io/badge/Preprint%20DOI-10.5281%2Fzenodo.25706322-1F4E79.svg" alt="Preprint DOI"></a>
-  <a href="https://huggingface.co/collections/luisagreda-aidev/pwtp-zero-backprop-model-zoo-6b349ae6f19900f10d7a675d"><img src="https://img.shields.io/badge/Hugging%20Face-3%20Zero--BP%20Models-FFD21E.svg" alt="Hugging Face Models"></a>
+  <a href="https://huggingface.co/collections/luisagreda-aidev/pwtp-zero-backprop-model-zoo-6b349ae6f19900f10d7a675d"><img src="https://img.shields.io/badge/Hugging%20Face-4%20Zero--BP%20Models-FFD21E.svg" alt="Hugging Face Models"></a>
   <a href="https://github.com/luisagreda-aidev/pwtp/actions/workflows/ci.yml"><img src="https://github.com/luisagreda-aidev/pwtp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Autograd-0%20loss.backward()-2E7D32.svg" alt="Zero Backpropagation">
   <img src="https://img.shields.io/badge/Lean%204.36.0-196%20Proofs%20%7C%2029%2F29%20Neg%20Ctrl-4A148C.svg" alt="196 Lean 4 Proofs">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
 </p>
 
-**Polar-Woodbury Target Propagation (PWTP)** is a strictly zero-backpropagation deep learning framework and formally verified research suite. Every parameter tensor is allocated with `requires_grad=False`, every training step executes globally inside `@torch.no_grad()` (`loss.backward()` is never invoked; verified zero autograd even inside `torch.enable_grad()`), and every hidden and output layer enforces strict non-backprop credit separation ($\cos_{\max}(W, G) \le 0.9477 < 0.975$).
+**Polar-Woodbury Target Propagation (PWTP)** is a strictly zero-backpropagation deep learning framework and formally verified research suite. Every parameter tensor is allocated with `requires_grad=False`, every training step executes globally inside `@torch.no_grad()` (`loss.backward()` is never invoked; verified zero autograd even inside `torch.enable_grad()`), and every hidden and output layer enforces strict non-backprop credit separation ($\cos_{\max}(W, G) \le 0.9567 < 0.975$).
 
-Across **13 consumer-CPU suites**, **multi-GPU `2× NVIDIA Tesla T4` suites spanning `33.5M–123.55M` LLMs, `32.4M` Rectified Flow Diffusion Transformers (`PWTP-DiT`), `36.2M` Bidirectional Protein Language Models (`PWTP-Prot-35M`), and `11.2M` Replay-Free Continual Medical Vision (`PWTP-MedContinual`)**, **custom zero-autograd Triton GPU & Rust NHWC CPU kernels**, and **196 standalone Lean 4.36.0 theorems** (`0 Mathlib`, `0 sorryAx`, `0 native_decide`, `29/29` falsified negative controls rejected), **PWTP** demonstrates practical zero-backprop training across text, visual generation, structural biology, and privacy-preserving medical continual learning.
+Across **13 consumer-CPU suites**, **native `BF16` Blackwell `NVIDIA RTX 5080` (`sm_120`) validations** (including a **3-seed `124.2M` GPT-2 Small LLM on real `FineWeb-Edu` beating BOTH `Backprop Muon-5NS` and `Backprop AdamW`**, a **90-epoch `0-BP` `CIFAR-10` Diffusion Transformer achieving `FID-10K = 13.37`**, and **replay-free 5-hospital medical continual learning beating `Backprop + LwF` by `+26.57 pp` and `+19.06 pp` CIL**), **multi-GPU `2× NVIDIA Tesla T4` suites**, **custom zero-autograd Triton `FP16/BF16` GPU & Rust NHWC CPU kernels**, and **196 standalone Lean 4.36.0 theorems** (`0 Mathlib`, `0 sorryAx`, `0 native_decide`, `29/29` falsified negative controls rejected), **PWTP** demonstrates practical zero-backprop training across real-world text, visual generation, structural biology, and privacy-preserving medical continual learning.
 
 > **Bilingual Scientific Monograph (Zenodo v0.8.0 · DOI `10.5281/zenodo.25706322` · Concept DOI `10.5281/zenodo.25641480`):**
 > - **English PDF:** [`paper/pwtp_paper_en.pdf`](paper/pwtp_paper_en.pdf) · LaTeX: [`paper/pwtp_paper_en.tex`](paper/pwtp_paper_en.tex)
@@ -25,7 +25,48 @@ Across **13 consumer-CPU suites**, **multi-GPU `2× NVIDIA Tesla T4` suites span
 
 ---
 
-## Headline Verified GPU Results (`v0.8.0 Apex-GPU` · `2× NVIDIA Tesla T4`, `sm_75`)
+## Headline Blackwell `RTX 5080` Native `BF16` Breakthroughs (`v0.12.0` · `sm_120`, `7/7` Triton `BF16` Kernels)
+
+All three flagship validations below ran natively in `torch.bfloat16` on `1× NVIDIA GeForce RTX 5080` (`sm_120`, `PyTorch 2.8.0+cu128`, `Triton 3.4.0`) with **strictly `0 loss.backward()`**, **`0` skipped steps**, and downloadable `.pt` checkpoints on the [Hugging Face Zero-Backprop Model Zoo](https://huggingface.co/collections/luisagreda-aidev/pwtp-zero-backprop-model-zoo-6b349ae6f19900f10d7a675d). Reproducible scripts: [`scripts/runpod/`](scripts/runpod/).
+
+### A. `124.2M` GPT-2 Small LLM on Real `FineWeb-Edu` (`3` Seeds `[42, 77, 113]`, `300 s/arm`, `45M` Tokens)
+
+<p align="center">
+  <img src="results/rtx5080_run3_llm_124m_finewebedu/run3_llm_124m_finewebedu/run3_llm_124m_finewebedu_summary.png" width="96%" alt="PWTP-LLM 124.2M FineWeb-Edu 3-Seed RTX 5080 BF16 Victory">
+</p>
+
+| Rank | Model (`124.2M`, 12L `D=768`, `B=24, T=256`, `FineWeb-Edu`) | `300 s` Val PPL $\downarrow$ | Val Acc $\uparrow$ | `st=1500` PPL | Throughput | Peak VRAM | $\cos_{\max}$ |
+|---:|---|---:|---:|---:|---:|---:|---:|
+| 🥇 **#1** | **`0-BP PWTP-LLM v0.8.0` (`Triton Flash-Credit`, `0 loss.backward()`)** | **`127.05 ± 2.14`** | **`25.41%`** | `191.33` | **`58,416 tok/s`** | **`7,078 MB`** (`6,036 MB` cold) | **`<= 0.9567`** |
+| 🥈 #2 | `Backprop Muon-5NS (Batched+SDPA+BF16)` | `133.44 ± 0.97` | `25.36%` | **`171.47`** | `46,196 tok/s` | `9,118 MB` | — |
+| 🥉 #3 | `Backprop AdamW (Fused+SDPA+BF16)` | `182.85 ± 4.09` | `22.78%` | `257.21` | `55,708 tok/s` | `9,455 MB` | — |
+
+- **3/3 seeds won over BOTH Backprop baselines (`n_blocks = 384` paired bootstrap):** beats `Backprop Muon-5NS` by **`Δ = −6.41` PPL** (`95% CI [−8.02, −4.87]`, `UCB95 = −5.10 < 0`), **`+26.5%` faster**, **`−22.4%` avg / `−33.8%` cold VRAM**; beats `Backprop AdamW` by **`Δ = −55.79` PPL** (`95% CI [−59.34, −52.37]`) and **`−65.88` PPL** even at equal step count (`st=1500`). *(At equal steps, `Muon-5NS` leads by `19.86` PPL; `0-BP` overtakes decisively in equal wall-clock time.)*
+
+### B. `PWTP-MedContinual v0.11.1` (`11.18M`) — Replay-Free Continual Medical Vision Crushes ALL Backprop Baselines
+
+<p align="center">
+  <img src="results/rtx5080_run2_medcontinual_v0111/run2_medcontinual_v0111/run2_medcontinual_v0111_summary.png" width="96%" alt="PWTP-MedContinual v0.11.1 5-Hospital and Split-PathMNIST CIL Breakthrough">
+</p>
+
+- **5-Hospital `MedMNIST v2` (`64×64`, 39 classes, `31,384` unseen test scans, `0` stored patient images):**
+  - 🥇 **`0-BP PWTP v0.11.1` (`SP-PE 0.985 + 0-BP Functional Anchor KD`):** **`78.65%`** final avg | **`F = 7.91%`** (`5.5×` less forgetting!) | **`H1 = 78.56%`** (`4.4×` LwF!) | exact `H1→H5` `Q_cons_H1` drift = **`9.74e-05`** | within **`6.10 pp`** of the HIPAA-violating Joint Oracle (`84.75%`)!
+  - 🥈 **`0-BP Pure SP-PE 0.985` (0 Teacher ablation):** **`54.21%`** (`F = 40.77%`, `drift = 8.95e-05`) — **even teacher-free `0-BP` beats EVERY Backprop baseline!**
+  - 🥉 `Backprop AdamW + LwF`: `52.08%` (`F = 43.44%`, `H1 = 17.88%`) · `Online EWC`: `42.38%` · `AdamW`: `41.18%` · `Muon-5NS`: `32.83%` (**`0-BP PWTP v0.11.1` beats `Backprop + LwF` by `+26.57 pp`!**).
+- **Hard Task-ID-Free `Split-PathMNIST` CIL (`3×3 = 9` classes, `0` Replay, `0` Task ID):** 🥇 **`0-BP PWTP v0.11.1` (Woodbury Ridge Head) = `68.13%`** (`[75.99%, 36.71%, 89.52%]`) — **beats `Backprop + LwF` (`49.07%`) by `+19.06 pp`** and `EWC`/`AdamW` (`36.78%`) by **`+31.35 pp`** (Joint Oracle: `86.63%`).
+
+### C. `PWTP-DiT-S/2 v0.9.1` (`32.4M`) — 90-Epoch Zero-Backprop `CIFAR-10` Image Generation (`FID-10K = 13.37`)
+
+<p align="center">
+  <img src="results/rtx5080_run1_dit_90ep/run1_dit_cifar10/cifar10_0bp_flagship_10x10.png" width="76%" alt="PWTP-DiT-S/2 v0.9.1 90-Epoch 0-BP CIFAR-10 Generated Samples (FID-10K = 13.37)">
+</p>
+
+- **Monotonic 90-Epoch Scaling (`35,000` steps = `89.6` epochs, `0 loss.backward()`, `0` skips, `cos_max = 0.9441`):** `FID-5K` drops monotonically **`51.59 (12.9 ep) → 32.04 (38.4 ep) → 23.13 (64.0 ep) → 19.04 (89.6 ep)`** → **`18.03` (`Heun-50`, `CFG=2.0`)** → official **`FID-10K = 13.37`** (`IS-10K = 3.552 ± 0.783`, Real-vs-Real `FID-10K = 5.06`).
+- **Honest `600 s` Equal-Wall-Clock Note (`RTX 5080 BF16`):** `0-BP` is #1 fastest (**`1,078.1 img/s`**, `1.45×` vs Muon, `1.42×` vs AdamW), #1 lowest VRAM (**`8,082 MB`**), and #1 `IS` (`3.896`), while trailing in 10-min early `FID-5K` (`51.59` vs Muon `28.05` / AdamW `33.69`) due to 7-bit BF16 credit truncation + `EMA 0.999` warmup.
+
+---
+
+## Historical Verified `2× NVIDIA Tesla T4` GPU Results (`v0.8.0 Apex-GPU`, `sm_75`)
 
 All `v0.8.0` GPU runs share byte-identical initializations per seed on real `50,257` GPT-2 BPE `TinyStories`, benchmarked against **fair fast backpropagation baselines** (`Fused AdamW + PyTorch SDPA` and `Batched Muon-5NS + PyTorch SDPA`, both with matched Warmup-Cosine + Lookahead). Full archived logs: [`results/kaggle_v08_0/pwtp_v08_apex_kaggle_2xt4.json`](results/kaggle_v08_0/pwtp_v08_apex_kaggle_2xt4.json) · Self-contained notebook: [`notebooks/pwtp_v08_kaggle_2xt4.ipynb`](notebooks/pwtp_v08_kaggle_2xt4.ipynb).
 
@@ -66,21 +107,19 @@ All `v0.8.0` GPU runs share byte-identical initializations per seed on real `50,
 
 ---
 
-## PWTP Zero-Backprop Model Zoo (`v0.9.0 – v0.11.0`: Vision, Proteins & Continual Medical Imaging)
+## PWTP Zero-Backprop Model Zoo (`v0.9.1 – v0.12.0`: LLM, Vision, Proteins & Continual Medical Imaging)
 
-Beyond causal LLMs, PWTP now spans three additional real-world scientific domains on `2× NVIDIA T4` — every model strictly `0 loss.backward()`, `cos_max <= 0.945 < 0.975`, with standalone Lean 4 proofs, Hugging Face Model Cards (`results/kaggle_v0*/HF_MODEL_CARD_README.md`), and CLI inference commands:
+Every model in the **4-Model Zero-Backprop Zoo** executes strictly with `0 loss.backward()`, `requires_grad=False`, `cos_max <= 0.9567 < 0.975`, standalone Lean 4 proofs, downloadable `.pt` checkpoints on Hugging Face Hub, and CLI/Python inference:
 
-| Model (Version) | Domain & Architecture | `2× T4` Showdown (Equal Budget, Identical Init) | Honest Scientific Scope | CLI Command |
+| Model (Version) | Domain & Architecture | Verified Flagship Benchmark | Honest Scientific Scope | Hugging Face Repo |
 |---|---|---|---|---|
-| **`PWTP-DiT-S/2`** (`v0.9.0`, `32.4M`) | Class-Conditional Rectified Flow Image Generation (`CIFAR-10 32×32`, 2D Axial RoPE, Fused Triton AdaLN-Zero) | **`FID-5K = 43.76`, `IS = 3.944` (#1)** at **`448.7 img/s`** (`1.99×` scaling, `4,613 MB` GPU0, `720 s`) — **beats `Backprop AdamW (Fused+SDPA)`** (`FID 56.73`, `IS 3.587`, `305.6 img/s`, `4,990 MB`) on every metric (`-12.96 FID`, `1.47×` faster) | `Backprop Muon-5NS` achieves lower FID (`33.86`, `292.4 img/s`); `12 min` (`6.2` ep) samples are early-stage; `128×128 N=1024` Flash-Credit saves `-14.1%` to `-22.7%` VRAM (`~5.6×` slower on Turing `sm_75`) | `pwtp sample-dit` |
-| **`PWTP-Prot-35M`** (`v0.10.0`, `36.2M`) | ESM-2-Scale Bidirectional Protein LM (`ConvergeBio/uniref50`, 12L, `D=512`, padding-masked Triton attention) | **`13.344` MLM PPL (`22.02%`)** at **`60,560 res/s` (`2.03×` scaling, `39.9M` residues, `600 s`)** — **statistically beats `Backprop AdamW`** (`13.529`, `Δ=-0.185` PPL, `CI95 [-0.219, -0.153]`, `1.19×` faster). Frozen `512`-d transfer: **#1 unsupervised BLOSUM62 (`ρ=+0.202, p=0.0052`)**, PDB `Q3` `CB513 60.76%` / `TS115 63.77%`, `DeepLoc` Membrane `72.49%` (beats `Muon 72.22%`) | Single-seed `10 min` pretraining; `Backprop Muon-5NS` leads by `0.044` PPL (`13.300`) and `+1.4–1.9 pp` on PDB `Q3` (`CB513 62.25%`); `T=1024` saves `-18.8%` to `-25.8%` VRAM (`-2.36 GB` at `B=32`) at `~5.0×` Flash latency | `pwtp analyze-protein` |
-| **`PWTP-MedContinual`** (`v0.11.0`, `11.2M`) | Replay-Free Continual Medical Vision (`ResNet-18-GN`, stateless GroupNorm, **Subspace-Protected Polar Express `SP-PE`**, `0` stored patient images) | 5-Hospital `MedMNIST v2` (`64×64`, 39 classes, `31,384` test scans): **`549.8 img/s` (#1 fastest)**, `-29.2%` VRAM vs `AdamW`, **`48.12%`** final avg (`Blood 98.1%`, `Derma 78.3%` immediate #1) — **beats `Backprop + Online EWC` (`39.09%`, `+9.03 pp`), `AdamW` (`40.16%`), `Muon-5NS` (`38.21%`)**. Task-ID-Free `Split-PathMNIST` CIL: **`37.51%`** vs `AdamW 31.06%` & `EWC 30.59%` | `Backprop + LwF` (extra frozen teacher model in VRAM, `342 img/s`) leads at `53.22%` (5-Hospital) and `48.93%` (`Split-PathMNIST`); `v0.11.0` used `energy_thresh=0.92` (`0.92^20=18.9%` survival), motivating `0.985–0.99` in `v0.11.1` | `pwtp diagnose-med` |
+| **`PWTP-LLM-124M`** (`v0.12.0`, `124.2M`) | Causal GPT-2 Small LLM (`FineWeb-Edu`, 12L `D=768`, `7/7` Triton `BF16` + `Flash-Credit`) | **`127.05 ± 2.14` PPL** (`3` seeds, `300 s`), **`58,416 tok/s`** (#1), **`7,078 MB`** (#1) — **beats `Muon-5NS` (`133.44`, `Δ=-6.41`) AND `AdamW` (`182.85`, `Δ=-55.79`) 3/3 seeds!** | `Muon-5NS` leads per step (`st=1500`: `171.47` vs `191.33`); `0-BP` wins on equal wall-clock time via `+26.5%` throughput | [pwtp-llm-124m-finewebedu-0bp](https://huggingface.co/luisagreda-aidev/pwtp-llm-124m-finewebedu-0bp) |
+| **`PWTP-MedContinual`** (`v0.11.1`, `11.18M`) | Replay-Free Continual Medical Vision (`ResNet-18-GN`, `SP-PE 0.985 + 0-BP Functional Anchor KD`, `0` stored patient images) | **5-Hospital `MedMNIST v2`: `78.65%`** (`F=7.91%`, `H1=78.56%`, `Q_H1 drift=9.74e-5`) — **beats `Backprop + LwF` (`52.08%`) by `+26.57 pp`**! **`Split-PathMNIST` CIL (`0` Task ID): `68.13%`** (**`+19.06 pp`** over `LwF`) | Even teacher-free `Pure SP-PE` (`54.21%`) beats all Backprop baselines; `6.10 pp` below HIPAA-violating Joint Oracle (`84.75%`) | [pwtp-medcontinual-11m-0bp](https://huggingface.co/luisagreda-aidev/pwtp-medcontinual-11m-0bp) |
+| **`PWTP-DiT-S/2`** (`v0.9.1`, `32.4M`) | Class-Conditional Rectified Flow Image Generation (`CIFAR-10 32×32`, 2D Axial RoPE, Fused Triton AdaLN-Zero) | **90-epoch `0-BP` flagship: `FID-10K = 13.37`** (`FID-5K = 18.03`, `CFG=2.0`, `Heun-50`, `cos_max=0.9441`). `2× T4` `720 s`: **`FID-5K 43.76`** vs `AdamW 56.73` (`1.47×` faster) | On `RTX 5080 BF16` 10-min early sprint, `0-BP` is `1.45×` faster (`1,078 img/s`) & lower VRAM (`8,082 MB`) but trails early `FID-5K` (`51.59` vs `Muon 28.05` / `AdamW 33.69`) | [pwtp-dit-s2-cifar10-0bp](https://huggingface.co/luisagreda-aidev/pwtp-dit-s2-cifar10-0bp) |
+| **`PWTP-Prot-35M`** (`v0.10.0`, `36.2M`) | ESM-2-Scale Bidirectional Protein LM (`ConvergeBio/uniref50`, 12L `D=512`, padding-masked Triton attention) | **`13.344` MLM PPL (`22.02%`)** at **`60,560 res/s`** (`2.03×` 2-GPU scaling) — beats `AdamW` (`13.529`, `Δ=-0.185`). Frozen transfer: **#1 BLOSUM62 (`ρ=+0.202`)**, PDB `Q3` `CB513 60.76%`, `DeepLoc 72.49%` | Single-seed `10 min` pretraining; `Muon-5NS` leads by `0.044` PPL (`13.300`) and `+1.4–1.9 pp` on PDB `Q3`; `T=1024` Flash saves `-25.8%` VRAM | [pwtp-prot-35m-uniref50-0bp](https://huggingface.co/luisagreda-aidev/pwtp-prot-35m-uniref50-0bp) |
 
-- **Downloadable Zero-Backprop Checkpoints on Hugging Face Hub** ([Official Model Zoo Collection](https://huggingface.co/collections/luisagreda-aidev/pwtp-zero-backprop-model-zoo-6b349ae6f19900f10d7a675d)):
-  - **Model #1 (`PWTP-DiT-S/2`, `32.4M` CIFAR-10):** https://huggingface.co/luisagreda-aidev/pwtp-dit-s2-cifar10-0bp
-  - **Model #2 (`PWTP-Prot-35M`, `36.2M` UniRef50):** https://huggingface.co/luisagreda-aidev/pwtp-prot-35m-uniref50-0bp
-  - **Model #3 (`PWTP-MedContinual`, `11.2M` 5-Hospital + Split-PathMNIST):** https://huggingface.co/luisagreda-aidev/pwtp-medcontinual-11m-0bp
-- **Archived Logs & Model Cards:** [`results/kaggle_v09_dit/`](results/kaggle_v09_dit/) · [`results/kaggle_v010_prot35m/`](results/kaggle_v010_prot35m/) · [`results/kaggle_v011_med_continual/`](results/kaggle_v011_med_continual/) *(large `.pt` weights hosted on Hugging Face Hub and excluded via `.gitignore`).*
+- **Official Hugging Face Collection (All 4 Zero-Backprop Models):** https://huggingface.co/collections/luisagreda-aidev/pwtp-zero-backprop-model-zoo-6b349ae6f19900f10d7a675d
+- **Archived Logs, Figures & Model Cards:** [`results/rtx5080_run1_dit_90ep/`](results/rtx5080_run1_dit_90ep/) · [`results/rtx5080_run2_medcontinual_v0111/`](results/rtx5080_run2_medcontinual_v0111/) · [`results/rtx5080_run3_llm_124m_finewebedu/`](results/rtx5080_run3_llm_124m_finewebedu/) · [`results/kaggle_v09_dit/`](results/kaggle_v09_dit/) · [`results/kaggle_v010_prot35m/`](results/kaggle_v010_prot35m/) · [`results/kaggle_v011_med_continual/`](results/kaggle_v011_med_continual/) *(large `.pt` weights hosted on Hugging Face Hub and excluded via `.gitignore`).*
 
 ---
 

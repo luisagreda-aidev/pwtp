@@ -1,9 +1,9 @@
 {
-  "title": "Polar-Woodbury Target Propagation: Competitive Deep Training Without Backpropagation, Zero-Weight-Read Probes, and Replay-Free Continual Learning — 136 Lean 4 Proofs, Rust & Triton Kernels, and 33.5M–123.6M LLMs Beating Muon & AdamW on 2x NVIDIA T4 GPUs",
+  "title": "Polar-Woodbury Target Propagation: Competitive Deep Training Without Backpropagation — 196 Lean 4 Proofs, 124.2M FineWeb-Edu LLMs, 90-Epoch CIFAR-10 DiT, Protein LMs, and Replay-Free 5-Hospital Medical Vision",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "publication_date": "2026-12-28",
-  "version": "0.8.0",
+  "publication_date": "2026-12-31",
+  "version": "0.12.0",
   "creators": [
     {
       "name": "Agreda Gonzalez, Luis Eduardo",

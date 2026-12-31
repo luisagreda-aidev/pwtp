@@ -1,0 +1,245 @@
+{
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 5080",
+    "bf16": true
+  },
+  "corpus": "HuggingFaceFW/fineweb-edu (sample-10BT)",
+  "config": {
+    "params_m": 124.2,
+    "n_layers": 12,
+    "d_model": 768,
+    "n_heads": 12,
+    "d_ff": 2048,
+    "vocab_size": 50257,
+    "batch_size": 24,
+    "seq_len": 256
+  },
+  "preflight": {
+    "dtype": "torch.bfloat16",
+    "triton_flags": {
+      "ce": true,
+      "swiglu": true,
+      "softmax": true,
+      "rmsnorm": true,
+      "rope": true,
+      "adamw": true,
+      "flash_attn": true
+    },
+    "zero_autograd": true,
+    "cos_max": 0.9409749922244962
+  },
+  "profiler": {
+    "pwtp_triton_softmax": {
+      "ms_per_step": 108.77,
+      "tok_s": 56483.7,
+      "vram_mb": 6371.0
+    },
+    "pwtp_triton_flash": {
+      "ms_per_step": 105.05,
+      "tok_s": 58486.9,
+      "vram_mb": 6034.4
+    }
+  },
+  "seeds": [
+    42,
+    77,
+    113
+  ],
+  "sec_per_arm": 300.0,
+  "match_step": 1500,
+  "per_seed": {
+    "42": {
+      "pwtp": {
+        "steps": 2854,
+        "tokens_seen": 17534976,
+        "wall_s": 300.15,
+        "ms_per_step": 105.17,
+        "tok_s": 58419.9,
+        "vram_mb": 6036.5,
+        "match_ppl": 191.233,
+        "final_ppl": 128.946,
+        "final_acc": 25.28,
+        "cos_max": 0.9543,
+        "cos_lm": 0.9449,
+        "zero_autograd": true
+      },
+      "muon": {
+        "steps": 2256,
+        "tokens_seen": 13860864,
+        "wall_s": 300.05,
+        "ms_per_step": 133.0,
+        "tok_s": 46194.6,
+        "vram_mb": 9114.1,
+        "match_ppl": 172.702,
+        "final_ppl": 133.15,
+        "final_acc": 25.12
+      },
+      "adamw": {
+        "steps": 2720,
+        "tokens_seen": 16711680,
+        "wall_s": 300.1,
+        "ms_per_step": 110.33,
+        "tok_s": 55686.2,
+        "vram_mb": 9445.6,
+        "match_ppl": 259.258,
+        "final_ppl": 187.472,
+        "final_acc": 22.49
+      }
+    },
+    "77": {
+      "pwtp": {
+        "steps": 2853,
+        "tokens_seen": 17528832,
+        "wall_s": 300.16,
+        "ms_per_step": 105.21,
+        "tok_s": 58398.9,
+        "vram_mb": 7596.7,
+        "match_ppl": 190.844,
+        "final_ppl": 124.735,
+        "final_acc": 25.6,
+        "cos_max": 0.955,
+        "cos_lm": 0.9443,
+        "zero_autograd": true
+      },
+      "muon": {
+        "steps": 2256,
+        "tokens_seen": 13860864,
+        "wall_s": 300.13,
+        "ms_per_step": 133.04,
+        "tok_s": 46182.9,
+        "vram_mb": 9118.6,
+        "match_ppl": 170.971,
+        "final_ppl": 132.652,
+        "final_acc": 25.67
+      },
+      "adamw": {
+        "steps": 2719,
+        "tokens_seen": 16705536,
+        "wall_s": 300.09,
+        "ms_per_step": 110.37,
+        "tok_s": 55667.7,
+        "vram_mb": 9459.2,
+        "match_ppl": 256.687,
+        "final_ppl": 179.716,
+        "final_acc": 23.1
+      }
+    },
+    "113": {
+      "pwtp": {
+        "steps": 2855,
+        "tokens_seen": 17541120,
+        "wall_s": 300.21,
+        "ms_per_step": 105.15,
+        "tok_s": 58428.8,
+        "vram_mb": 7600.5,
+        "match_ppl": 191.897,
+        "final_ppl": 127.456,
+        "final_acc": 25.35,
+        "cos_max": 0.9567,
+        "cos_lm": 0.9448,
+        "zero_autograd": true
+      },
+      "muon": {
+        "steps": 2257,
+        "tokens_seen": 13867008,
+        "wall_s": 300.08,
+        "ms_per_step": 132.96,
+        "tok_s": 46210.5,
+        "vram_mb": 9122.3,
+        "match_ppl": 170.726,
+        "final_ppl": 134.524,
+        "final_acc": 25.28
+      },
+      "adamw": {
+        "steps": 2724,
+        "tokens_seen": 16736256,
+        "wall_s": 300.1,
+        "ms_per_step": 110.17,
+        "tok_s": 55769.6,
+        "vram_mb": 9458.7,
+        "match_ppl": 255.691,
+        "final_ppl": 181.366,
+        "final_acc": 22.74
+      }
+    }
+  },
+  "summary": {
+    "pwtp": {
+      "final_ppl_mean": 127.046,
+      "final_ppl_std": 2.135,
+      "final_acc_mean": 25.41,
+      "match_ppl_mean": 191.325,
+      "tok_s_mean": 58415.9,
+      "vram_mb_mean": 7077.9
+    },
+    "muon": {
+      "final_ppl_mean": 133.442,
+      "final_ppl_std": 0.97,
+      "final_acc_mean": 25.36,
+      "match_ppl_mean": 171.466,
+      "tok_s_mean": 46196.0,
+      "vram_mb_mean": 9118.3
+    },
+    "adamw": {
+      "final_ppl_mean": 182.851,
+      "final_ppl_std": 4.086,
+      "final_acc_mean": 22.78,
+      "match_ppl_mean": 257.212,
+      "tok_s_mean": 55707.8,
+      "vram_mb_mean": 9454.5
+    }
+  },
+  "paired_bootstrap": {
+    "pwtp_vs_muon_final": {
+      "n_blocks": 384,
+      "delta_ppl": -6.4057,
+      "delta_ppl_ci95": [
+        -8.0218,
+        -4.8677
+      ],
+      "delta_ppl_ucb95": -5.0993
+    },
+    "pwtp_vs_adamw_final": {
+      "n_blocks": 384,
+      "delta_ppl": -55.7872,
+      "delta_ppl_ci95": [
+        -59.3358,
+        -52.3708
+      ],
+      "delta_ppl_ucb95": -52.9404
+    },
+    "pwtp_vs_muon_match_tok": {
+      "n_blocks": 384,
+      "delta_ppl": 19.8599,
+      "delta_ppl_ci95": [
+        18.234,
+        21.6124
+      ],
+      "delta_ppl_ucb95": 21.3135
+    },
+    "pwtp_vs_adamw_match_tok": {
+      "n_blocks": 384,
+      "delta_ppl": -65.8838,
+      "delta_ppl_ci95": [
+        -69.7673,
+        -62.1478
+      ],
+      "delta_ppl_ucb95": -62.6973
+    }
+  },
+  "sample_generations": [
+    {
+      "prompt": "In modern physics, the conservation of energy states that",
+      "completion": "In modern physics, the conservation of energy states that may contribute to the reduction of renewable energy and the need to be put into the new energy system.<|endoftext|>A New Year in Science (BDA) is a unique resource for the development of energy for the development of climate change. In the United States, the United States and the United States, the United States may have"
+    },
+    {
+      "prompt": "Photosynthesis is the biological process by which plants convert",
+      "completion": "Photosynthesis is the biological process by which plants convert to other nutrients.\n- Small plants are a source of nutrients, as well as a source of nutrients.\n- Small plants are a major source of energy to produce, making it difficult to make sure that the plants are able to maintain well and effectively.\n- Small plants are often installed in the soil (like"
+    },
+    {
+      "prompt": "The history of mathematics begins with ancient civilizations",
+      "completion": "The history of mathematics begins with ancient civilizations. We can be found here to be the main point in our history.\nThe world\u2019s oldest and most famous, and most famous, are of a little more interesting and interesting. At the end of the world, it was the earliest-day tradition that we have grown and grown from a new generation of"
+    }
+  ],
+  "checkpoint": "pwtp_llm_124m_finewebedu_0bp.pt"
+}
