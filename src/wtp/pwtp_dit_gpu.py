@@ -184,7 +184,7 @@ if HAS_TRITON:
         m = tl.max(s, axis=0)
         ex = tl.where(valid, tl.exp(s - m), 0.0)
         p = ex / tl.sum(ex, axis=0)
-        tl.store(A_PTR + row * stride_row + cols, p.to(tl.float16), mask=valid)
+        tl.store(A_PTR + row * stride_row + cols, p.to(A_PTR.dtype.element_ty), mask=valid)
 
     @triton.jit
     def _triton_bidir_softmax_credit_kernel(
@@ -203,7 +203,7 @@ if HAS_TRITON:
         da = tl.load(DA_PTR + row * stride_row + cols, mask=mask, other=0.0).to(tl.float32)
         dot = tl.sum(a * da, axis=0)
         ds = a * (da - dot) * inv_sqrt_dh
-        tl.store(DS_PTR + row * stride_row + cols, ds.to(tl.float16), mask=mask)
+        tl.store(DS_PTR + row * stride_row + cols, ds.to(DS_PTR.dtype.element_ty), mask=mask)
 
     @triton.jit
     def _triton_bidir_flash_fwd_kernel(
@@ -239,12 +239,12 @@ if HAS_TRITON:
             p = tl.where(mask_n[None, :], tl.exp(qk - m_ij[:, None]), 0.0)
             alpha = tl.exp(m_i - m_ij)
             l_i = l_i * alpha + tl.sum(p, axis=1)
-            acc = acc * alpha[:, None] + tl.dot(p.to(tl.float16), v)
+            acc = acc * alpha[:, None] + tl.dot(p.to(V_PTR.dtype.element_ty), v)
             m_i = m_ij
 
         acc = acc / tl.maximum(l_i[:, None], 1.0e-20)
         lse = m_i + tl.log(tl.maximum(l_i, 1.0e-20))
-        tl.store(U_PTR + pid_bh * stride_bh + offs_m[:, None] * stride_t + offs_d[None, :], acc.to(tl.float16), mask=mask_m[:, None])
+        tl.store(U_PTR + pid_bh * stride_bh + offs_m[:, None] * stride_t + offs_d[None, :], acc.to(U_PTR.dtype.element_ty), mask=mask_m[:, None])
         tl.store(LSE_PTR + pid_bh * stride_lse_bh + offs_m, lse, mask=mask_m)
 
     @triton.jit
@@ -283,13 +283,13 @@ if HAS_TRITON:
             qk = tl.dot(q, tl.trans(k)) * inv_sqrt_dh
             valid = mask_m[:, None] & mask_n[None, :]
             p = tl.where(valid, tl.exp(qk - lse[:, None]), 0.0)
-            dv += tl.dot(tl.trans(p.to(tl.float16)), du)
+            dv += tl.dot(tl.trans(p.to(DU_PTR.dtype.element_ty)), du)
             dp = tl.dot(du, tl.trans(v))
-            ds = (p * (dp - delta[:, None]) * inv_sqrt_dh).to(tl.float16)
+            ds = (p * (dp - delta[:, None]) * inv_sqrt_dh).to(Q_PTR.dtype.element_ty)
             dk += tl.dot(tl.trans(ds), q)
 
-        tl.store(DK_PTR + pid_bh * stride_bh + offs_n[:, None] * stride_t + offs_d[None, :], dk.to(tl.float16), mask=mask_n[:, None])
-        tl.store(DV_PTR + pid_bh * stride_bh + offs_n[:, None] * stride_t + offs_d[None, :], dv.to(tl.float16), mask=mask_n[:, None])
+        tl.store(DK_PTR + pid_bh * stride_bh + offs_n[:, None] * stride_t + offs_d[None, :], dk.to(DK_PTR.dtype.element_ty), mask=mask_n[:, None])
+        tl.store(DV_PTR + pid_bh * stride_bh + offs_n[:, None] * stride_t + offs_d[None, :], dv.to(DV_PTR.dtype.element_ty), mask=mask_n[:, None])
 
     @triton.jit
     def _triton_bidir_flash_dq_kernel(
@@ -327,10 +327,10 @@ if HAS_TRITON:
             valid = mask_m[:, None] & mask_n[None, :]
             p = tl.where(valid, tl.exp(qk - lse[:, None]), 0.0)
             dp = tl.dot(du, tl.trans(v))
-            ds = (p * (dp - delta[:, None]) * inv_sqrt_dh).to(tl.float16)
+            ds = (p * (dp - delta[:, None]) * inv_sqrt_dh).to(K_PTR.dtype.element_ty)
             dq += tl.dot(ds, k)
 
-        tl.store(DQ_PTR + pid_bh * stride_bh + offs_m[:, None] * stride_t + offs_d[None, :], dq.to(tl.float16), mask=mask_m[:, None])
+        tl.store(DQ_PTR + pid_bh * stride_bh + offs_m[:, None] * stride_t + offs_d[None, :], dq.to(DQ_PTR.dtype.element_ty), mask=mask_m[:, None])
 
     @triton.jit
     def _triton_adaln_rmsnorm_fwd_kernel(
@@ -350,7 +350,7 @@ if HAS_TRITON:
         xh = x * inv_r
         out = xh * (1.0 + gam) + bet
         tl.store(IR_PTR + row, inv_r)
-        tl.store(OUT_PTR + row * stride_x + cols, out.to(tl.float16), mask=mask)
+        tl.store(OUT_PTR + row * stride_x + cols, out.to(OUT_PTR.dtype.element_ty), mask=mask)
 
     @triton.jit
     def _triton_adaln_rmsnorm_credit_kernel(
@@ -370,7 +370,7 @@ if HAS_TRITON:
         dxh = dm * (1.0 + gam)
         dot = tl.sum(dxh * xh, axis=0) / D
         dx = (dxh - xh * dot) * inv_r
-        tl.store(DX_PTR + row * stride_x + cols, dx.to(tl.float16), mask=mask)
+        tl.store(DX_PTR + row * stride_x + cols, dx.to(DX_PTR.dtype.element_ty), mask=mask)
         tl.store(DGAM_PART_PTR + row * D + cols, dm * xh, mask=mask)
 
 
@@ -386,7 +386,7 @@ def fused_adaln_rmsnorm_fwd(
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Parameterless RMSNorm + AdaLN modulation `y = RMSNorm(x) * (1 + gamma) + beta`."""
     B, N, D = x.shape
-    if use_triton and HAS_TRITON and x.is_cuda and x.dtype == torch.float16 and D <= 2048:
+    if use_triton and HAS_TRITON and x.is_cuda and x.dtype in (torch.float16, torch.bfloat16) and D <= 2048:
         xc = x.contiguous()
         out = torch.empty_like(xc)
         ir = torch.empty((B * N,), device=x.device, dtype=torch.float32)
@@ -415,7 +415,7 @@ def fused_adaln_rmsnorm_credit(
     """Exact local credit `(dX, d_gamma_fp32, d_beta_fp32)` through parameterless RMSNorm + AdaLN."""
     B, N, D = x.shape
     d_beta = dM.float().sum(dim=1)
-    if use_triton and HAS_TRITON and x.is_cuda and x.dtype == torch.float16 and D <= 2048:
+    if use_triton and HAS_TRITON and x.is_cuda and x.dtype in (torch.float16, torch.bfloat16) and D <= 2048:
         dmc = dM.contiguous()
         xc = x.contiguous()
         dx = torch.empty_like(xc)
@@ -450,7 +450,7 @@ def fused_bidir_attn_fwd(
 ) -> tuple[torch.Tensor, torch.Tensor | None, torch.Tensor | None]:
     """Bidirectional attention forward returning `(U_bhtd, LSE_or_None, A_or_None)`."""
     B, H, N, dh = Q_r.shape
-    if use_flash and HAS_TRITON and Q_r.is_cuda and Q_r.dtype == torch.float16 and dh in (32, 64, 128):
+    if use_flash and HAS_TRITON and Q_r.is_cuda and Q_r.dtype in (torch.float16, torch.bfloat16) and dh in (32, 64, 128):
         q, k, v = Q_r.contiguous(), K_r.contiguous(), V.contiguous()
         u = torch.empty_like(q)
         lse = torch.empty((B, H, N), device=q.device, dtype=torch.float32)
@@ -464,7 +464,7 @@ def fused_bidir_attn_fwd(
         )
         return u, lse, None
     scores = torch.matmul(Q_r, K_r.transpose(-2, -1))
-    if use_triton_softmax and HAS_TRITON and scores.is_cuda and scores.dtype == torch.float16 and N <= 1024:
+    if use_triton_softmax and HAS_TRITON and scores.is_cuda and scores.dtype in (torch.float16, torch.bfloat16) and N <= 1024:
         sc = scores.contiguous()
         A = torch.empty_like(sc)
         BLOCK_N = 1 << (N - 1).bit_length()
@@ -491,7 +491,7 @@ def fused_bidir_attn_credit(
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Exact 0-BP local credit `(dQ_r, dK_r, dV)` through Bidirectional Attention."""
     B, H, N, dh = Q_r.shape
-    if lse is not None and U_bhtd is not None and HAS_TRITON and Q_r.is_cuda and Q_r.dtype == torch.float16 and dh in (32, 64, 128):
+    if lse is not None and U_bhtd is not None and HAS_TRITON and Q_r.is_cuda and Q_r.dtype in (torch.float16, torch.bfloat16) and dh in (32, 64, 128):
         q, k, v, du = Q_r.contiguous(), K_r.contiguous(), V.contiguous(), dU.contiguous()
         delta = (du.float() * U_bhtd.float()).sum(dim=-1).contiguous()
         dq = torch.empty_like(q)
@@ -513,7 +513,7 @@ def fused_bidir_attn_credit(
     assert A is not None
     dV = torch.matmul(A.transpose(-2, -1), dU)
     dA = torch.matmul(dU, V.transpose(-2, -1))
-    if use_triton_softmax and HAS_TRITON and A.is_cuda and A.dtype == torch.float16 and N <= 1024:
+    if use_triton_softmax and HAS_TRITON and A.is_cuda and A.dtype in (torch.float16, torch.bfloat16) and N <= 1024:
         ac, dac = A.contiguous(), dA.contiguous()
         dS = torch.empty_like(ac)
         BLOCK_N = 1 << (N - 1).bit_length()
@@ -675,6 +675,7 @@ class PWTPDiT:
         seed: int = 42,
         device: torch.device | str = "cpu",
         use_fp16: bool = False,
+        use_bf16: bool = False,
         use_triton: bool = True,
         use_flash_attn: bool = False,
         lr: float = 0.012,
@@ -697,9 +698,11 @@ class PWTPDiT:
     ) -> None:
         self.cfg = cfg
         self.device = torch.device(device)
-        self.use_fp16 = bool(use_fp16 and self.device.type == "cuda")
-        self.compute_dtype = torch.float16 if self.use_fp16 else torch.float32
-        self.use_triton = bool(use_triton and HAS_TRITON and self.use_fp16)
+        self.use_bf16 = bool(use_bf16 and self.device.type == "cuda" and torch.cuda.is_bf16_supported())
+        self.use_fp16 = bool((use_fp16 and not self.use_bf16) and self.device.type == "cuda")
+        self.use_amp = self.use_fp16 or self.use_bf16
+        self.compute_dtype = torch.bfloat16 if self.use_bf16 else (torch.float16 if self.use_fp16 else torch.float32)
+        self.use_triton = bool(use_triton and HAS_TRITON and self.use_amp)
         self.triton_swiglu = self.use_triton
         self.triton_softmax = self.use_triton
         self.triton_adaln = self.use_triton
@@ -735,7 +738,7 @@ class PWTPDiT:
             return t.detach().clone().to(device=self.device, dtype=torch.float32).contiguous().requires_grad_(False)
 
         def _h(p: torch.Tensor) -> torch.Tensor:
-            return p.to(dtype=self.compute_dtype).contiguous() if self.use_fp16 else p
+            return p.to(dtype=self.compute_dtype).contiguous() if self.use_amp else p
 
         # Patch embed, time MLP, class embed, AdaLN heads, output head (all requires_grad=False!)
         self.W_in = _p(init["W_in"]); self.W_in_h = _h(self.W_in)
@@ -812,10 +815,10 @@ class PWTPDiT:
         self._gW_o_h = torch.empty_like(self.grp_o.W_h)
         self._gW_gu_h = torch.empty_like(self.grp_gu.W_h)
         self._gW_d_h = torch.empty_like(self.grp_d.W_h)
-        self._gW_qkv_f = torch.empty_like(self.grp_qkv.W) if self.use_fp16 else self._gW_qkv_h
-        self._gW_o_f = torch.empty_like(self.grp_o.W) if self.use_fp16 else self._gW_o_h
-        self._gW_gu_f = torch.empty_like(self.grp_gu.W) if self.use_fp16 else self._gW_gu_h
-        self._gW_d_f = torch.empty_like(self.grp_d.W) if self.use_fp16 else self._gW_d_h
+        self._gW_qkv_f = torch.empty_like(self.grp_qkv.W) if self.use_amp else self._gW_qkv_h
+        self._gW_o_f = torch.empty_like(self.grp_o.W) if self.use_amp else self._gW_o_h
+        self._gW_gu_f = torch.empty_like(self.grp_gu.W) if self.use_amp else self._gW_gu_h
+        self._gW_d_f = torch.empty_like(self.grp_d.W) if self.use_amp else self._gW_d_h
         self._gW_ada_f = torch.empty_like(self.W_ada)
         self._gb_ada_f = torch.empty_like(self.b_ada)
         self._dQKV_buf: torch.Tensor | None = None
@@ -887,7 +890,7 @@ class PWTPDiT:
         self.grp_o.W.copy_(snap["grp_o"])
         self.grp_gu.W.copy_(snap["grp_gu"])
         self.grp_d.W.copy_(snap["grp_d"])
-        if self.use_fp16:
+        if self.use_amp:
             self.W_in_h.copy_(self.W_in); self.b_in_h.copy_(self.b_in)
             self.W_out_h.copy_(self.W_out); self.b_out_h.copy_(self.b_out)
             for grp in self._all_groups():
@@ -921,7 +924,7 @@ class PWTPDiT:
             init_bisect=(init_bisect or self._ll_out is None), seed_salt=202,
         )
         self.G_out.copy_(G_out_new)
-        if self.use_fp16:
+        if self.use_amp:
             self.G_out_h.copy_(self.G_out)
         G_fin_new, self._ll_fin_ada = _adaptive_gn_matrix(
             self.W_fin_ada, self._ll_fin_ada, g_aux, self.cos_target, self.cos_cap,
@@ -1221,11 +1224,16 @@ class PWTPDiT:
         gW_t1 = torch.matmul(dt_pre.T, cache["t_sin"]) * inv_cs
         gb_t1 = dt_pre.sum(dim=0) * inv_cs
 
-        if self.use_fp16:
-            self._gW_qkv_f.copy_(self._gW_qkv_h).mul_(inv_cs)
-            self._gW_o_f.copy_(self._gW_o_h).mul_(inv_cs)
-            self._gW_gu_f.copy_(self._gW_gu_h).mul_(inv_cs)
-            self._gW_d_f.copy_(self._gW_d_h).mul_(inv_cs)
+        if self.use_amp:
+            self._gW_qkv_f.copy_(self._gW_qkv_h)
+            self._gW_o_f.copy_(self._gW_o_h)
+            self._gW_gu_f.copy_(self._gW_gu_h)
+            self._gW_d_f.copy_(self._gW_d_h)
+            if inv_cs != 1.0:
+                self._gW_qkv_f.mul_(inv_cs)
+                self._gW_o_f.mul_(inv_cs)
+                self._gW_gu_f.mul_(inv_cs)
+                self._gW_d_f.mul_(inv_cs)
 
         return loss_t, {
             "gW_in": gW_in, "gb_in": gb_in,
@@ -1293,8 +1301,8 @@ class PWTPDiT:
         upd_sk = sk is not None
 
         # Conditioning, patch, and AdaLN updates via Fused Triton AdamW
-        self.opt_W_in.step_fused(self.W_in, updates["gW_in"], lr_c, param_h=(self.W_in_h if self.use_fp16 else None), use_triton=self.triton_adamw, weight_decay=self.weight_decay)
-        self.opt_b_in.step_fused(self.b_in, updates["gb_in"], lr_c, param_h=(self.b_in_h if self.use_fp16 else None), use_triton=self.triton_adamw, weight_decay=0.0)
+        self.opt_W_in.step_fused(self.W_in, updates["gW_in"], lr_c, param_h=(self.W_in_h if self.use_amp else None), use_triton=self.triton_adamw, weight_decay=self.weight_decay)
+        self.opt_b_in.step_fused(self.b_in, updates["gb_in"], lr_c, param_h=(self.b_in_h if self.use_amp else None), use_triton=self.triton_adamw, weight_decay=0.0)
         self.opt_W_t1.step_fused(self.W_t1, updates["gW_t1"], lr_c, use_triton=self.triton_adamw, weight_decay=self.weight_decay)
         self.opt_b_t1.step_fused(self.b_t1, updates["gb_t1"], lr_c, use_triton=self.triton_adamw, weight_decay=0.0)
         self.opt_W_t2.step_fused(self.W_t2, updates["gW_t2"], lr_c, use_triton=self.triton_adamw, weight_decay=self.weight_decay)
@@ -1305,8 +1313,8 @@ class PWTPDiT:
         self.opt_b_ada.step_fused(self.b_ada, updates["gb_ada"], lr_c, use_triton=self.triton_adamw, weight_decay=0.0)
         self.opt_W_fin_ada.step_fused(self.W_fin_ada, updates["gW_fin_ada"], lr_c, use_triton=self.triton_adamw, weight_decay=self.weight_decay)
         self.opt_b_fin_ada.step_fused(self.b_fin_ada, updates["gb_fin_ada"], lr_c, use_triton=self.triton_adamw, weight_decay=0.0)
-        self.opt_W_out.step_fused(self.W_out, updates["gW_out"], lr_c, param_h=(self.W_out_h if self.use_fp16 else None), use_triton=self.triton_adamw, weight_decay=self.weight_decay)
-        self.opt_b_out.step_fused(self.b_out, updates["gb_out"], lr_c, param_h=(self.b_out_h if self.use_fp16 else None), use_triton=self.triton_adamw, weight_decay=0.0)
+        self.opt_W_out.step_fused(self.W_out, updates["gW_out"], lr_c, param_h=(self.W_out_h if self.use_amp else None), use_triton=self.triton_adamw, weight_decay=self.weight_decay)
+        self.opt_b_out.step_fused(self.b_out, updates["gb_out"], lr_c, param_h=(self.b_out_h if self.use_amp else None), use_triton=self.triton_adamw, weight_decay=0.0)
 
         # 3D-stacked Woodbury + Minimax Polar Express (pe_4ns) on hidden Transformer blocks
         self.grp_qkv.step_batched(updates["gW_qkv"], lr_eff, self.momentum, self.weight_decay, self.polar_mode,
@@ -1448,11 +1456,11 @@ class PWTPDiT:
     @classmethod
     @torch.no_grad()
     def load_checkpoint(
-        cls, path: str | Path, device: torch.device | str = "cpu", use_fp16: bool = False, use_triton: bool = True
+        cls, path: str | Path, device: torch.device | str = "cpu", use_fp16: bool = False, use_bf16: bool = False, use_triton: bool = True
     ) -> tuple["PWTPDiT", dict[str, Any]]:
         payload = torch.load(str(path), map_location="cpu", weights_only=False)
         cfg = DiTConfig(**payload["config"])
-        model = cls(cfg, device=device, use_fp16=use_fp16, use_triton=use_triton)
+        model = cls(cfg, device=device, use_fp16=use_fp16, use_bf16=use_bf16, use_triton=use_triton)
         w = {k: v.to(model.device) for k, v in payload["weights"].items()}
         model._load_weight_dict_to_active(w)
         if payload.get("ema") is not None:
@@ -1477,6 +1485,7 @@ class DataParallelPWTPDiT2GPU:
             primary.cfg,
             device=self.dev1,
             use_fp16=primary.use_fp16,
+            use_bf16=primary.use_bf16,
             use_triton=primary.use_triton,
             use_flash_attn=primary.triton_flash_attn,
             lr=primary.lr,
@@ -1604,8 +1613,10 @@ class _TorchDiTBlock(nn.Module):
         gam1, bet1, alp1, gam2, bet2, alp2 = self.ada(c_act).chunk(6, dim=-1)
         m1 = self._rms(x) * (1.0 + gam1.unsqueeze(1)) + bet1.unsqueeze(1)
         qkv = self.qkv(m1)
-        Q = apply_rope(qkv[:, :, :D].view(B, N, H, dh).transpose(1, 2), cos, sin)
-        K = apply_rope(qkv[:, :, D : 2 * D].view(B, N, H, dh).transpose(1, 2), cos, sin)
+        cos_c = cos.to(dtype=qkv.dtype)
+        sin_c = sin.to(dtype=qkv.dtype)
+        Q = apply_rope(qkv[:, :, :D].view(B, N, H, dh).transpose(1, 2), cos_c, sin_c).to(dtype=qkv.dtype)
+        K = apply_rope(qkv[:, :, D : 2 * D].view(B, N, H, dh).transpose(1, 2), cos_c, sin_c).to(dtype=qkv.dtype)
         V = qkv[:, :, 2 * D :].view(B, N, H, dh).transpose(1, 2)
         U = F.scaled_dot_product_attention(Q, K, V, is_causal=False)
         U = U.transpose(1, 2).contiguous().view(B, N, D)

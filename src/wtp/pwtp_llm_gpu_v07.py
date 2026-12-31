@@ -116,7 +116,7 @@ if HAS_TRITON:
             z = tl.load(row_ptr + cols, mask=mask, other=-1.0e20).to(tl.float32)
             p = tl.exp(z - m_i) * inv_l
             p = tl.where(cols.to(tl.int64) == tgt, p - 1.0, p) * scale_factor
-            tl.store(out_ptr + cols, p.to(tl.float16), mask=mask)
+            tl.store(out_ptr + cols, p.to(DLOG_OUT_PTR.dtype.element_ty), mask=mask)
 
     @triton.jit
     def _triton_swiglu_fwd_kernel(
@@ -135,7 +135,7 @@ if HAS_TRITON:
         u = tl.load(GU_PTR + row * stride_gu + D_FF + cols, mask=mask, other=0.0).to(tl.float32)
         sig = 1.0 / (1.0 + tl.exp(-z))
         h = (z * sig) * u
-        tl.store(H_PTR + row * stride_h + cols, h.to(tl.float16), mask=mask)
+        tl.store(H_PTR + row * stride_h + cols, h.to(H_PTR.dtype.element_ty), mask=mask)
 
     @triton.jit
     def _triton_swiglu_credit_kernel(
@@ -159,8 +159,8 @@ if HAS_TRITON:
         silu_p = sig * (1.0 + z * (1.0 - sig))
         dz = dh * u * silu_p
         du = dh * silu_z
-        tl.store(DGU_PTR + row * stride_gu + cols, dz.to(tl.float16), mask=mask)
-        tl.store(DGU_PTR + row * stride_gu + D_FF + cols, du.to(tl.float16), mask=mask)
+        tl.store(DGU_PTR + row * stride_gu + cols, dz.to(DGU_PTR.dtype.element_ty), mask=mask)
+        tl.store(DGU_PTR + row * stride_gu + D_FF + cols, du.to(DGU_PTR.dtype.element_ty), mask=mask)
 
     @triton.jit
     def _triton_causal_softmax_fwd_kernel(
@@ -180,7 +180,7 @@ if HAS_TRITON:
         m = tl.max(s, axis=0)
         ex = tl.where(valid, tl.exp(s - m), 0.0)
         p = ex / tl.sum(ex, axis=0)
-        tl.store(A_PTR + row_global * stride_row + cols, p.to(tl.float16), mask=cols < T)
+        tl.store(A_PTR + row_global * stride_row + cols, p.to(A_PTR.dtype.element_ty), mask=cols < T)
 
     @triton.jit
     def _triton_causal_softmax_credit_kernel(
@@ -199,7 +199,7 @@ if HAS_TRITON:
         da = tl.load(DA_PTR + row_global * stride_row + cols, mask=mask, other=0.0).to(tl.float32)
         dot = tl.sum(a * da, axis=0)
         ds = a * (da - dot) * inv_sqrt_dh
-        tl.store(DS_PTR + row_global * stride_row + cols, ds.to(tl.float16), mask=mask)
+        tl.store(DS_PTR + row_global * stride_row + cols, ds.to(DS_PTR.dtype.element_ty), mask=mask)
 
     @triton.jit
     def _triton_rmsnorm_fwd_kernel(
@@ -221,7 +221,7 @@ if HAS_TRITON:
         inv_r = tl.rsqrt(ms + eps)
         y = (x * inv_r) * g
         tl.store(IR_PTR + row, inv_r)
-        tl.store(Y_PTR + row * stride_x + cols, y.to(tl.float16), mask=mask)
+        tl.store(Y_PTR + row * stride_x + cols, y.to(Y_PTR.dtype.element_ty), mask=mask)
 
     @triton.jit
     def _triton_rmsnorm_credit_kernel(
@@ -246,7 +246,7 @@ if HAS_TRITON:
         dt = dy * g
         dot = tl.sum(dt * xh, axis=0) / D
         dx = (dt - xh * dot) * inv_r
-        tl.store(DX_PTR + row * stride_x + cols, dx.to(tl.float16), mask=mask)
+        tl.store(DX_PTR + row * stride_x + cols, dx.to(DX_PTR.dtype.element_ty), mask=mask)
         tl.store(GG_PART_PTR + row * D + cols, dy * xh, mask=mask)
 
     @triton.jit
@@ -280,8 +280,8 @@ if HAS_TRITON:
         s = tl.load(SIN_PTR + cs_base, mask=mask, other=0.0).to(tl.float32)
         y1 = x1 * c - SIGN * x2 * s
         y2 = x2 * c + SIGN * x1 * s
-        tl.store(o_base + cols, y1.to(tl.float16), mask=mask)
-        tl.store(o_base + HALF + cols, y2.to(tl.float16), mask=mask)
+        tl.store(o_base + cols, y1.to(OUT_PTR.dtype.element_ty), mask=mask)
+        tl.store(o_base + HALF + cols, y2.to(OUT_PTR.dtype.element_ty), mask=mask)
 
 
 # --- Clean Triton-or-PyTorch Wrappers (100% @torch.no_grad()) ---
@@ -295,7 +295,7 @@ def fused_chunk_ce_credit(
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Return `(loss_sum_gpu_scalar_fp32, dLog_c_in_logits_dtype)` with zero host sync."""
     C, V = logits_c.shape
-    if use_triton and HAS_TRITON and logits_c.is_cuda and logits_c.dtype == torch.float16:
+    if use_triton and HAS_TRITON and logits_c.is_cuda and logits_c.dtype in (torch.float16, torch.bfloat16):
         logits_contig = logits_c.contiguous()
         dlog_out = torch.empty_like(logits_contig)
         losses = torch.empty((C,), device=logits_c.device, dtype=torch.float32)
@@ -316,10 +316,10 @@ def fused_chunk_ce_credit(
 def fused_swiglu_fwd(gu: torch.Tensor, use_triton: bool) -> torch.Tensor:
     """Compute `h = silu(gu[..., :D_ff]) * gu[..., D_ff:]`."""
     D_ff = gu.shape[-1] // 2
-    if use_triton and HAS_TRITON and gu.is_cuda and gu.dtype == torch.float16:
+    if use_triton and HAS_TRITON and gu.is_cuda and gu.dtype in (torch.float16, torch.bfloat16):
         gu2 = gu.contiguous().view(-1, 2 * D_ff)
         BT = gu2.shape[0]
-        h2 = torch.empty((BT, D_ff), device=gu.device, dtype=torch.float16)
+        h2 = torch.empty((BT, D_ff), device=gu.device, dtype=gu.dtype)
         BLOCK = 256
         grid = (BT, (D_ff + BLOCK - 1) // BLOCK)
         _triton_swiglu_fwd_kernel[grid](gu2, h2, gu2.stride(0), h2.stride(0), D_FF=D_ff, BLOCK=BLOCK)
@@ -334,7 +334,7 @@ def fused_swiglu_credit(dH_ff: torch.Tensor, gu: torch.Tensor, use_triton: bool)
     """Single-pass SwiGLU credit directly producing contiguous `dGU` of shape `(BT, 2*D_ff)`."""
     D_ff = dH_ff.shape[-1]
     BT = dH_ff.numel() // D_ff
-    if use_triton and HAS_TRITON and gu.is_cuda and gu.dtype == torch.float16:
+    if use_triton and HAS_TRITON and gu.is_cuda and gu.dtype in (torch.float16, torch.bfloat16):
         dh2 = dH_ff.contiguous().view(BT, D_ff)
         gu2 = gu.contiguous().view(BT, 2 * D_ff)
         dgu2 = torch.empty_like(gu2)
@@ -356,7 +356,7 @@ def fused_causal_softmax_fwd(
     scores: torch.Tensor, mask: torch.Tensor, inv_sqrt_dh: float, use_triton: bool
 ) -> torch.Tensor:
     B, H, T, _ = scores.shape
-    if use_triton and HAS_TRITON and scores.is_cuda and scores.dtype == torch.float16 and T <= 512:
+    if use_triton and HAS_TRITON and scores.is_cuda and scores.dtype in (torch.float16, torch.bfloat16) and T <= 512:
         s2 = scores.contiguous().view(B * H * T, T)
         a2 = torch.empty_like(s2)
         block_t = max(16, 1 << (T - 1).bit_length())
@@ -372,7 +372,7 @@ def fused_causal_softmax_credit(
     A: torch.Tensor, dA: torch.Tensor, inv_sqrt_dh: float, use_triton: bool
 ) -> torch.Tensor:
     B, H, T, _ = A.shape
-    if use_triton and HAS_TRITON and A.is_cuda and A.dtype == torch.float16 and T <= 512:
+    if use_triton and HAS_TRITON and A.is_cuda and A.dtype in (torch.float16, torch.bfloat16) and T <= 512:
         a2 = A.contiguous().view(B * H * T, T)
         da2 = dA.contiguous().view(B * H * T, T)
         ds2 = torch.empty_like(a2)
@@ -393,7 +393,7 @@ def fused_rmsnorm_fwd(
     """Return `(y, inv_rms_fp32)` WITHOUT caching `x_hat` (recomputed in registers during credit)."""
     D = x.shape[-1]
     BT = x.numel() // D
-    if use_triton and HAS_TRITON and x.is_cuda and x.dtype == torch.float16 and D <= 2048:
+    if use_triton and HAS_TRITON and x.is_cuda and x.dtype in (torch.float16, torch.bfloat16) and D <= 2048:
         x2 = x.contiguous().view(BT, D)
         y2 = torch.empty_like(x2)
         ir = torch.empty((BT,), device=x.device, dtype=torch.float32)
@@ -420,7 +420,7 @@ def fused_rmsnorm_credit(
     """Exact local RMSNorm credit `(dX, g_gamma_fp32)` with zero autograd."""
     D = x.shape[-1]
     BT = x.numel() // D
-    if use_triton and HAS_TRITON and x.is_cuda and x.dtype == torch.float16 and D <= 2048:
+    if use_triton and HAS_TRITON and x.is_cuda and x.dtype in (torch.float16, torch.bfloat16) and D <= 2048:
         dy2 = dY.contiguous().view(BT, D)
         x2 = x.contiguous().view(BT, D)
         ir1 = inv_rms.contiguous().view(BT)
@@ -443,10 +443,10 @@ def fused_rmsnorm_credit(
 @torch.no_grad()
 def fused_rope_fwd(x: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor, use_triton: bool) -> torch.Tensor:
     """Single-pass RoPE forward accepting strided `(B, H, T, dh)` and writing contiguous `(B, H, T, dh)`."""
-    if use_triton and HAS_TRITON and x.is_cuda and x.dtype == torch.float16 and x.stride(-1) == 1:
+    if use_triton and HAS_TRITON and x.is_cuda and x.dtype in (torch.float16, torch.bfloat16) and x.stride(-1) == 1:
         B, H, T, dh = x.shape
         half = dh // 2
-        out = torch.empty((B, H, T, dh), device=x.device, dtype=torch.float16)
+        out = torch.empty((B, H, T, dh), device=x.device, dtype=x.dtype)
         block_h = max(16, 1 << (half - 1).bit_length())
         _triton_rope_kernel[(B * H * T,)](
             x, cos, sin, out,
@@ -463,7 +463,7 @@ def fused_rope_inv_into_btd(
     dx: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor, out_bthd: torch.Tensor, use_triton: bool
 ) -> None:
     """Single-pass RoPE inverse `R(-theta)` writing DIRECTLY into `(B, T, H, dh)` slice (0 transpose/cat!)."""
-    if use_triton and HAS_TRITON and dx.is_cuda and dx.dtype == torch.float16 and dx.stride(-1) == 1 and out_bthd.stride(-1) == 1:
+    if use_triton and HAS_TRITON and dx.is_cuda and dx.dtype in (torch.float16, torch.bfloat16) and dx.stride(-1) == 1 and out_bthd.stride(-1) == 1:
         B, H, T, dh = dx.shape
         half = dh // 2
         block_h = max(16, 1 << (half - 1).bit_length())

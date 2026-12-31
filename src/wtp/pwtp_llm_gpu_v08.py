@@ -160,7 +160,7 @@ if HAS_TRITON:
         tl.store(M_PTR + offs, m, mask=mask)
         tl.store(V_PTR + offs, v, mask=mask)
         if WRITE_FP16:
-            tl.store(PH_PTR + offs, p.to(tl.float16), mask=mask)
+            tl.store(PH_PTR + offs, p.to(PH_PTR.dtype.element_ty), mask=mask)
 
     @triton.jit
     def _triton_flash_attn_fwd_kernel(
@@ -208,11 +208,11 @@ if HAS_TRITON:
             p = tl.where(valid, tl.exp(qk - m_ij[:, None]), 0.0)
             alpha = tl.exp(m_i - m_ij)
             l_i = l_i * alpha + tl.sum(p, axis=1)
-            acc = acc * alpha[:, None] + tl.dot(p.to(tl.float16), v)
+            acc = acc * alpha[:, None] + tl.dot(p.to(V_PTR.dtype.element_ty), v)
             m_i = m_ij
 
         inv_l = 1.0 / tl.maximum(l_i, 1.0e-12)
-        u_out = (acc * inv_l[:, None]).to(tl.float16)
+        u_out = (acc * inv_l[:, None]).to(U_PTR.dtype.element_ty)
         lse = m_i + tl.log(tl.maximum(l_i, 1.0e-12))
         tl.store(u_bh + offs_m[:, None] * stride_t + offs_d[None, :], u_out, mask=mask_m[:, None])
         tl.store(LSE_PTR + pid_bh * stride_lse_bh + offs_m, lse, mask=mask_m)
@@ -266,13 +266,13 @@ if HAS_TRITON:
             qk = tl.dot(q, tl.trans(k)) * inv_sqrt_dh
             valid = (offs_m[:, None] >= offs_n[None, :]) & mask_m[:, None] & mask_n[None, :]
             p = tl.where(valid, tl.exp(qk - lse[:, None]), 0.0)
-            dv += tl.dot(tl.trans(p.to(tl.float16)), du)
+            dv += tl.dot(tl.trans(p.to(DU_PTR.dtype.element_ty)), du)
             dp = tl.dot(du, tl.trans(v))
-            ds = (p * (dp - delta[:, None]) * inv_sqrt_dh).to(tl.float16)
+            ds = (p * (dp - delta[:, None]) * inv_sqrt_dh).to(Q_PTR.dtype.element_ty)
             dk += tl.dot(tl.trans(ds), q)
 
-        tl.store(DK_PTR + pid_bh * stride_bh + offs_n[:, None] * stride_t + offs_d[None, :], dk.to(tl.float16), mask=mask_n[:, None])
-        tl.store(DV_PTR + pid_bh * stride_bh + offs_n[:, None] * stride_t + offs_d[None, :], dv.to(tl.float16), mask=mask_n[:, None])
+        tl.store(DK_PTR + pid_bh * stride_bh + offs_n[:, None] * stride_t + offs_d[None, :], dk.to(DK_PTR.dtype.element_ty), mask=mask_n[:, None])
+        tl.store(DV_PTR + pid_bh * stride_bh + offs_n[:, None] * stride_t + offs_d[None, :], dv.to(DV_PTR.dtype.element_ty), mask=mask_n[:, None])
 
     @triton.jit
     def _triton_flash_attn_dq_kernel(
@@ -322,10 +322,10 @@ if HAS_TRITON:
             valid = (offs_m[:, None] >= offs_n[None, :]) & mask_m[:, None] & mask_n[None, :]
             p = tl.where(valid, tl.exp(qk - lse[:, None]), 0.0)
             dp = tl.dot(du, tl.trans(v))
-            ds = (p * (dp - delta[:, None]) * inv_sqrt_dh).to(tl.float16)
+            ds = (p * (dp - delta[:, None]) * inv_sqrt_dh).to(K_PTR.dtype.element_ty)
             dq += tl.dot(ds, k)
 
-        tl.store(DQ_PTR + pid_bh * stride_bh + offs_m[:, None] * stride_t + offs_d[None, :], dq.to(tl.float16), mask=mask_m[:, None])
+        tl.store(DQ_PTR + pid_bh * stride_bh + offs_m[:, None] * stride_t + offs_d[None, :], dq.to(DQ_PTR.dtype.element_ty), mask=mask_m[:, None])
 
 
 @torch.no_grad()
@@ -340,7 +340,7 @@ def fused_flash_attn_fwd(
 ) -> tuple[torch.Tensor, torch.Tensor | None, torch.Tensor | None]:
     """Return `(U_bhtd, LSE_or_None, A_or_None)`. When `use_flash=True`, NEVER materializes `T x T`!"""
     B, H, T, dh = Q_r.shape
-    if use_flash and HAS_TRITON and Q_r.is_cuda and Q_r.dtype == torch.float16 and dh in (32, 64, 128):
+    if use_flash and HAS_TRITON and Q_r.is_cuda and Q_r.dtype in (torch.float16, torch.bfloat16) and dh in (32, 64, 128):
         q = Q_r.contiguous()
         k = K_exp.contiguous()
         v = V_exp.contiguous()
@@ -375,7 +375,7 @@ def fused_flash_attn_credit(
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """Return exact 0-BP local attention credit `(dQ_r, dK_exp_r, dV_exp)` with 0 autograd."""
     B, H, T, dh = Q_r.shape
-    if lse is not None and HAS_TRITON and Q_r.is_cuda and Q_r.dtype == torch.float16 and dh in (32, 64, 128):
+    if lse is not None and HAS_TRITON and Q_r.is_cuda and Q_r.dtype in (torch.float16, torch.bfloat16) and dh in (32, 64, 128):
         q = Q_r.contiguous()
         k = K_exp.contiguous()
         v = V_exp.contiguous()
@@ -437,7 +437,7 @@ class _FusedTritonAdamW(_FastLocalAdamW):
             inv_bc2 = 1.0 / (1.0 - beta2 ** self.t)
             wd_mul = 1.0 - lr * weight_decay
             n_elem = param.numel()
-            write_fp16 = (param_h is not None and param_h.dtype == torch.float16 and param_h.is_contiguous())
+            write_fp16 = (param_h is not None and param_h.dtype in (torch.float16, torch.bfloat16) and param_h.is_contiguous())
             ph_ptr = param_h if write_fp16 else param
             BLOCK = 1024
             grid = ((n_elem + BLOCK - 1) // BLOCK,)
@@ -654,7 +654,7 @@ class _StackedLayerGroupV08:
         self.M.mul_(momentum).add_(gW)
         upd_in = gW.add(self.M, alpha=momentum)
         orth = polar_express_gpu_batched_optimal(
-            upd_in, mode=polar_mode, use_fp16=(self.compute_dtype == torch.float16),
+            upd_in, mode=polar_mode, use_fp16=(self.compute_dtype in (torch.float16, torch.bfloat16)),
         )
         if weight_decay > 0.0:
             self.W.mul_(1.0 - lr * weight_decay)
@@ -691,6 +691,7 @@ class PWTPModernLLMv08:
         seed: int = 42,
         device: torch.device | str = "cpu",
         use_fp16: bool = False,
+        use_bf16: bool = False,
         use_triton: bool = True,
         use_flash_attn: bool = True,
         use_dual_stream: bool = True,
@@ -717,9 +718,11 @@ class PWTPModernLLMv08:
     ) -> None:
         self.cfg = cfg
         self.device = torch.device(device)
-        self.use_fp16 = bool(use_fp16 and self.device.type == "cuda")
-        self.compute_dtype = torch.float16 if self.use_fp16 else torch.float32
-        self.use_triton = bool(use_triton and HAS_TRITON and self.use_fp16)
+        self.use_bf16 = bool(use_bf16 and self.device.type == "cuda" and torch.cuda.is_bf16_supported())
+        self.use_fp16 = bool((use_fp16 and not self.use_bf16) and self.device.type == "cuda")
+        self.use_amp = self.use_fp16 or self.use_bf16
+        self.compute_dtype = torch.bfloat16 if self.use_bf16 else (torch.float16 if self.use_fp16 else torch.float32)
+        self.use_triton = bool(use_triton and HAS_TRITON and self.use_amp)
         self.triton_ce = self.use_triton
         self.triton_swiglu = self.use_triton
         self.triton_softmax = self.use_triton
@@ -758,7 +761,7 @@ class PWTPModernLLMv08:
 
         # Embeddings & lm_head (SINGLE shared gradient buffer when tied -> saves 77-154 MB VRAM & 308+ MB/step HBM!)
         self.tok_emb = init["tok_emb"].detach().clone().to(device=self.device, dtype=torch.float32).contiguous().requires_grad_(False)
-        self.tok_emb_h = self.tok_emb.to(dtype=self.compute_dtype).contiguous() if self.use_fp16 else self.tok_emb
+        self.tok_emb_h = self.tok_emb.to(dtype=self.compute_dtype).contiguous() if self.use_amp else self.tok_emb
         self.opt_tok = _FusedTritonAdamW(self.tok_emb.shape, self.device)
         self.tok_slow = self.tok_emb.clone()
 
@@ -770,14 +773,14 @@ class PWTPModernLLMv08:
             self._g_tok_buf = self._gW_lm_buf  # ZERO-COPY ALIAS when tied!
         else:
             self.lm_head_W = init["lm_head"].detach().clone().to(device=self.device, dtype=torch.float32).contiguous().requires_grad_(False)
-            self.lm_head_h = self.lm_head_W.to(dtype=self.compute_dtype).contiguous() if self.use_fp16 else self.lm_head_W
+            self.lm_head_h = self.lm_head_W.to(dtype=self.compute_dtype).contiguous() if self.use_amp else self.lm_head_W
             self.opt_lm = _FusedTritonAdamW(self.lm_head_W.shape, self.device)
             self.lm_slow = self.lm_head_W.clone()
             self._gW_lm_buf = torch.empty_like(self.lm_head_W, dtype=torch.float32)
             self._g_tok_buf = torch.empty_like(self.tok_emb, dtype=torch.float32)
 
         self.lm_G = torch.empty_like(self.lm_head_W)
-        self.lm_G_h = torch.empty_like(self.lm_head_h) if self.use_fp16 else self.lm_G
+        self.lm_G_h = torch.empty_like(self.lm_head_h) if self.use_amp else self.lm_G
         self.lm_log_lam: torch.Tensor | None = None
 
         self._gW_lm_tmp_h = torch.empty_like(self.lm_head_h)
@@ -849,11 +852,11 @@ class PWTPModernLLMv08:
         self._gW_gu_h = torch.empty_like(self.grp_gu.W_h)
         self._gW_d_h = torch.empty_like(self.grp_d.W_h)
 
-        self._gW_qkv_f = torch.empty_like(self.grp_qkv.W) if self.use_fp16 else self._gW_qkv_h
-        self._gW_kv_f = (torch.empty_like(self.grp_kv.W) if self.use_fp16 else self._gW_kv_h) if self.grp_kv is not None else None
-        self._gW_o_f = torch.empty_like(self.grp_o.W) if self.use_fp16 else self._gW_o_h
-        self._gW_gu_f = torch.empty_like(self.grp_gu.W) if self.use_fp16 else self._gW_gu_h
-        self._gW_d_f = torch.empty_like(self.grp_d.W) if self.use_fp16 else self._gW_d_h
+        self._gW_qkv_f = torch.empty_like(self.grp_qkv.W) if self.use_amp else self._gW_qkv_h
+        self._gW_kv_f = (torch.empty_like(self.grp_kv.W) if self.use_amp else self._gW_kv_h) if self.grp_kv is not None else None
+        self._gW_o_f = torch.empty_like(self.grp_o.W) if self.use_amp else self._gW_o_h
+        self._gW_gu_f = torch.empty_like(self.grp_gu.W) if self.use_amp else self._gW_gu_h
+        self._gW_d_f = torch.empty_like(self.grp_d.W) if self.use_amp else self._gW_d_h
 
         self.rope_cos, self.rope_sin = build_rope_cache(
             cfg.seq_len, cfg.d_head, cfg.rope_theta, device=self.device, dtype=self.compute_dtype
@@ -896,7 +899,7 @@ class PWTPModernLLMv08:
         G_raw = torch.bmm(P_inv, W_grp)
         G_grp = _rescale_group_gn_batched(W_grp, G_raw)
         self.lm_G.copy_(G_grp.reshape(D, V).T)
-        if self.use_fp16:
+        if self.use_amp:
             self.lm_G_h.copy_(self.lm_G)
 
     @torch.no_grad()
@@ -1155,14 +1158,23 @@ class PWTPModernLLMv08:
 
             caches[l] = {}
 
-        if self.use_fp16:
-            g_norms.mul_(inv_credit_scale)
-            self._gW_qkv_f.copy_(self._gW_qkv_h).mul_(inv_credit_scale)
+        if self.use_amp:
+            if inv_credit_scale != 1.0:
+                g_norms.mul_(inv_credit_scale)
+            self._gW_qkv_f.copy_(self._gW_qkv_h)
+            if inv_credit_scale != 1.0:
+                self._gW_qkv_f.mul_(inv_credit_scale)
             if self._gW_kv_f is not None and self._gW_kv_h is not None:
-                self._gW_kv_f.copy_(self._gW_kv_h).mul_(inv_credit_scale)
-            self._gW_o_f.copy_(self._gW_o_h).mul_(inv_credit_scale)
-            self._gW_gu_f.copy_(self._gW_gu_h).mul_(inv_credit_scale)
-            self._gW_d_f.copy_(self._gW_d_h).mul_(inv_credit_scale)
+                self._gW_kv_f.copy_(self._gW_kv_h)
+                if inv_credit_scale != 1.0:
+                    self._gW_kv_f.mul_(inv_credit_scale)
+            self._gW_o_f.copy_(self._gW_o_h)
+            self._gW_gu_f.copy_(self._gW_gu_h)
+            self._gW_d_f.copy_(self._gW_d_h)
+            if inv_credit_scale != 1.0:
+                self._gW_o_f.mul_(inv_credit_scale)
+                self._gW_gu_f.mul_(inv_credit_scale)
+                self._gW_d_f.mul_(inv_credit_scale)
 
         # Tied zero-copy embedding gradient accumulation (saves 77-154MB VRAM & 308+MB HBM/step!)
         if self.cfg.tie_embeddings:
@@ -1213,14 +1225,14 @@ class PWTPModernLLMv08:
         def _emb_step():
             self.opt_tok.step_fused(
                 self.tok_emb, updates["g_tok"], lr_e,
-                param_h=(self.tok_emb_h if self.use_fp16 else None),
+                param_h=(self.tok_emb_h if self.use_amp else None),
                 use_triton=self.triton_adamw, weight_decay=self.weight_decay,
             )
             if not self.cfg.tie_embeddings and updates["g_lm"] is not None:
                 assert self.opt_lm is not None
                 self.opt_lm.step_fused(
                     self.lm_head_W, updates["g_lm"], lr_e,
-                    param_h=(self.lm_head_h if self.use_fp16 else None),
+                    param_h=(self.lm_head_h if self.use_amp else None),
                     use_triton=self.triton_adamw, weight_decay=self.weight_decay,
                 )
             self.opt_norms.step_fused(
@@ -1264,12 +1276,12 @@ class PWTPModernLLMv08:
             a = self.lookahead_alpha
             self.tok_slow.lerp_(self.tok_emb, a)
             self.tok_emb.copy_(self.tok_slow)
-            if self.use_fp16:
+            if self.use_amp:
                 self.tok_emb_h.copy_(self.tok_emb)
             if not self.cfg.tie_embeddings:
                 self.lm_slow.lerp_(self.lm_head_W, a)
                 self.lm_head_W.copy_(self.lm_slow)
-                if self.use_fp16:
+                if self.use_amp:
                     self.lm_head_h.copy_(self.lm_head_W)
             self.norms_slow.lerp_(self.norms, a)
             self.norms.copy_(self.norms_slow)
@@ -1331,6 +1343,65 @@ class PWTPModernLLMv08:
             idx = torch.cat([idx, nxt], dim=1)
         return idx
 
+    @torch.no_grad()
+    def save_checkpoint(self, path: str | Any, extra_meta: dict[str, Any] | None = None) -> None:
+        """Save downloadable 0-BP PWTP-LLM checkpoint (weights + config + credit cosine + audit meta)."""
+        from dataclasses import asdict
+        payload = {
+            "format": "pwtp_llm_v0.8.0",
+            "zero_backprop": True,
+            "config": asdict(self.cfg),
+            "step_count": self.step_count,
+            "credit_cosine": self.mean_credit_cosine(),
+            "weights": {
+                "tok_emb": self.tok_emb.detach().cpu(),
+                "lm_head": (None if self.cfg.tie_embeddings else self.lm_head_W.detach().cpu()),
+                "norms": self.norms.detach().cpu(),
+                "grp_qkv": self.grp_qkv.W.detach().cpu(),
+                "grp_kv": (self.grp_kv.W.detach().cpu() if self.grp_kv is not None else None),
+                "grp_o": self.grp_o.W.detach().cpu(),
+                "grp_gu": self.grp_gu.W.detach().cpu(),
+                "grp_d": self.grp_d.W.detach().cpu(),
+            },
+            "meta": extra_meta or {},
+        }
+        torch.save(payload, str(path))
+
+    @classmethod
+    @torch.no_grad()
+    def load_checkpoint(
+        cls,
+        path: str | Any,
+        *,
+        device: torch.device | str = "cpu",
+        use_fp16: bool = False,
+        use_bf16: bool = False,
+        use_triton: bool = True,
+    ) -> tuple["PWTPModernLLMv08", dict[str, Any]]:
+        payload = torch.load(str(path), map_location="cpu", weights_only=False)
+        cfg = ModernLLMConfig(**payload["config"])
+        model = cls(cfg, device=device, use_fp16=use_fp16, use_bf16=use_bf16, use_triton=use_triton)
+        w = payload["weights"]
+        model.tok_emb.copy_(w["tok_emb"].to(device=model.device, dtype=torch.float32))
+        if model.use_amp:
+            model.tok_emb_h.copy_(model.tok_emb)
+        if not cfg.tie_embeddings and w.get("lm_head") is not None:
+            model.lm_head_W.copy_(w["lm_head"].to(device=model.device, dtype=torch.float32))
+            if model.use_amp:
+                model.lm_head_h.copy_(model.lm_head_W)
+        model.norms.copy_(w["norms"].to(device=model.device, dtype=torch.float32))
+        model.grp_qkv.W.copy_(w["grp_qkv"].to(device=model.device, dtype=torch.float32))
+        if model.grp_kv is not None and w.get("grp_kv") is not None:
+            model.grp_kv.W.copy_(w["grp_kv"].to(device=model.device, dtype=torch.float32))
+        model.grp_o.W.copy_(w["grp_o"].to(device=model.device, dtype=torch.float32))
+        model.grp_gu.W.copy_(w["grp_gu"].to(device=model.device, dtype=torch.float32))
+        model.grp_d.W.copy_(w["grp_d"].to(device=model.device, dtype=torch.float32))
+        for grp in model._all_groups():
+            grp.sync_views()
+        model.step_count = int(payload.get("step_count", 0))
+        model.refresh_all_credit(exact=True)
+        return model, dict(payload.get("meta", {}))
+
 
 # =============================================================================
 # 4. Lock-Free 2x T4 DataParallel Wrapper for v0.8.0
@@ -1347,6 +1418,7 @@ class DataParallelPWTP2GPUv08:
             primary.cfg,
             device=self.dev1,
             use_fp16=primary.use_fp16,
+            use_bf16=primary.use_bf16,
             use_triton=primary.use_triton,
             use_flash_attn=primary.triton_flash_attn,
             use_dual_stream=False,

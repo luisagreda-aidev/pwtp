@@ -263,10 +263,13 @@ class PWTPConvLayer:
         seed_salt: int = 17,
         device: torch.device,
         use_fp16: bool = False,
+        use_bf16: bool = False,
     ) -> None:
         self.device = device
-        self.use_fp16 = use_fp16
-        self.compute_dtype = torch.float16 if use_fp16 else torch.float32
+        self.use_bf16 = bool(use_bf16 and device.type == "cuda" and torch.cuda.is_bf16_supported())
+        self.use_fp16 = bool((use_fp16 and not self.use_bf16) and device.type == "cuda")
+        self.use_amp = self.use_fp16 or self.use_bf16
+        self.compute_dtype = torch.bfloat16 if self.use_bf16 else (torch.float16 if self.use_fp16 else torch.float32)
         self.stride = stride
         self.padding = padding
         self.group_size = group_size
@@ -277,9 +280,9 @@ class PWTPConvLayer:
         self.W = W_init.detach().clone().to(device=device, dtype=torch.float32).contiguous().requires_grad_(False)
         self.c_out, self.c_in, self.kh, self.kw = self.W.shape
         self.d_patch = self.c_in * self.kh * self.kw
-        self.W_h = self.W.to(dtype=self.compute_dtype).contiguous() if use_fp16 else self.W
+        self.W_h = self.W.to(dtype=self.compute_dtype).contiguous() if self.use_amp else self.W
         self.G = torch.zeros_like(self.W)
-        self.G_h = self.G.to(dtype=self.compute_dtype).contiguous() if use_fp16 else self.G
+        self.G_h = self.G.to(dtype=self.compute_dtype).contiguous() if self.use_amp else self.G
         self.M = torch.zeros((self.c_out, self.d_patch), device=device, dtype=torch.float32)
         self.Q_cons: torch.Tensor | None = None
         self._log_lam: torch.Tensor | None = None
@@ -313,7 +316,7 @@ class PWTPConvLayer:
         )
         G_2d = _enforce_cos_cap_matrix(W_2d, G_2d, self.cos_target, self.cos_cap, seed_salt=self.seed_salt + 31)
         self.G.copy_(G_2d.view_as(self.W))
-        if self.use_fp16:
+        if self.use_amp:
             self.G_h.copy_(self.G)
 
     @torch.no_grad()
@@ -405,7 +408,7 @@ class PWTPConvLayer:
             W_2d.sub_(wd_term, alpha=lr_eff * weight_decay)
 
         W_2d.sub_(step_W, alpha=lr_eff * sc)
-        if self.use_fp16:
+        if self.use_amp:
             self.W_h.copy_(self.W)
 
     @torch.no_grad()
@@ -495,10 +498,13 @@ class PWTPHeadLinear:
         seed_salt: int = 707,
         device: torch.device,
         use_fp16: bool = False,
+        use_bf16: bool = False,
     ) -> None:
         self.device = device
-        self.use_fp16 = use_fp16
-        self.compute_dtype = torch.float16 if use_fp16 else torch.float32
+        self.use_bf16 = bool(use_bf16 and device.type == "cuda" and torch.cuda.is_bf16_supported())
+        self.use_fp16 = bool((use_fp16 and not self.use_bf16) and device.type == "cuda")
+        self.use_amp = self.use_fp16 or self.use_bf16
+        self.compute_dtype = torch.bfloat16 if self.use_bf16 else (torch.float16 if self.use_fp16 else torch.float32)
         self.group_size = group_size
         self.cos_target = cos_target
         self.cos_cap = cos_cap
@@ -507,10 +513,10 @@ class PWTPHeadLinear:
         self.W = W_init.detach().clone().to(device=device, dtype=torch.float32).contiguous().requires_grad_(False)
         self.b = b_init.detach().clone().to(device=device, dtype=torch.float32).contiguous().requires_grad_(False)
         self.d_out, self.d_in = self.W.shape
-        self.W_h = self.W.to(dtype=self.compute_dtype).contiguous() if use_fp16 else self.W
-        self.b_h = self.b.to(dtype=self.compute_dtype).contiguous() if use_fp16 else self.b
+        self.W_h = self.W.to(dtype=self.compute_dtype).contiguous() if self.use_amp else self.W
+        self.b_h = self.b.to(dtype=self.compute_dtype).contiguous() if self.use_amp else self.b
         self.G = torch.zeros_like(self.W)
-        self.G_h = self.G.to(dtype=self.compute_dtype).contiguous() if use_fp16 else self.G
+        self.G_h = self.G.to(dtype=self.compute_dtype).contiguous() if self.use_amp else self.G
         self._log_lam: torch.Tensor | None = None
         self.opt_W = _FusedTritonAdamW(self.W.shape, device)
         self.opt_b = _FusedTritonAdamW(self.b.shape, device)
@@ -530,7 +536,7 @@ class PWTPHeadLinear:
         )
         G_new = _enforce_cos_cap_matrix(self.W, G_new, self.cos_target, self.cos_cap, seed_salt=self.seed_salt + 53)
         self.G.copy_(G_new)
-        if self.use_fp16:
+        if self.use_amp:
             self.G_h.copy_(self.G)
 
     @torch.no_grad()
@@ -555,8 +561,8 @@ class PWTPHeadLinear:
             s = grad_clip / (gn + 1e-8)
             gW = gW * s
             gb = gb * s
-        self.opt_W.step_fused(self.W, gW, lr, param_h=(self.W_h if self.use_fp16 else None), use_triton=self.use_fp16, weight_decay=weight_decay)
-        self.opt_b.step_fused(self.b, gb, lr, param_h=(self.b_h if self.use_fp16 else None), use_triton=self.use_fp16, weight_decay=0.0)
+        self.opt_W.step_fused(self.W, gW, lr, param_h=(self.W_h if self.use_amp else None), use_triton=self.use_amp, weight_decay=weight_decay)
+        self.opt_b.step_fused(self.b, gb, lr, param_h=(self.b_h if self.use_amp else None), use_triton=self.use_amp, weight_decay=0.0)
 
 
 # =============================================================================
@@ -579,6 +585,7 @@ class PWTPMedResNet:
         seed: int = 42,
         device: torch.device | str = "cpu",
         use_fp16: bool = False,
+        use_bf16: bool = False,
         lr_backbone: float = 0.015,
         lr_head: float = 2e-3,
         momentum: float = 0.90,
@@ -593,8 +600,10 @@ class PWTPMedResNet:
     ) -> None:
         self.cfg = cfg
         self.device = torch.device(device)
-        self.use_fp16 = bool(use_fp16 and self.device.type == "cuda")
-        self.compute_dtype = torch.float16 if self.use_fp16 else torch.float32
+        self.use_bf16 = bool(use_bf16 and self.device.type == "cuda" and torch.cuda.is_bf16_supported())
+        self.use_fp16 = bool((use_fp16 and not self.use_bf16) and self.device.type == "cuda")
+        self.use_amp = self.use_fp16 or self.use_bf16
+        self.compute_dtype = torch.bfloat16 if self.use_bf16 else (torch.float16 if self.use_fp16 else torch.float32)
         self.lr_backbone = lr_backbone
         self.lr_head = lr_head
         self.momentum = momentum
@@ -613,13 +622,14 @@ class PWTPMedResNet:
         self.stored_patient_images = 0  # Strictly 0 forever (HIPAA/GDPR replay-free audit!)
         self.consolidated_tasks: list[int] = []
         self.rank_history: list[dict[str, Any]] = []
+        self._teacher: "PWTPMedResNet | None" = None
 
         init = shared_init if shared_init is not None else make_shared_med_init(cfg, seed)
 
         self.stem = PWTPConvLayer(
             init["stem"], stride=1, padding=1, group_size=cfg.group_size,
             cos_target=cos_target, cos_cap=cos_cap, seed_salt=101,
-            device=self.device, use_fp16=self.use_fp16,
+            device=self.device, use_fp16=self.use_fp16, use_bf16=self.use_bf16,
         )
 
         self.stages: list[list[dict[str, Any]]] = []
@@ -631,13 +641,13 @@ class PWTPMedResNet:
                 c1 = PWTPConvLayer(
                     b_init["conv1"], stride=stride, padding=1, group_size=cfg.group_size,
                     cos_target=cos_target, cos_cap=cos_cap, seed_salt=salt,
-                    device=self.device, use_fp16=self.use_fp16,
+                    device=self.device, use_fp16=self.use_fp16, use_bf16=self.use_bf16,
                 )
                 salt += 13
                 c2 = PWTPConvLayer(
                     b_init["conv2"], stride=1, padding=1, group_size=cfg.group_size,
                     cos_target=cos_target, cos_cap=cos_cap, seed_salt=salt,
-                    device=self.device, use_fp16=self.use_fp16,
+                    device=self.device, use_fp16=self.use_fp16, use_bf16=self.use_bf16,
                 )
                 salt += 13
                 down = None
@@ -645,7 +655,7 @@ class PWTPMedResNet:
                     down = PWTPConvLayer(
                         b_init["down"], stride=stride, padding=0, group_size=cfg.group_size,
                         cos_target=cos_target, cos_cap=cos_cap, seed_salt=salt,
-                        device=self.device, use_fp16=self.use_fp16,
+                        device=self.device, use_fp16=self.use_fp16, use_bf16=self.use_bf16,
                     )
                     salt += 13
                 stage_blocks.append({"conv1": c1, "conv2": c2, "down": down, "stride": stride})
@@ -657,13 +667,13 @@ class PWTPMedResNet:
                 PWTPHeadLinear(
                     h_init["W"], h_init["b"], group_size=cfg.group_size,
                     cos_target=cos_target, cos_cap=cos_cap, seed_salt=900 + 29 * t_idx,
-                    device=self.device, use_fp16=self.use_fp16,
+                    device=self.device, use_fp16=self.use_fp16, use_bf16=self.use_bf16,
                 )
             )
         self.unified_head = PWTPHeadLinear(
             init["unified_head"]["W"], init["unified_head"]["b"], group_size=cfg.group_size,
             cos_target=cos_target, cos_cap=cos_cap, seed_salt=1501,
-            device=self.device, use_fp16=self.use_fp16,
+            device=self.device, use_fp16=self.use_fp16, use_bf16=self.use_bf16,
         )
 
         # Privacy-Safe Recursive Woodbury Unified Head sufficient statistics (ZERO patient images!)
@@ -710,20 +720,45 @@ class PWTPMedResNet:
     def load_all_weights(self, snap: dict[str, Any]) -> None:
         for name, layer in self.all_conv_layers():
             layer.W.copy_(snap["convs"][name])
-            if layer.use_fp16:
+            if layer.use_amp:
                 layer.W_h.copy_(layer.W)
         for h, hs in zip(self.heads, snap["heads"]):
             h.W.copy_(hs["W"])
             h.b.copy_(hs["b"])
-            if h.use_fp16:
+            if h.use_amp:
                 h.W_h.copy_(h.W)
                 h.b_h.copy_(h.b)
         if "unified_head" in snap:
             self.unified_head.W.copy_(snap["unified_head"]["W"])
             self.unified_head.b.copy_(snap["unified_head"]["b"])
-            if self.unified_head.use_fp16:
+            if self.unified_head.use_amp:
                 self.unified_head.W_h.copy_(self.unified_head.W)
                 self.unified_head.b_h.copy_(self.unified_head.b)
+
+    @torch.no_grad()
+    def snapshot_q_cons(self) -> dict[str, torch.Tensor]:
+        """Snapshot current consolidated orthonormal bases `Q_cons` (for exact multi-task drift audits)."""
+        return {
+            name: layer.Q_cons.detach().clone()
+            for name, layer in self.all_conv_layers()
+            if layer.Q_cons is not None
+        }
+
+    @torch.no_grad()
+    def snapshot_teacher(self) -> None:
+        """Freeze a lightweight weights-only 0-BP teacher snapshot for replay-free functional anchoring
+        (`stored_patient_images == 0`, zero autograd, zero patient data retained!)."""
+        snap = self.snapshot_all_weights()
+        if self._teacher is None:
+            self._teacher = PWTPMedResNet(
+                self.cfg,
+                device=self.device,
+                use_fp16=self.use_fp16,
+                use_bf16=self.use_bf16,
+                cos_target=self.cos_target,
+                cos_cap=self.cos_cap,
+            )
+        self._teacher.load_all_weights(snap)
 
     @torch.no_grad()
     def refresh_all_credits(self, init_bisect: bool = False) -> None:
@@ -746,14 +781,20 @@ class PWTPMedResNet:
         }
 
     @torch.no_grad()
-    def measure_subspace_drift(self, prev_snap: dict[str, torch.Tensor]) -> dict[str, float]:
-        """Measure exact relative drift `||(W_now - W_prev) @ Q_cons||_F / ||W_prev @ Q_cons||_F`
-        across all consolidated conv layers."""
+    def measure_subspace_drift(
+        self,
+        prev_snap: dict[str, torch.Tensor],
+        q_ref_map: dict[str, torch.Tensor] | None = None,
+    ) -> dict[str, float]:
+        """Measure exact relative drift `||(W_now - W_prev) @ Q||_F / ||W_prev @ Q||_F`.
+        When `q_ref_map` is supplied (e.g. `Q_cons` snapshotted right after H1), audits drift
+        strictly on the original task's consolidated basis across arbitrarily many later tasks."""
         drifts: list[float] = []
         for name, layer in self.all_conv_layers():
-            if layer.Q_cons is None:
+            Q = q_ref_map.get(name) if q_ref_map is not None else layer.Q_cons
+            if Q is None:
                 continue
-            Q = layer.Q_cons
+            Q = Q.to(device=self.device)
             W_now = layer.W.view(layer.c_out, layer.d_patch)
             W_old = prev_snap[name].to(device=self.device).view(layer.c_out, layer.d_patch)
             num = float(torch.linalg.norm((W_now - W_old) @ Q).item())
@@ -851,8 +892,18 @@ class PWTPMedResNet:
         *,
         task_id: int | None = 0,
         active_class_slice: tuple[int, int] | None = None,
+        kd_weight: float = 0.0,
+        kd_temp: float = 2.0,
+        feat_anchor_weight: float = 0.0,
+        prev_task_ids: list[int] | None = None,
     ) -> tuple[float, float, dict[str, Any]]:
-        """Run forward + exact 0-BP non-backprop credit pass and return `(loss, acc, grads_dict)`."""
+        """Run forward + exact 0-BP non-backprop credit pass and return `(loss, acc, grads_dict)`.
+
+        When `self._teacher is not None` and (`kd_weight > 0` or `feat_anchor_weight > 0`),
+        injects closed-form 0-BP Functional Anchor Distillation (logit KL through non-BP Group-GN
+        `head.G` + penultimate feature MSE anchor) using ONLY the current task's incoming batch
+        (`stored_patient_images == 0`, zero autograd, `cos_max <= 0.955 < 0.975`)!
+        """
         assert not torch.is_grad_enabled(), "PWTPMedResNet must never run with autograd enabled!"
         feat, _, cache = self._forward_backbone(x, save_cache=True)
         assert cache is not None
@@ -861,6 +912,10 @@ class PWTPMedResNet:
         logits = head.forward(feat).float()
         y_dev = y.to(device=self.device, dtype=torch.long, non_blocking=True)
         B = y_dev.shape[0]
+
+        feat_t: torch.Tensor | None = None
+        if self._teacher is not None and (kd_weight > 0.0 or feat_anchor_weight > 0.0):
+            feat_t, _, _ = self._teacher._forward_backbone(x, save_cache=False)
 
         if active_class_slice is not None:
             c0, c1 = active_class_slice
@@ -873,6 +928,14 @@ class PWTPMedResNet:
             dL_sub.div_(float(B))
             dL = torch.zeros_like(logits)
             dL[:, c0:c1] = dL_sub
+            # 0-BP CIL Logit Distillation on all previously seen classes [0:c0]
+            if feat_t is not None and self._teacher is not None and kd_weight > 0.0 and c0 > 0:
+                z_old_cur = logits[:, :c0]
+                z_old_ref = self._teacher.unified_head.forward(feat_t).float()[:, :c0]
+                p_cur = F.softmax(z_old_cur / kd_temp, dim=-1)
+                p_ref = F.softmax(z_old_ref / kd_temp, dim=-1)
+                # Exact gradient of kd_weight * T^2 * KL(p_ref || p_cur) w.r.t. z_old_cur
+                dL[:, :c0] = (kd_weight * kd_temp / float(B)) * (p_cur - p_ref)
         else:
             loss = float(F.cross_entropy(logits, y_dev).item())
             acc = float((logits.argmax(dim=-1) == y_dev).float().mean().item())
@@ -881,6 +944,30 @@ class PWTPMedResNet:
             dL.div_(float(B))
 
         gW_head, gb_head, dFeat = head.grad_and_credit(feat, dL)
+
+        # 0-BP TIL Logit Distillation through frozen previous hospital heads via non-BP Group-GN `G`!
+        if (
+            task_id is not None
+            and feat_t is not None
+            and self._teacher is not None
+            and kd_weight > 0.0
+            and prev_task_ids
+        ):
+            dFeat_f = dFeat.float()
+            inv_n_prev = 1.0 / float(len(prev_task_ids))
+            for pt in prev_task_ids:
+                z_cur_pt = self.heads[pt].forward(feat).float()
+                z_ref_pt = self._teacher.heads[pt].forward(feat_t).float()
+                p_cur_pt = F.softmax(z_cur_pt / kd_temp, dim=-1)
+                p_ref_pt = F.softmax(z_ref_pt / kd_temp, dim=-1)
+                dL_pt = (kd_weight * kd_temp * inv_n_prev / float(B)) * (p_cur_pt - p_ref_pt)
+                dFeat_f.addmm_(dL_pt, self.heads[pt].G)
+            dFeat = dFeat_f.to(dtype=dFeat.dtype)
+
+        # 0-BP Penultimate Feature-Space Anchor (keeps Woodbury & previous-task representations aligned!)
+        if feat_t is not None and feat_anchor_weight > 0.0:
+            diff_f = feat.float() - feat_t.float()
+            dFeat = (dFeat.float() + diff_f * (2.0 * feat_anchor_weight / float(B * feat.shape[1]))).to(dtype=dFeat.dtype)
 
         # Apply Dynamic FP16 Credit Scaler BEFORE entering conv credit cascade
         sc = self.credit_scale if self.use_fp16 else 1.0
@@ -994,8 +1081,20 @@ class PWTPMedResNet:
         task_id: int | None = 0,
         lr_scale: float = 1.0,
         active_class_slice: tuple[int, int] | None = None,
+        kd_weight: float = 0.0,
+        kd_temp: float = 2.0,
+        feat_anchor_weight: float = 0.0,
+        prev_task_ids: list[int] | None = None,
     ) -> tuple[float, float]:
-        loss, acc, grads = self.compute_local_grads(x, y, task_id=task_id, active_class_slice=active_class_slice)
+        loss, acc, grads = self.compute_local_grads(
+            x, y,
+            task_id=task_id,
+            active_class_slice=active_class_slice,
+            kd_weight=kd_weight,
+            kd_temp=kd_temp,
+            feat_anchor_weight=feat_anchor_weight,
+            prev_task_ids=prev_task_ids,
+        )
         self.apply_grads(grads, lr_scale=lr_scale)
         return loss, acc
 
@@ -1198,6 +1297,7 @@ class PWTPMedResNet:
         *,
         device: torch.device | str = "cpu",
         use_fp16: bool = False,
+        use_bf16: bool = False,
     ) -> tuple["PWTPMedResNet", dict[str, Any]]:
         payload = torch.load(str(path), map_location="cpu", weights_only=False)
         cfg_d = dict(payload["config"])
@@ -1205,13 +1305,13 @@ class PWTPMedResNet:
             if k in cfg_d and isinstance(cfg_d[k], list):
                 cfg_d[k] = tuple(cfg_d[k])
         cfg = MedResNetConfig(**cfg_d)
-        model = cls(cfg, device=device, use_fp16=use_fp16)
+        model = cls(cfg, device=device, use_fp16=use_fp16, use_bf16=use_bf16)
         model.step_count = int(payload.get("step_count", 0))
         model.consolidated_tasks = list(payload.get("consolidated_tasks", []))
         w = payload["weights"]
         for name, layer in model.all_conv_layers():
             layer.W.copy_(w["convs"][name].to(device=model.device, dtype=torch.float32))
-            if layer.use_fp16:
+            if layer.use_amp:
                 layer.W_h.copy_(layer.W)
             q = payload.get("q_cons_fp16", {}).get(name)
             if q is not None:
@@ -1221,13 +1321,13 @@ class PWTPMedResNet:
         for h, hs in zip(model.heads, w["heads"]):
             h.W.copy_(hs["W"].to(device=model.device, dtype=torch.float32))
             h.b.copy_(hs["b"].to(device=model.device, dtype=torch.float32))
-            if h.use_fp16:
+            if h.use_amp:
                 h.W_h.copy_(h.W)
                 h.b_h.copy_(h.b)
         if "unified_head" in w:
             model.unified_head.W.copy_(w["unified_head"]["W"].to(device=model.device, dtype=torch.float32))
             model.unified_head.b.copy_(w["unified_head"]["b"].to(device=model.device, dtype=torch.float32))
-            if model.unified_head.use_fp16:
+            if model.unified_head.use_amp:
                 model.unified_head.W_h.copy_(model.unified_head.W)
                 model.unified_head.b_h.copy_(model.unified_head.b)
         ws = payload.get("woodbury_stats", {})

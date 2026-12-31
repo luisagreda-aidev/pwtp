@@ -296,6 +296,55 @@ def test_7_overflow_guard_and_bp_baselines() -> None:
     print("[PASS] Test 7: 0-Autograd Dynamic FP16 Scaler skips NaN safely (512->256) & EWC/LwF baselines verified")
 
 
+def test_8_zero_bp_distillation_and_qref_drift() -> None:
+    """Verify v0.11.1 0-BP Functional Anchor Distillation (TIL + CIL) strictly obeys:
+      - 0 autograd (`verify_zero_autograd` inside `torch.enable_grad()`),
+      - 0 stored patient images,
+      - exact zero drift `< 1e-5` on `Q_cons_H1` across Tasks 1 and 2 via `q_ref_map`,
+      - strict non-BP separation `cos_max <= 0.975`.
+    """
+    cfg = _small_cfg()
+    tasks = _make_synthetic_medical_tasks(seed=109, n_per_task=64)
+    m = PWTPMedResNet(cfg, seed=109, device="cpu", freeze_stem_after_t0=False, lr_backbone=0.02, lr_head=5e-3)
+
+    # Task 0 + consolidate + snapshot Q_cons_H1 & 0-BP teacher
+    X0, y0 = tasks[0]
+    for s in range(0, 64, 16):
+        m.train_batch(X0[s : s + 16], y0[s : s + 16], task_id=0)
+    m.consolidate_task([(X0[s : s + 32], y0[s : s + 32]) for s in range(0, 64, 32)], task_id=0, energy_thresh=0.95, max_task_rank_frac=0.30)
+    snap_h1 = m.snapshot_backbone_weights()
+    q_h1 = m.snapshot_q_cons()
+    m.snapshot_teacher()
+
+    # Task 1 & Task 2 with active 0-BP logit KD + feature anchor INSIDE torch.enable_grad()!
+    with torch.enable_grad():
+        X1, y1 = tasks[1]
+        for s in range(0, 64, 16):
+            m.train_batch(X1[s : s + 16], y1[s : s + 16], task_id=1, kd_weight=1.0, kd_temp=2.0, feat_anchor_weight=0.5, prev_task_ids=[0])
+        m.consolidate_task([(X1[s : s + 32], y1[s : s + 32]) for s in range(0, 64, 32)], task_id=1, energy_thresh=0.95, max_task_rank_frac=0.30)
+        m.snapshot_teacher()
+
+        X2, y2 = tasks[2]
+        for s in range(0, 64, 16):
+            m.train_batch(X2[s : s + 16], y2[s : s + 16], task_id=2, kd_weight=1.0, kd_temp=2.0, feat_anchor_weight=0.5, prev_task_ids=[0, 1])
+
+        # Also test CIL mode active_class_slice with 0-BP old-class KD + feature anchor!
+        m.train_batch(X2[:16], y2[:16] + 7, task_id=None, active_class_slice=(7, 10), kd_weight=1.0, kd_temp=2.0, feat_anchor_weight=1.0)
+
+    audit = pwtp.verify_zero_autograd(m)
+    drift_h1 = m.measure_subspace_drift(snap_h1, q_ref_map=q_h1)
+    cos = m.mean_credit_cosine()
+    assert audit["zero_autograd_verified"], f"Autograd leaked in 0-BP KD: {audit}"
+    assert m.stored_patient_images == 0
+    assert drift_h1["layers_audited"] == 21
+    assert drift_h1["max_rel_drift"] < 1e-5, f"Q_cons_H1 drift violated across T1->T2: {drift_h1}"
+    assert cos["all_max"] <= 0.975, f"Non-BP separation violated: {cos}"
+    print(
+        f"[PASS] Test 8: v0.11.1 0-BP Logit+Feature KD + Exact Q_cons_H1 Audit "
+        f"(0-autograd=True, H1->H3 drift={drift_h1['max_rel_drift']:.2e}, cos_max={cos['all_max']:.4f})"
+    )
+
+
 if __name__ == "__main__":
     test_1_exact_forward_parity()
     test_2_strict_zero_autograd()
@@ -304,4 +353,5 @@ if __name__ == "__main__":
     test_5_continual_til_cil_and_checkpoint_roundtrip()
     test_6_data_parallel_2gpu_exact_parity()
     test_7_overflow_guard_and_bp_baselines()
-    print("\nALL 7 PWTP-MedContinual v0.11.0 MATHEMATICAL, 0-AUTOGRAD & ZERO-DRIFT TESTS PASSED!")
+    test_8_zero_bp_distillation_and_qref_drift()
+    print("\nALL 8 PWTP-MedContinual v0.11.1 MATHEMATICAL, 0-AUTOGRAD & ZERO-DRIFT TESTS PASSED!")
