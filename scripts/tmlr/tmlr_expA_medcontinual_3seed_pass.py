@@ -462,19 +462,19 @@ def main() -> None:
             if p_idx >= 1:
                 for _, layer in m_cil.all_conv_layers():
                     if not layer.frozen:
-                        layer.lr_mult = 0.50
+                        layer.lr_mult = 0.45
             gen = torch.Generator(device="cpu").manual_seed(2000 * sd + p_idx)
             x_p, y_p = phase_tr[p_idx]
             for step in range(ST_CIL):
                 xb, yb = sample_b(x_p, y_p, B, gen, allow_flip=True)
                 m_cil.train_batch(
                     xb, yb, task_id=None, lr_scale=cos_lr_scale(step, ST_CIL),
-                    active_classes=(c0, c1), kd_weight=(1.8 if p_idx > 0 else 0.0),
-                    kd_temp=2.0, feat_anchor_weight=(0.6 if p_idx > 0 else 0.0),
+                    active_class_slice=(c0, c1), kd_weight=(2.0 if p_idx > 0 else 0.0),
+                    kd_temp=2.0, feat_anchor_weight=(1.0 if p_idx > 0 else 0.0),
                 )
             m_cil.consolidate_task(
                 iter_cons(x_p, y_p, max_n=1536, bs=128, seed=sd + 35 + p_idx),
-                task_id=None, energy_thresh=0.985, max_task_rank_frac=0.35, max_total_rank_frac=0.88,
+                task_id=p_idx, energy_thresh=0.985, max_task_rank_frac=0.38, max_total_rank_frac=0.88,
                 max_samples=1536, update_woodbury=True, class_offset=0,
             )
             m_cil.snapshot_teacher()
@@ -556,6 +556,12 @@ def main() -> None:
             joint_oracle_exp2 = {"final_9cls": eval_bp(bm_o, pm["x_test"], pm["y_test"], device, None, amp_dt)}
             print(f"  [JOINT ORACLE Exp 2 CIL] 9-cls={joint_oracle_exp2['final_9cls']:.2f}%", flush=True)
             del bm_o; torch.cuda.empty_cache()
+
+        # Save incremental checkpoint after every completed seed!
+        (out_dir / "tmlr_expA_partial.json").write_text(
+            json.dumps({"seeds_done": list(exp1_per_seed.keys()), "exp1_per_seed": exp1_per_seed, "exp2_per_seed": exp2_per_seed}, indent=2),
+            encoding="utf-8",
+        )
 
     # Aggregate 3-seed means & stds
     exp1_summary = {}
