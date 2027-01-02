@@ -34,6 +34,15 @@ paper/*.toc
 paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
+paper_tmlr/*.aux
+paper_tmlr/*.bbl
+paper_tmlr/*.blg
+paper_tmlr/*.log
+paper_tmlr/*.out
+paper_tmlr/*.toc
+paper_tmlr/*.fls
+paper_tmlr/*.fdb_latexmk
+paper_tmlr/*.synctex.gz
 
 # Large release archives & trained checkpoints (distributed via GitHub Releases, Zenodo & Hugging Face)
 PWTP-*-Zenodo-Release.zip

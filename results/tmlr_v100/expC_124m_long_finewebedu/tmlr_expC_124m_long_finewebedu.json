@@ -1,0 +1,305 @@
+{
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "bf16": true
+  },
+  "corpus": "HuggingFaceFW/fineweb-edu (sample-10BT)",
+  "sec_per_arm": 2100.0,
+  "batch_size": 24,
+  "seq_len": 256,
+  "arms": {
+    "pwtp": {
+      "steps": 13491,
+      "tokens_seen": 82888704,
+      "wall_s": 2100.31,
+      "tok_s": 39465.1,
+      "vram_mb": 6038.9,
+      "final_ppl": 82.6,
+      "final_acc": 30.48,
+      "cos_max": 0.9654,
+      "cos_lm": 0.9457,
+      "curve_wallclock": [
+        {
+          "sec": 300.0,
+          "step": 2056,
+          "tokens_m": 12.63,
+          "ppl": 205.477,
+          "acc": 21.68,
+          "cos_max": 0.9482
+        },
+        {
+          "sec": 600.0,
+          "step": 4108,
+          "tokens_m": 25.24,
+          "ppl": 149.379,
+          "acc": 24.67,
+          "cos_max": 0.9528
+        },
+        {
+          "sec": 900.0,
+          "step": 5804,
+          "tokens_m": 35.66,
+          "ppl": 123.223,
+          "acc": 26.5,
+          "cos_max": 0.959
+        },
+        {
+          "sec": 1200.0,
+          "step": 7507,
+          "tokens_m": 46.12,
+          "ppl": 113.088,
+          "acc": 27.44,
+          "cos_max": 0.9617
+        },
+        {
+          "sec": 1500.0,
+          "step": 9411,
+          "tokens_m": 57.82,
+          "ppl": 95.545,
+          "acc": 28.84,
+          "cos_max": 0.9635
+        },
+        {
+          "sec": 1800.0,
+          "step": 11430,
+          "tokens_m": 70.23,
+          "ppl": 89.106,
+          "acc": 29.64,
+          "cos_max": 0.9647
+        },
+        {
+          "sec": 2100.3,
+          "step": 13491,
+          "tokens_m": 82.89,
+          "ppl": 82.6,
+          "acc": 30.48,
+          "cos_max": 0.9654
+        }
+      ],
+      "curve_tokens": {
+        "15M": {
+          "step": 2442,
+          "sec": 356.5,
+          "ppl": 180.601,
+          "acc": 23.04
+        },
+        "30M": {
+          "step": 4883,
+          "sec": 714.9,
+          "ppl": 134.917,
+          "acc": 25.56
+        },
+        "60M": {
+          "step": 9766,
+          "sec": 1553.9,
+          "ppl": 95.133,
+          "acc": 28.88
+        }
+      },
+      "sample_generations": [
+        {
+          "prompt": "In modern physics, the conservation of energy states that",
+          "completion": "In modern physics, the conservation of energy states that have been affected by these phenomena.\nThe energy produced by the energy produced by the Earth is not only the energy of the Earth, but also the energy of the Earth. The energy produced by the Earth is believed to be the energy of the Earth. The energy produced by the Earth is stored in the form of the energy used by the Earth in a state of energy. This energy is stored in"
+        },
+        {
+          "prompt": "Photosynthesis is the biological process by which plants convert",
+          "completion": "Photosynthesis is the biological process by which plants convert to oxygen and oxygen.\nThis process involves a cycle of reactions that are not in a process that is necessary to a long cycle of life. In this cycle, the process begins with the cycle of the cycle of life.\nThe cycle begins with the cycle of life. This cycle is called the cycle. It first begins in a cycle between the cycle of life. This cycle is called the cycle"
+        },
+        {
+          "prompt": "The history of mathematics begins with ancient civilizations",
+          "completion": "The history of mathematics begins with ancient civilizations.\nThe ancient Greeks had developed a way to bring the world back into the 21st century. The ancient Greeks, known as the Greek Greeks, were the gods of Egypt, and the gods of Egypt. They were the gods of Egypt, and were the gods of the gods.\nThe Greek Greeks of Egypt, where Egypt was a world that was the ancient Greeks. The Greeks were both the"
+        },
+        {
+          "prompt": "DNA replication is a fundamental cellular process in which",
+          "completion": "DNA replication is a fundamental cellular process in which the DNA sequence is altered in a sequence.\n\u201cWe are not only finding the exact sequence of the DNA sequence that we saw in a sequence, but it is also the first time they have been able to identify the sequence of the DNA sequence on the DNA sequence, and then identify the sequence.\u201d\n\u201cThe human ancestors had no way of looking at the sequence of the genomes"
+        },
+        {
+          "prompt": "During the Industrial Revolution, technological innovations transformed",
+          "completion": "During the Industrial Revolution, technological innovations transformed the way in the early 1990s as a result of technological advances in technology. In the early 1990s, the concept of technological innovations developed in the form of technology, and the use of technological technologies in the form of technology was not widely established by the invention of technology. The first technological innovations developed in the United States in the 1970s and even before the advent of technology, such technologies could be"
+        }
+      ],
+      "checkpoint": "pwtp_llm_124m_finewebedu_120m_0bp.pt",
+      "zero_autograd": true
+    },
+    "muon": {
+      "steps": 10189,
+      "tokens_seen": 62601216,
+      "wall_s": 2100.2,
+      "tok_s": 29807.3,
+      "vram_mb": 9114.4,
+      "final_ppl": 76.556,
+      "final_acc": 30.99,
+      "curve_wallclock": [
+        {
+          "sec": 300.0,
+          "step": 1542,
+          "tokens_m": 9.47,
+          "ppl": 203.323,
+          "acc": 22.12
+        },
+        {
+          "sec": 600.0,
+          "step": 3086,
+          "tokens_m": 18.96,
+          "ppl": 144.761,
+          "acc": 25.19
+        },
+        {
+          "sec": 900.0,
+          "step": 4359,
+          "tokens_m": 26.78,
+          "ppl": 119.279,
+          "acc": 26.75
+        },
+        {
+          "sec": 1200.0,
+          "step": 5668,
+          "tokens_m": 34.82,
+          "ppl": 103.263,
+          "acc": 27.97
+        },
+        {
+          "sec": 1500.0,
+          "step": 7123,
+          "tokens_m": 43.76,
+          "ppl": 90.491,
+          "acc": 29.3
+        },
+        {
+          "sec": 1800.0,
+          "step": 8646,
+          "tokens_m": 53.12,
+          "ppl": 80.978,
+          "acc": 30.42
+        },
+        {
+          "sec": 2100.2,
+          "step": 10189,
+          "tokens_m": 62.6,
+          "ppl": 76.556,
+          "acc": 30.99
+        }
+      ],
+      "curve_tokens": {
+        "15M": {
+          "step": 2442,
+          "sec": 475.2,
+          "ppl": 158.315,
+          "acc": 24.44
+        },
+        "30M": {
+          "step": 4883,
+          "sec": 1026.1,
+          "ppl": 111.696,
+          "acc": 27.24
+        },
+        "60M": {
+          "step": 9766,
+          "sec": 2017.7,
+          "ppl": 78.039,
+          "acc": 30.77
+        }
+      }
+    },
+    "adamw": {
+      "steps": 11977,
+      "tokens_seen": 73586688,
+      "wall_s": 2100.08,
+      "tok_s": 35039.9,
+      "vram_mb": 9450.7,
+      "final_ppl": 92.116,
+      "final_acc": 29.39,
+      "curve_wallclock": [
+        {
+          "sec": 300.0,
+          "step": 1590,
+          "tokens_m": 9.77,
+          "ppl": 287.613,
+          "acc": 20.19
+        },
+        {
+          "sec": 600.0,
+          "step": 3240,
+          "tokens_m": 19.91,
+          "ppl": 202.51,
+          "acc": 22.35
+        },
+        {
+          "sec": 900.0,
+          "step": 5019,
+          "tokens_m": 30.84,
+          "ppl": 142.861,
+          "acc": 25.04
+        },
+        {
+          "sec": 1200.0,
+          "step": 6874,
+          "tokens_m": 42.23,
+          "ppl": 118.905,
+          "acc": 26.8
+        },
+        {
+          "sec": 1500.0,
+          "step": 8757,
+          "tokens_m": 53.8,
+          "ppl": 101.663,
+          "acc": 28.35
+        },
+        {
+          "sec": 1800.0,
+          "step": 10321,
+          "tokens_m": 63.41,
+          "ppl": 94.629,
+          "acc": 29.03
+        },
+        {
+          "sec": 2100.1,
+          "step": 11977,
+          "tokens_m": 73.59,
+          "ppl": 92.116,
+          "acc": 29.39
+        }
+      ],
+      "curve_tokens": {
+        "15M": {
+          "step": 2442,
+          "sec": 459.8,
+          "ppl": 226.169,
+          "acc": 21.73
+        },
+        "30M": {
+          "step": 4883,
+          "sec": 877.7,
+          "ppl": 146.226,
+          "acc": 24.71
+        },
+        "60M": {
+          "step": 9766,
+          "sec": 1685.2,
+          "ppl": 97.666,
+          "acc": 28.7
+        }
+      }
+    }
+  },
+  "paired_bootstrap": {
+    "pwtp_vs_muon_final": {
+      "n_blocks": 127,
+      "delta_ppl": 6.0447,
+      "delta_ppl_ci95": [
+        5.5304,
+        6.5477
+      ],
+      "delta_ppl_ucb95": 6.474
+    },
+    "pwtp_vs_adamw_final": {
+      "n_blocks": 127,
+      "delta_ppl": -9.5156,
+      "delta_ppl_ci95": [
+        -10.2342,
+        -8.8051
+      ],
+      "delta_ppl_ucb95": -8.9164
+    }
+  }
+}

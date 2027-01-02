@@ -63,7 +63,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0.4pt}
-\fancyhead[L]{\footnotesize\textcolor{gray!75!black}{\pwtp{} (v0.1--v0.12.0): LLMs 124M, DiT, Prote\'inas, MedContinual y 196 Teoremas Lean~4}}
+\fancyhead[L]{\footnotesize\textcolor{gray!75!black}{\pwtp{} (v0.1--v1.0.0): LLMs 124M, DiT, Prote\'inas, MedContinual y 206 Teoremas Lean~4}}
 \fancyhead[R]{\footnotesize\textcolor{gray!75!black}{L.\ E.\ Agreda Gonzalez}}
 \fancyfoot[C]{\footnotesize\thepage}
 
@@ -77,7 +77,7 @@
   Lectura de Pesos y Aprendizaje Continuo sin Repaso\par}
   \vspace{0.3em}
   {\large\itshape Cr\'edito Adaptive-$\lambda$ Group-GN, SP-PE Continuo, 7 Kernels Triton BF16/FP16 y 7 Rust,\\
-  196 Teoremas Lean~4, LLMs 124{,}2M en FineWeb-Edu, DiT 90 \'Epocas y 5 Hospitales sin Repaso\par}
+  206 Teoremas Lean~4, LLMs 124{,}2M (82{,}9M tok), DiT 90 \'Epocas y 5 Hospitales vs.\ PASS-Proto\par}
   \vspace{0.55em}
   {\large\bfseries Luis Eduardo Agreda Gonzalez\par}
   \vspace{0.15em}
@@ -89,7 +89,7 @@
   \vspace{0.10em}
   {\small\texttt{Zoo de Modelos 0-BP en HF (4 Modelos): \href{https://huggingface.co/collections/luisagreda-aidev/pwtp-zero-backprop-model-zoo-6b349ae6f19900f10d7a675d}{huggingface.co/collections/luisagreda-aidev/pwtp-zero-backprop-model-zoo}}\par}
   \vspace{0.15em}
-  {\small 31 de diciembre de 2026 (\texttt{v0.12.0})\par}
+  {\small 2 de enero de 2027 (\texttt{v1.0.0} --- Edici\'on TMLR)\par}
 \end{center}
 \vspace{-0.45em}
 
@@ -901,6 +901,34 @@ A lo largo de 5 modalidades cl\'inicas secuenciales reales de \textsc{MedMNIST v
   \includegraphics[width=\textwidth]{figs/fig12_v012_dit_90ep_rtx5080.pdf}
   \caption{\textsf{PWTP-DiT-S/2 v0.9.1} ($32{,}4$M, \texttt{RTX 5080 BF16}): Panel~A (compromiso FID-5K a 600\,s en BF16 de 7 bits), Panel~B (velocidad \#1 en GPU \'unica a $1.078$\,img/s, $1{,}45\times$ m\'as r\'apido que \textsf{Muon}) y Panel~C (escalamiento mon\'otono 0-BP de nitidez en \textsc{CIFAR-10} hasta 90 \'epocas logrando \textsf{FID-10K} oficial $= 13{,}37$ con \textsf{Heun-50}, $\text{CFG}{=}2{,}0$ y 0 pasos omitidos).}
   \label{fig:v012_dit}
+\end{figure}
+
+\subsection{Suite de Endurecimiento TMLR (\texttt{v1.0.0}, \texttt{RTX 3090 BF16}): 3 Semillas vs.\ \textsf{PASS-Proto}, \textsf{MeZO}/\textsf{Fixed-FA} y Convergencia 124{,}2M a 82{,}9M Tokens}
+\label{sec:v100_tmlr}
+Para cerrar las \'ultimas brechas de rigor de revista (TMLR), ejecutamos tres suites definitivas en \texttt{1$\times$ NVIDIA RTX 3090 (sm\_86, BF16)} auditadas en \texttt{results/tmlr\_v100/} junto con el conteo exacto de \textbf{206 teoremas p\'ublicos} en los 9 m\'odulos aut\'onomos de Lean~4.36.0 (29/29 controles negativos rechazados, Figura~\ref{fig:tmlr_es_lean}):
+\textbf{(1)~Exp~A --- 3 Semillas \textsf{PWTP-MedContinual v0.11.1} vs.\ SOTA \textsf{PASS-Proto} (CVPR~2021) y \textsf{LwF} (0 im\'agenes guardadas):} Sobre 5 hospitales \textsc{MedMNIST v2} ($31.384$ esc\'aneres no vistos, $[42, 77, 113]$, Figura~\ref{fig:tmlr_es_med}), 0-BP \textsf{SP-PE+KD} logra \textbf{$75{,}69 \pm 3{,}17\%$} ($F{=}11{,}96 \pm 3{,}28\%$, H1 retenido $75{,}05\%$, deriva $Q_{H_1} \le 9{,}72{\times}10^{-5}$, $\cos_{\max}\le 0{,}9401$), aplastando a \textsf{Backprop PASS-Proto} ($52{,}19 \pm 2{,}86\%$) por \textbf{$+23{,}49$\,pp} y a \textsf{Backprop LwF} ($51{,}88 \pm 4{,}57\%$) por \textbf{$+23{,}81$\,pp} en 3/3 semillas; incluso \textsf{0-BP Pure SP-PE} sin maestro ($51{,}80 \pm 3{,}12\%$) empata estad\'isticamente a ambos. En \textsc{Split-PathMNIST} CIL sin ID de tarea ($3{\times}3$, 3 semillas), 0-BP Woodbury logra \textbf{$70{,}28 \pm 4{,}10\%$} frente a \textsf{LwF} ($50{,}76 \pm 6{,}05\%$, $+19{,}52$\,pp) y \textsf{PASS-Proto} ($34{,}08 \pm 0{,}54\%$, $+36{,}20$\,pp).
+\textbf{(2)~Exp~B --- Baselines 0-BP en 124{,}2M \textsc{FineWeb-Edu} (180\,s, inicio compartido $58.023$\,PPL):} 0-BP \textsf{PWTP v0.8.0} alcanza \textbf{$214{,}03$\,PPL ($21{,}54\%$)}, superando en $2{,}33\times$ a \textsf{Fixed-FA} ($499{,}06$\,PPL) y en $200\times$ a \textsf{MeZO-SGD} ($42.852$\,PPL con $\text{lr}{=}10^{-4}$; $42.981$\,PPL con $\text{lr}{=}10^{-5}$), demostrando que el orden cero (SPSA) no logra preentrenar Transformers de 124M desde cero.
+\textbf{(3)~Exp~C --- Convergencia Larga 124{,}2M \textsc{FineWeb-Edu} (35~min = 2.100\,s/brazo, Figura~\ref{fig:tmlr_es_llm}):} 0-BP \textsf{PWTP} procesa \textbf{$82{,}89$M tokens reales} a \textbf{$39.465$\,tok/s} (\#1 en velocidad: $+32{,}4\%$ vs.\ \textsf{Muon}, $+12{,}6\%$ vs.\ \textsf{AdamW}) con \textbf{$6.039$\,MB VRAM} ($-33{,}7\%$ vs.\ \textsf{Muon}, $-36{,}1\%$ vs.\ \textsf{AdamW}) y converge mon\'otonamente sin mesetas a \textbf{$82{,}60$\,PPL ($30{,}48\%$, $\cos_{\max}{=}0{,}9654$)}, venciendo a \textsf{Backprop AdamW} ($92{,}12$\,PPL) en los 7 puntos de control ($\Delta{=}{-}9{,}52$\,PPL, $\text{IC}_{95}\,[-10{,}23,-8{,}81]$) y en 15M/30M/60M tokens exactos, mientras \textsf{Backprop Muon-5NS} ($76{,}56$\,PPL, $30{,}99\%$) conserva una ventaja de $-6{,}04$\,PPL ($0{,}51$\,pp acc) a costa de $+50{,}9\%$ m\'as VRAM y $-24{,}5\%$ menos velocidad.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig_tmlr_1_llm124m_long_and_baselines.pdf}
+  \caption{Resultados TMLR \texttt{v1.0.0} en 124{,}2M \textsc{FineWeb-Edu}: (A)~convergencia larga a 35~min ($82{,}9$M tokens, \texttt{RTX 3090 BF16}) venciendo a \textsf{AdamW} por $-9{,}52$\,PPL con $-33{,}7\%$ a $-36{,}1\%$ menos VRAM; (B)~victoria 3 semillas en \texttt{RTX 5080} sobre \textsf{Muon} y \textsf{AdamW}; (C)~duelo 180\,s frente a \textsf{Fixed-FA} y \textsf{MeZO-SGD}.}
+  \label{fig:tmlr_es_llm}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig_tmlr_2_medcontinual_3seed_pass.pdf}
+  \caption{Resultados TMLR \texttt{v1.0.0} a 3 semillas en visi\'on cl\'inica continua (0 im\'agenes de pacientes): (A)~5 hospitales \textsc{MedMNIST v2} donde 0-BP logra $75{,}69 \pm 3{,}17\%$ ($+23{,}49$\,pp sobre SOTA \textsf{PASS-Proto}, $+23{,}81$\,pp sobre \textsf{LwF}); (B)~\textsc{Split-PathMNIST} CIL sin ID de tarea ($70{,}28 \pm 4{,}10\%$, $+19{,}52$\,pp sobre \textsf{LwF}, $+36{,}20$\,pp sobre \textsf{PASS-Proto}).}
+  \label{fig:tmlr_es_med}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig_tmlr_3_lean4_206_ledger.pdf}
+  \caption{Registro completo de auditor\'ia formal \texttt{v1.0.0}: 206 teoremas p\'ublicos verificados por el n\'ucleo de Lean~4.36.0 en 9 m\'odulos aut\'onomos (0 Mathlib, 0 \texttt{sorryAx}, 0 \texttt{native\_decide}) y 29/29 controles negativos rechazados.}
+  \label{fig:tmlr_es_lean}
 \end{figure}
 
 \FloatBarrier

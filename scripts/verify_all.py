@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""One-command scientific audit for PWTP v0.11.0.
+"""One-command scientific audit for PWTP v1.0.0 (TMLR Edition).
 
 Verifies:
   1. All 10 Python unit test suites (CPU + GPU LLM/DiT/Prot/MedContinual parity + public API, 0 autograd).
-  2. All 9 standalone Lean 4.36.0 proof files (196 theorems, 0 sorryAx, 0 native_decide)
+  2. All 9 standalone Lean 4.36.0 proof files (206 public theorems, 0 sorryAx, 0 native_decide)
      and all 29/29 intentionally falsified negative controls in parallel (when `lean` is installed).
   3. Optional SHA-256 verification against `SHA256SUMS.txt` if present.
 """
@@ -92,7 +92,7 @@ def main() -> int:
             print(f"[FAIL] {rel}", file=sys.stderr)
             return res.returncode
 
-    print("\n=== 2. Standalone Lean 4.36.0 Proofs (196 Theorems + 29/29 Neg Controls) ===")
+    print("\n=== 2. Standalone Lean 4.36.0 Proofs (206 Public Theorems + 29/29 Neg Controls) ===")
     if lean:
         lean_dir = root_lean = ROOT / "lean"
         pos_files = [

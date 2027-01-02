@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Polar-Woodbury Target Propagation (PWTP): Competitive Deep Training Without Backpropagation, Zero-Weight-Read Probes, Replay-Free Continual Learning, and 33.5M–123.6M Modern LLMs on Multi-GPU"
+title: "Polar-Woodbury Target Propagation: Scalable Zero-Backpropagation Training Across Language, Diffusion, Proteins, and Replay-Free Continual Vision"
 message: "If you use PWTP, its zero-autograd Triton/Rust kernels, Lean 4 formal proofs, or benchmark suites in your research, please cite this work."
 type: software
 authors:
@@ -11,24 +11,27 @@ authors:
 repository-code: "https://github.com/luisagreda-aidev/pwtp"
 url: "https://github.com/luisagreda-aidev/pwtp"
 abstract: >-
-  Polar-Woodbury Target Propagation (PWTP, v0.1–v0.8.0) is a strictly
+  Polar-Woodbury Target Propagation (PWTP, v1.0.0) is a strictly
   zero-backpropagation deep learning framework executing globally inside
   @torch.no_grad() with requires_grad=False on every parameter (0 loss.backward()
   calls, verified zero autograd even inside torch.enable_grad()). PWTP unifies
-  Head-Aware and Adaptive-Lambda Group Gauss-Newton credit assignment,
-  associative scale-invariant two-sided Woodbury curvature, non-stationary
-  minimax Polar Express orthogonalization, 7 multi-threaded Rust NHWC C-ABI CPU
-  kernels, 7 zero-autograd Triton GPU kernels (including SRAM Flash-Credit
-  attention and fused AdamW+FP16), strictly 0-W-read Forward-Only Deep online
-  covariance probes, and zero-replay continual learning (ContinualRGB and
-  Q_cons null-space projection). Across consumer CPU suites and 2x NVIDIA Tesla
-  T4 GPU suites up to 123.55M GPT-2 Small scale, PWTP-LLM v0.8.0 Apex-GPU
-  beats both fair fast Backprop Muon-5NS (Batched+SDPA) and Backprop AdamW
-  (Fused+SDPA) in equal wall-clock perplexity, accuracy, throughput, 2-GPU
-  scaling (1.92x), and VRAM/OOM headroom while enforcing strict non-BP credit
-  separation (cos_max <= 0.9477 < 0.975), backed by 136 standalone Lean 4.36.0
-  theorems (0 Mathlib, 0 sorryAx, 0 native_decide, 20/20 negative controls
-  rejected).
+  Head-Aware and Gram-only Adaptive-Lambda Group Gauss-Newton credit assignment
+  (cos_max <= 0.9654 < 0.975), associative scale-invariant two-sided Woodbury
+  curvature, non-stationary minimax Polar Express and Subspace-Protected Polar
+  Express (SP-PE), 7 multi-threaded Rust NHWC C-ABI CPU kernels, 7 zero-autograd
+  native-FP16/BF16 Triton GPU kernels (including O(T) SRAM Flash-Credit attention
+  and fused AdamW+Shadow), strictly 0-W-read Forward-Only Deep online covariance
+  probes, and replay-free continual learning. Across 2x Tesla T4, RTX 3090,
+  RTX 5080, and consumer CPU suites, PWTP pretrains 124.2M GPT-2 Small LLMs on
+  real FineWeb-Edu (winning 3/3 seeds vs Muon-5NS and AdamW on RTX 5080,
+  converging monotonically to 82.60 PPL over 82.9M tokens on RTX 3090 beating
+  AdamW at 7/7 checkpoints with -36.1% VRAM, and outperforming 0-BP Fixed-FA and
+  MeZO-SGD by 2.33x and 200x), achieves 90-epoch CIFAR-10 FID-10K=13.37, ranks
+  #1 in frozen BLOSUM62 protein chemistry, and beats SOTA replay-free Backprop
+  PASS-Proto (+23.49 pp / +36.20 pp CIL) and LwF (+23.81 pp / +19.52 pp CIL)
+  across 3-seed 5-hospital MedMNIST v2 continual vision with 0 stored patient
+  images, backed by 206 standalone Lean 4.36.0 public theorems (0 Mathlib,
+  0 sorryAx, 0 native_decide, 29/29 negative controls rejected).
 keywords:
   - Backpropagation-Free Deep Learning
   - Target Propagation
@@ -54,8 +57,8 @@ identifiers:
     value: "10.5281/zenodo.25641480"
     description: "Zenodo Concept DOI (always resolves to the latest version)"
 doi: "10.5281/zenodo.25706322"
-version: "0.12.0"
-date-released: "2026-12-31"
+version: "1.0.0"
+date-released: "2027-01-02"
 license: MIT
 preferred-citation:
   type: article

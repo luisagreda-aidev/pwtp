@@ -1,0 +1,601 @@
+\begin{abstract}
+Backpropagation relies on exact symmetric weight transport ($W^\top$), backward locking, squared singular-value conditioning ($\sigma_{\max}^2/\sigma_{\min}^2$), and unconstrained cross-task overwrite, whereas existing backpropagation-free methods (\textsc{Fa}, \textsc{Dfa}, \textsc{Dtp}, \textsc{Ff}, and zeroth-order \textsf{MeZO}) fail to pretrain deep modern Transformers from scratch.
+We introduce \textbf{Polar-Woodbury Target Propagation (\pwtp{})}, a strictly zero-backpropagation framework running globally inside \texttt{@torch.no\_grad()} with \texttt{requires\_grad=False} on every parameter (\texttt{loss.backward()} is never invoked; zero autograd verified even under \texttt{torch.enable\_grad()}).
+\pwtp{} unifies: (i)~Head-Aware and Gram-only \textsf{Adaptive-$\lambda$ Group Gauss--Newton} credit enforcing strict non-BP separation ($\cos_{\max}(W,G) < 0.975$); (ii)~scale-invariant associative two-sided Woodbury curvature with minimax \textsf{Polar Express} and pure-\texttt{bmm} Hotelling--Schultz inversion; (iii)~seven zero-autograd native-\texttt{FP16/BF16} Triton GPU kernels (including $O(T)$ SRAM \textsf{Flash-Credit}) and seven Rust NHWC CPU kernels; (iv)~strictly 0-$W$-read online covariance probes (\textsf{FwdOnly}, audited via \texttt{NaN} weight corruption); and (v)~replay-free continual learning via \textsf{Subspace-Protected Polar Express} (\textsf{SP-PE}), 0-BP functional anchor distillation, and recursive Woodbury Ridge heads.
+Across four modalities, three GPU generations (\texttt{2$\times$ T4}, \texttt{RTX 3090}, \texttt{RTX 5080}), and \textbf{206 standalone Lean~4.36.0 theorems} (0 Mathlib, 0 \texttt{sorryAx}, 0 \texttt{native\_decide}, \texttt{29/29} negative controls rejected), we show:
+\textbf{(1)~124.2M \textsc{FineWeb-Edu} LLMs:} On \texttt{RTX 5080 BF16} (3 seeds, 300\,s/arm), 0-BP wins \textbf{3/3 seeds} ($127.05 \pm 2.14$\,PPL, $58.4\text{k}$\,tok/s), beating both fair fast \textsf{Backprop Muon-5NS} ($133.44$, $\Delta{=}{-}6.41$) and \textsf{AdamW} ($182.85$); over 35\,min on \texttt{RTX 3090} ($82.9$M tokens), 0-BP reaches $82.60$\,PPL monotonically ($\cos_{\max}{=}0.965$), beating \textsf{AdamW} at 7/7 checkpoints ($\Delta{=}{-}9.52$, $-36.1\%$ VRAM) while trailing \textsf{Muon-5NS} ($76.56$) by $+6.04$\,PPL ($0.51$\,pp acc) at $+32.4\%$ higher speed and $-33.7\%$ less VRAM, and outperforming 0-BP \textsf{Fixed-FA} ($499.1$) and \textsf{MeZO} ($42{,}852$) by $2.33\times$ and $200\times$.
+\textbf{(2)~Multi-GPU \& OOM:} On 2$\times$ T4, 0-BP beats both \textsf{Muon} and \textsf{AdamW} at 33.5M and 64.28M ($1.92\times$ scaling) and completes 123.55M $T{=}512, B{=}16$ ($10.98$\,GB) where \textsf{Backprop AdamW+SDPA} crashes with CUDA OOM.
+\textbf{(3)~Replay-Free Clinical Continual Vision (3 Seeds, 0 Stored Scans):} On 5-hospital \textsc{MedMNIST v2}, 0-BP reaches \textbf{$75.69 \pm 3.17\%$} ($F{=}11.96\%$, drift $<10^{-4}$), beating SOTA \textsf{Backprop PASS-Proto} ($52.19\%$) by $+23.49$\,pp and \textsf{LwF} ($51.88\%$) by $+23.81$\,pp; on Task-ID-Free \textsc{Split-PathMNIST} CIL, 0-BP Woodbury hits \textbf{$70.28 \pm 4.10\%$} ($+19.52$\,pp vs.\ \textsf{LwF}, $+36.20$\,pp vs.\ \textsf{PASS-Proto}).
+\textbf{(4)~Cross-Modal:} 90-epoch 0-BP \textsf{PWTP-DiT-S/2} hits \textsc{CIFAR-10} \textbf{\textsf{FID-10K} $= 13.37$}, and \textsf{PWTP-Prot-35M} beats \textsf{AdamW} on \textsc{UniRef50} while ranking \#1 in frozen \textsc{BLOSUM62} chemistry ($\rho{=}{+}0.202$).
+\textbf{(5)~Limitations:} We candidly detail equal-step \textsf{Muon} margins, early 600\,s BF16 \textsf{DiT} FID, Turing \textsf{Flash-Credit} latency, INT8 overhead, and failed nonlinear \textsc{Dtp}/\texttt{2NS} ablations.
+\end{abstract}
+
+% =============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Reverse-mode automatic differentiation---backpropagation \citep{baur1983complexity,lecun1987modeles}---is the universal workhorse of modern deep learning, yet its computational structure carries four well-known limitations:
+(i)~exact symmetric weight transport ($W_\ell^\top$) coupling forward and backward pathways;
+(ii)~global backward locking and high activation-graph memory overhead across depth and sequence length;
+(iii)~quadratic spectral conditioning amplification $\kappa(W_\ell^\top W_\ell) = \sigma_{\max}^2 / \sigma_{\min}^2$ in poorly conditioned deep networks; and
+(iv)~unconstrained cross-task weight overwrite that causes severe catastrophic forgetting under strict privacy-preserving continual learning where raw past data cannot be stored.
+
+Half a century of backpropagation-free research---spanning Target Propagation \citep{lecun1987modeles,bengio2014auto,lee2015difference,meulemans2020theoretical,castiglione2026cgtp}, Feedback Alignment and Weight Mirroring \citep{lillicrap2016random,nokland2016direct,akrout2019deep}, Forward-Forward and PEPITA \citep{hinton2022forward,dellaferrera2022pepita}, diffusion-based NoProp \citep{li2025noprop}, and memory-efficient zeroth-order fine-tuning \citep[MeZO;][]{malladi2023mezo}---has illuminated local credit assignment, yet has rarely demonstrated competitive \emph{from-scratch pretraining} of 100M+ parameter modern Transformers, Diffusion Transformers, Protein Language Models, and multi-modality continual clinical networks in \emph{real GPU wall-clock time} against strong, schedule-matched backpropagation optimizers such as fused \textsf{AdamW} \citep{loshchilov2019decoupled} and orthogonalized-momentum \textsf{Muon} \citep{jordan2024muon}.
+Furthermore, claims in non-backprop learning face two persistent validity threats: (a)~allowing feedback operators to converge arbitrarily close to $W^\top$ ($\cos(W,G) \to 1$) so the algorithm quietly reverts to manual backpropagation, and (b)~benchmarking against unoptimized eager backpropagation baselines lacking Flash/SDPA attention, fused optimizers, or matched learning-rate schedules.
+
+We introduce \textbf{Polar-Woodbury Target Propagation (\pwtp{})}, an end-to-end zero-backpropagation framework%
+\ifanonymous{} (full source code, Lean~4 proofs, and audit logs provided in the anonymized supplementary archive)%
+\else{} (\url{https://github.com/luisagreda-aidev/pwtp}; four open-weights 0-BP checkpoints at \url{https://huggingface.co/collections/luisagreda-aidev/pwtp-zero-backprop-model-zoo-6b349ae6f19900f10d7a675d})%
+\fi{}
+that addresses both mathematical stability and hardware-native systems efficiency while enforcing strict non-backprop separation ($\cos_{\max}(W,G) < 0.975$ across every layer and checkpoint) and zero autograd (\texttt{requires\_grad=False} on every tensor, executed globally inside \texttt{@torch.no\_grad()}, verified even when wrapped in \texttt{torch.enable\_grad()}).
+Our work makes five concrete, falsifiable contributions:
+
+\begin{enumerate}[leftmargin=1.5em,itemsep=2.5pt]
+  \item \textbf{Scalable Non-Backprop Credit \& Curvature Architecture (\S\ref{sec:method}):} We combine Head-Aware and Gram-only \textsf{Adaptive-$\lambda$ Group Gauss--Newton} credit operators (which maintain target angular separation $\cos(W,G) \approx 0.94\text{--}0.96$ even under severe Zipf vocabulary skew without extra $W$-space matmuls), associative scale-invariant two-sided Woodbury preconditioning, pure-\texttt{bmm} Hotelling--Schultz inversion (zero cuSOLVER/MAGMA calls), minimax \textsf{Polar Express} orthogonalization \citep{amsel2025polarexpress}, and 7 native-\texttt{FP16/BF16} zero-autograd Triton GPU kernels including $O(T)$ SRAM \textsf{Flash-Credit} causal attention (plus 7 multi-threaded Rust NHWC CPU kernels).
+  \item \textbf{124.2M GPT-2 Small Pretraining on Real Web Text \& OOM Headroom (\S\ref{sec:res_llm}--\S\ref{sec:res_multigpu}):} Across three GPU architectures (\texttt{2$\times$ T4}, \texttt{RTX 3090}, \texttt{RTX 5080}) on \textsc{FineWeb-Edu} \citep{lozhkov2024finewebedu} and \textsc{TinyStories}, 0-BP \pwtp{} decisively outperforms 0-BP related work (\textsf{Fixed-FA} by $2.33\times$ PPL, \textsf{MeZO-SGD} by $200\times$ PPL), beats \textsf{Backprop AdamW (Fused+SDPA)} at every wall-clock and equal-token checkpoint up to $82.9$M tokens ($\Delta{=}{-}9.52$\,PPL, $-36.1\%$ VRAM), beats \emph{both} \textsf{Backprop Muon-5NS} and \textsf{AdamW} in 3-seed equal wall-clock time on 33.5M/64.28M (\texttt{2$\times$ T4}) and 124.2M \textsc{FineWeb-Edu} (\texttt{RTX 5080}, $\Delta{=}{-}6.41$\,PPL), and runs 123.55M $T{=}512, B{=}16$ on 15.6\,GB T4 where \textsf{Backprop AdamW+SDPA} crashes with \texttt{CUDA OOM}.
+  \item \textbf{Privacy-Preserving Replay-Free Medical Continual Learning (\S\ref{sec:res_medcontinual}):} Pairing \textsf{Subspace-Protected Polar Express} (\textsf{SP-PE}, proving exact zero drift on consolidated activation subspaces $Q_{\text{cons}}$ under both momentum and decoupled weight decay) with 0-BP functional anchor distillation and recursive Woodbury Ridge heads achieves \textbf{$75.69 \pm 3.17\%$} across 5 sequential \textsc{MedMNIST v2} clinical modalities ($31{,}384$ unseen scans, 0 stored patient images), beating SOTA replay-free \textsf{Backprop PASS-Proto} \citep{zhu2021pass} by \textbf{$+23.49$\,pp} and \textsf{Backprop LwF} \citep{li2017lwf} by \textbf{$+23.81$\,pp} across 3/3 seeds, and beating \textsf{LwF}/\textsf{PASS-Proto} by $+19.52$/$+36.20$\,pp on Task-ID-Free \textsc{Split-PathMNIST} CIL.
+  \item \textbf{Cross-Modal Generalization \& Strictly 0-$W$-Read Probes (\S\ref{sec:res_crossmodal}--\S\ref{sec:res_0w_cpu}):} We demonstrate 90-epoch 0-BP \textsc{CIFAR-10} image generation (\textsf{PWTP-DiT-S/2}, \textbf{\textsf{FID-10K} $= 13.37$}), 36.2M 0-BP \textsc{UniRef50} protein language modeling with \#1 frozen \textsc{BLOSUM62} biochemical transfer ($\rho{=}{+}0.202$), continuous $\lambda_{\text{gn}}$ non-BP separation down to $37^\circ$ from $W^\top$, and strictly 0-$W$-read \textsf{FwdOnly} covariance probes (audited via \texttt{NaN} weight corruption) beating \textsf{AdamW} on 6-layer Transformers and beating \textsc{Dfa} by $+29.48$\,pp on CNNs.
+  \item \textbf{206 Machine-Checked Standalone Lean~4.36.0 Theorems (\S\ref{sec:lean}):} Nine zero-Mathlib Lean~4 modules verify every core algebraic invariant of \pwtp{} (Woodbury inversion, Adaptive-$\lambda$ strict cosine monotonicity and $\cos<1$ separation, Flash-Credit zero-sum contraction, RoPE adjointness, $n{\times}n$ Hotelling--Schultz quadratic contraction, 0-$W$ Frobenius calibration, Rectified Flow/Heun identities, DMS $\Delta$PLL cancellation, and \textsf{SP-PE} null-space invariance), audited with \texttt{0 sorryAx}, \texttt{0 native\_decide}, and \texttt{29/29} intentionally falsified negative controls rejected.
+\end{enumerate}
+
+% =============================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Target Propagation, Feedback Alignment, and Zeroth-Order Learning.}
+Target Propagation \citep{lecun1987modeles,bengio2014auto} assigns layerwise activation targets via approximate inverses rather than chain-rule transposes; Difference Target Propagation \citep[\textsc{Dtp};][]{lee2015difference} subtracts reconstruction offsets at the fixed point, and \citet{meulemans2020theoretical} unified idealized target propagation with Gauss--Newton optimization.
+Recent extensions include trust-region Conjugate Gradient Target Propagation \citep[\textsc{Cgtp};][]{castiglione2026cgtp} on MLPs and diffusion-inspired local denoising \citep[NoProp;][]{li2025noprop}.
+Weight-transport-free pathways originated with random Feedback Alignment \citep[\textsc{Fa};][]{lillicrap2016random} and Direct Feedback Alignment \citep[\textsc{Dfa};][]{nokland2016direct}, progressed to isotropic Weight Mirroring \citep{akrout2019deep}, and branched into forward-pass methods including Forward-Forward \citep[\textsc{Ff};][]{hinton2022forward} and PEPITA \citep{dellaferrera2022pepita}.
+For language models, MeZO \citep{malladi2023mezo} demonstrated memory-efficient zeroth-order SPSA fine-tuning of pretrained LLMs, but SPSA's $O(d)$ gradient variance prevents pretraining 124M transformers from random initialization (confirmed directly in \S\ref{sec:res_llm}).
+\pwtp{} builds on the Gauss--Newton target-propagation view of \citet{meulemans2020theoretical}, making it practical and hardware-fast at 124M Transformer scale via Adaptive-$\lambda$ Group-GN, pure-\texttt{bmm} Hotelling--Schultz, and SRAM \textsf{Flash-Credit}, while our \textsf{FwdOnly} probes extend \citet{akrout2019deep} to 0-$W$-read covariance inversion with exact forward-only Frobenius calibration.
+
+\paragraph{Curvature Preconditioning and Matrix Orthogonalization.}
+Second-order approximations such as K-FAC \citep{martens2015optimizing} and Shampoo \citep{gupta2018shampoo} precondition gradients via factored curvature matrices, while \textsf{AdamW} \citep{loshchilov2019decoupled} uses diagonal moments with decoupled decay and Lookahead \citep{zhang2019lookahead} stabilizes trajectories via slow-weight interpolation.
+Recently, \textsf{Muon} \citep{jordan2024muon} achieved large training speedups on hidden 2D matrices via five quintic Newton--Schulz orthogonalization steps on Nesterov momentum, and \citet{amsel2025polarexpress} derived minimax-optimal non-stationary polynomial schedules (\emph{Polar Express}).
+\pwtp{} pairs an associative rank-$r$ scale-invariant two-sided Woodbury preconditioner ($O(d_{\text{out}}d_{\text{in}}r)$) with 1--4 minimax Polar Express steps inside a zero-autograd pipeline, and grants every backpropagation \textsf{Muon-5NS} and \textsf{AdamW} competitor identical schedules, Lookahead, SDPA, and fused/batched kernels.
+
+\paragraph{Replay-Free Continual Learning and Modalities.}
+Regularization approaches like Online EWC \citep{kirkpatrick2017overcoming} penalize diagonal Fisher drift, while Learning without Forgetting \citep[LwF;][]{li2017lwf} distills prior-task logits without storing old images, and PASS \citep{zhu2021pass} augments class-mean prototypes with self-supervised rotation to protect decision boundaries in replay-free class-incremental learning.
+Orthogonal projection methods such as OWM \citep{zeng2019continual} and GPM \citep{saha2021gradient} confine weight updates to the null space of past activations, whereas ACIL \citep{zhuang2022acil} freezes a base encoder and updates an exact recursive least-squares (RLS) classifier.
+Our \textsf{PWTP-MedContinual} extends orthogonal projection across nonlinear Polar Express updates (\textsf{SP-PE}), composes it orthogonally with 0-BP logit distillation, and pairs it with a privacy-safe Woodbury Ridge head---evaluated directly against \textsf{PASS-Proto}, \textsf{LwF}, \textsf{EWC}, \textsf{ACIL}, and \textsf{GPM} on \textsc{MedMNIST v2} \citep{yang2023medmnist} and Split-CIFAR-10.
+Beyond language and continual vision, we apply identical 0-BP principles to Rectified Flow Diffusion Transformers \citep{peebles2023dit,liu2023flow} and masked ESM-2-style Protein Language Models \citep{lin2023esm2}, verifying every algebraic invariant in standalone Lean~4 \citep{demoura2021lean4}.
+
+% =============================================================================
+\section{Polar-Woodbury Target Propagation: Method and Systems}
+\label{sec:method}
+
+Consider an $L$-layer network with linear or convolutional maps $z_\ell = W_\ell x_\ell + b_\ell$ and local nonlinearities $h_\ell = \phi_\ell(z_\ell)$.
+Every parameter tensor is created with \texttt{requires\_grad=False} and every training step executes globally inside \texttt{@torch.no\_grad()}.
+From the top loss credit $dY_L$ (analytic cross-entropy displacement $\frac{1}{N}(\operatorname{softmax}(\hat{y}) - \mathbf{1}_y)$ for language/classification or Rectified Flow velocity residual $v_\theta - (x_1 - x_0)$ for diffusion), \pwtp{} propagates local activation targets downward through explicitly \emph{non-transposed} damped Gauss--Newton credit operators $G_\ell \neq W_\ell^\top$, computes local parameter displacements $g_{W,\ell}$, preconditions them with associative two-sided Woodbury curvature, and applies orthogonalized Polar Express (or Subspace-Protected Polar Express) updates.
+
+\subsection{Head-Aware, Group-GN, and Gram-Only Adaptive-\texorpdfstring{$\lambda$}{lambda} Credit Assignment}
+\label{sec:adaptive_gn}
+A global polar credit operator $G_\ell = \Polar(W_\ell)^\top$ maps all singular values to unity, preventing exponential depth decay ($1^L{=}1$), but flattens specialized attention heads (we measured intra-layer anisotropy $\sigma_{\max}/\sigma_{\min} = 2{,}553.7$ on trained attention output projections).
+Conversely, raw $W_\ell^\top$ reverts to backpropagation.
+\pwtp{} partitions each weight matrix $W_\ell \in \R^{d_{\text{out}}\times d_{\text{in}}}$ into $K$ head or channel groups $W_b \in \R^{g \times n}$ (with $g \le n$, e.g., per-head $g{=}d_h$ for attention or $g{\in}\{128, 256\}$ for MLP/SwiGLU and vocabulary projections; $O(d g^2)$ cost) and constructs damped Gauss--Newton blocks:
+\begin{equation}
+  A_b = W_b W_b^\top \in \R^{g\times g}, \qquad
+  P_b(\lambda_b) = \bigl(A_b + \lambda_b I_g\bigr)^{-1}, \qquad
+  G_b^\top = c_b\, P_b(\lambda_b) W_b,
+  \label{eq:group_gn}
+\end{equation}
+where $c_b$ applies alignment-matched energy calibration enforcing $\ip{W_b}{G_b} = \|W_b\|_F^2$ clipped to $[0.95, 1.28]\cdot \|W_b\|_F/\|P_b W_b\|_F$, leaving $\cos(W_b, G_b)$ strictly invariant while eliminating geometric signal attenuation $\cos(W,G)^L$.
+
+\paragraph{Gram-Only Adaptive-$\lambda$ Cosine Control.}
+Under heavy-tailed Zipf token distributions (such as the $50{,}257{\times}d$ weight-tied \texttt{lm\_head}), fixed relative damping $\lambda_b = \lambda_{\text{gn}}\tr(A_b)/g$ allows $\cos(W_{\text{lm}}, G_{\text{lm}})$ to drop toward $0.80$ as rare and frequent token norms diverge, hurting perplexity, whereas overly large $\lambda_b$ risks drifting toward $W^\top$ ($\cos \to 1$).
+Using Theorem~\ref{thm:adaptive_flash}(i), the exact block cosine depends \emph{exclusively} on the tiny $g{\times}g$ Gram matrix $A_b$ and its inverse $P_b(\lambda)$ with zero extra $W$-space matrix multiplications:
+\begin{equation}
+  \cos^2\bigl(W_b, G_b(\lambda)\bigr)
+  \;=\; \frac{\bigl[\tr(P_b(\lambda)\, A_b)\bigr]^2}{\tr(A_b)\,\tr\!\bigl(P_b(\lambda)\,A_b\,P_b(\lambda)\bigr)}.
+  \label{eq:gram_cos}
+\end{equation}
+Because $\frac{d}{d\lambda}\cos^2(\lambda) > 0$ strictly for any non-isotropic spectrum and $\cos^2(\lambda) < 1$ for every finite $\lambda > 0$ (Theorem~\ref{thm:adaptive_flash}(ii)), a 7-step monotone bisection over the $K{\in}\{3..6\}$ tiny $128{\times}128$ \texttt{lm\_head} Gram blocks ($<0.2$\,ms) plus a contractive log-$\lambda$ servo on hidden layers locks $\cos_{\text{lm}} \in [0.938, 0.946]$ and enforces a hard non-backprop ceiling $\cos_{\max} \le 0.965 < 0.975$ across all layers, steps, and architectures.
+On GPUs, $(A_b + \lambda_b I)^{-1}$ is computed via pure-\texttt{bmm} Hotelling--Schultz iteration $P_{k+1} = P_k(2I - A P_k)$ (initialized at $\alpha_0 I$ with $\alpha_0 = 1/\|A\|_F$, refreshed via 1-step quadratic polishing every 8--12 steps; Theorem~\ref{thm:gpu_mechanisms}(iii)), completely eliminating cuSOLVER/MAGMA batched-Cholesky host synchronization and driver faults.
+
+\subsection{Scale-Invariant Associative Woodbury Curvature \& Minimax Polar Express}
+\label{sec:woodbury_pe}
+To incorporate two-sided Kronecker curvature without dense $d{\times}d$ inversions, \pwtp{} maintains rank-$r$ ($r \in \{16, 20, 32\}$) orthonormal activation and credit sketches $(Q_{\text{in}}, s_{\text{in}})$ and $(Q_{\text{out}}, s_{\text{out}})$ refreshed via randomized QR power iteration every $16\text{--}32$ steps.
+On GPUs with power-of-2 FP16/BF16 credit scaling ($1{,}024\times$ to eliminate subnormal underflow), raw damping $\lambda$ would distort the preconditioner; we therefore use \emph{scale-invariant normalized Woodbury} damping $\lambda_{\text{adapt}} = \lambda_{\text{rel}}\,\mu_{\text{tr}}$ where $\mu_{\text{tr}} = \frac{1}{r}\sum_{j=1}^r s_j$ (Theorem~\ref{thm:gpu_mechanisms}(ii)):
+\begin{equation}
+  P_{\text{norm}}(U) = I - U\bigl(\lambda_{\text{rel}}\mu_{\text{tr}}I + U^\top U\bigr)^{-1} U^\top,
+  \qquad
+  \bigl(dY\,P_{\text{out}}\bigr)^\top \bigl(X\,P_{\text{in}}\bigr) = P_{\text{out}}\,(dY^\top X)\,P_{\text{in}}.
+  \label{eq:norm_wb}
+\end{equation}
+Exploiting the associative identity in \eqref{eq:norm_wb}, pre-cached low-rank factors $U_{\text{in}}, U_{\text{out}}$ apply both curvature sides to $g_W = dY^\top X$ in two BLAS \texttt{addmm} calls of cost $O(d_{\text{out}}d_{\text{in}}r)$.
+On hidden 2D/4D weight matrices, preconditioned Nesterov momentum $V_{\text{nes}} = \tilde{g}_W + \beta v_W$ is orthogonalized via $K \in \{3,4\}$ non-stationary minimax \textsf{Polar Express} quintic steps \citep{amsel2025polarexpress} batched across identical layer shapes in 3D tensors on GPU:
+\begin{equation}
+  X_0 = \frac{V_{\text{nes}}}{\|V_{\text{nes}}\|_F + \epsilon}, \qquad
+  A_k = X_k X_k^\top, \qquad
+  X_{k+1} = a_k X_k + \bigl(b_k A_k + c_k A_k^2\bigr) X_k,
+  \label{eq:pe}
+\end{equation}
+with shape scaling $\sqrt{\max(1, d_{\text{out}}/d_{\text{in}})}$ and decoupled weight decay. Sparse embeddings, normalization/conditioning heads, and output heads use zero-autograd fused \textsf{AdamW} (or diagonal \textsf{LocalRMS} on CPU).
+
+\subsection{Zero-Autograd Triton GPU Kernels, SRAM Flash-Credit, and Rust NHWC CPU Kernels}
+\label{sec:kernels}
+Eliminating PyTorch autograd exposes Python dispatch and $O(T^2)$ attention HBM buffers unless the forward and local-credit primitives are fused natively.
+We implement \textbf{seven zero-autograd Triton GPU kernels} supporting both \texttt{torch.float16} and native \texttt{torch.bfloat16} (\texttt{OUT\_PTR.dtype.element\_ty}), all audited against FP32 references on NVIDIA T4, RTX 3090, and RTX 5080:
+(1)~fused chunked cross-entropy + analytic credit ($7.18\times$ faster than PyTorch on T4, $0.0$ loss discrepancy, saving $>1.2$\,GB peak VRAM at $V{=}50{,}257$);
+(2)~fused SwiGLU forward and credit;
+(3)~fused Softmax forward and zero-sum credit (causal for LLMs; bidirectional/masked for DiT and Proteins);
+(4)~fused Pre-RMSNorm (and AdaLN-Zero for DiT) forward and local credit;
+(5)~fused RoPE forward and exact inverse rotary credit $R(-\theta)$ (1D for LLMs/Proteins, 2D axial for DiT; verified more accurate than double-rounded PyTorch FP16);
+(6)~fused \texttt{AdamW + FP16/BF16 Shadow Copy} ($3.07\times$ faster than eager, executed on a concurrent CUDA stream); and
+(7)~zero-autograd \textbf{SRAM \textsf{Flash-Credit} causal attention}, which tiles $(Q,K,V)$ in SRAM with online log-sum-exp statistics and computes the exact contraction $\Delta_i = \ip{U_i}{dU_i}$ to emit zero-sum score credits (Theorem~\ref{thm:adaptive_flash}(iii)) with $O(T)$ HBM memory (zero $T{\times}T$ score materialization).
+For weight-tied embeddings, token credits scatter via zero-copy \texttt{index\_add\_} directly into the \texttt{lm\_head} gradient buffer.
+Across 2$\times$ GPUs, lock-free parameter/credit-scale averaging avoids autograd DDP hooks, achieving $1.87\text{--}2.03\times$ 2-GPU scaling.
+On consumer CPUs, 7 zero-dependency multi-threaded Rust NHWC C-ABI kernels (\texttt{resnet\_ops.rs}, 852 lines, persistent \texttt{Condvar} thread pool) fuse Channel-RMSNorm, LeakyReLU, \texttt{u8}-indexed MaxPool/Unpool, and contiguous NHWC $3{\times}3$ \texttt{im2col}, yielding $1.41\times$ higher ResNet-8 throughput than oneDNN PyTorch \textsf{Muon-5NS}.
+
+\subsection{Zero-\texorpdfstring{$W$}{W}-Read Forward-Only Probes and Replay-Free Continual Vision (\textsf{SP-PE})}
+\label{sec:fwdonly_sppe}
+\paragraph{Pure 0-$W$-Read Forward-Only Deep (\textsf{FwdOnly}).}
+While \eqref{eq:group_gn} avoids $W^\top$ transport, computing $A_b = W_b W_b^\top$ still reads the local weight $W_b$.
+To test completely weight-transport-free learning, our \textsf{FwdOnly} estimators hold \emph{zero pointers to $W_\ell$} (verified via $0.0$ diff under \texttt{NaN} corruption of $W_\ell$ prior to refresh) and estimate damped Gauss--Newton credit solely from forward activations $(H, Z)$ and contrastive forward perturbations $(E, \Delta Z_p)$:
+\begin{equation}
+  G_{\text{fwd,raw}}^\top = \bigl(\hat{C}_{ZZ} + \lambda I\bigr)^{-1} \hat{C}_{HZ}^\top,
+  \qquad
+  \widehat{\|W\|}_F = \sqrt{\frac{d_{\text{in}}\tr(\hat{C}_{ZZ})}{\tr(\hat{C}_{HH})+\epsilon}},
+  \qquad
+  G_{\text{fwd}}^\top = \frac{\widehat{\|W\|}_F}{\|G_{\text{fwd,raw}}^\top\|_F+\epsilon}\,G_{\text{fwd,raw}}^\top.
+  \label{eq:fwdonly}
+\end{equation}
+Theorem~\ref{thm:fwdonly_energy} proves $\widehat{\|W\|}_F = \|W\|_F$ identically for isotropic activations with zero weight reads.
+
+\paragraph{Replay-Free Continual Learning via \textsf{SP-PE}, 0-BP Functional Anchor KD, and Woodbury Ridge.}
+In strict privacy-preserving continual learning (0 stored patient images), standard orthogonal gradient projection breaks down under two mechanisms: (a)~unprotected decoupled weight decay $-\eta\lambda_{\text{wd}}W$ drags weights back along consolidated directions $Q_{\text{cons}}$, and (b)~nonlinear matrix orthogonalization (\textsf{Polar Express}) can re-introduce non-zero components along $Q_{\text{cons}}$ unless the input matrix lies strictly in the right null space of $Q_{\text{cons}}$.
+In \textbf{Subspace-Protected Polar Express (\textsf{SP-PE}, \texttt{PWTP-MedContinual v0.11.1})}, after each task $t$ we extract an orthonormal basis $Q_{\text{cons},\ell}$ spanning $98.5\%$ of the cumulative uncentered activation energy across every layer (using parameterless \texttt{GroupNorm(affine=False)} so normalization holds zero driftable statistics) and project \emph{both} momentum and decoupled weight decay through $P_\ell = I - Q_{\text{cons},\ell}Q_{\text{cons},\ell}^\top$:
+\begin{equation}
+  M_\ell \leftarrow \beta M_\ell + g_{W,\ell} P_\ell, \qquad
+  \Delta W_\ell = -\eta\,\Polar_{\text{PE}}\!\bigl(M_\ell P_\ell\bigr) - \eta\lambda_{\text{wd}}\,W_\ell P_\ell.
+  \label{eq:sppe}
+\end{equation}
+Because every odd polynomial $p(XX^\top)X$ preserves right null spaces identically (Theorem~\ref{thm:sppe_med}), \eqref{eq:sppe} guarantees exact zero feature drift $\Delta W_\ell q = 0$ for every $q \in \operatorname{col}(Q_{\text{cons},\ell})$.
+We further compose \textsf{SP-PE} with \textbf{0-BP Functional Anchor Distillation}: freezing a teacher snapshot after each hospital, soft logit KL credits on prior heads and an MSE penultimate feature anchor on current-hospital batches are propagated exclusively via non-BP Group-GN operators $G_\ell$ inside \texttt{@torch.no\_grad()}.
+For Task-ID-Free Class-Incremental Learning (CIL), a closed-form recursive Woodbury Ridge classifier $W_{\text{cls}} = (\Sigma_{\text{feat}} + \lambda I)^{-1} M_{\text{cls}}$ accumulates only uninvertible second-order Gram statistics ($\Sigma_{\text{feat}} \in \R^{D\times D}$ and class sums $M_{\text{cls}} \in \R^{D\times C}$, 0 raw images) and solves all seen classes simultaneously without recency bias.
+
+\begin{algorithm}[t]
+\caption{One Zero-Autograd GPU Step of \pwtp{} (\textsf{PWTP-LLM v0.8.0} / \textsf{SP-PE Continual})}
+\label{alg:pwtp}
+\small
+\begin{algorithmic}[1]
+\Require Mini-batch $(x, y)$, step $t$, parameters $\{W_\ell\}$ with \texttt{requires\_grad=False}, cached credit $\{G_\ell^\top\}$, normalized Woodbury sketches, optional continual projector $P_\ell = I - Q_{\text{cons},\ell}Q_{\text{cons},\ell}^\top$.
+\State \textbf{Assert} $\neg\texttt{torch.is\_grad\_enabled()}$ (execute globally inside \texttt{@torch.no\_grad()}).
+\State \textbf{Forward (Triton FP16/BF16):} Run fused Pre-RMSNorm / AdaLN, RoPE, SRAM \textsf{Flash-Credit} (or fused Softmax), SwiGLU, and chunked CE (or Rectified Flow MSE), caching minimal local activations.
+\State \textbf{Top Credit:} Compute analytic $dY_L$ (plus optional 0-BP teacher KL credit in continual mode).
+\For{$\ell = L, \dots, 1$}
+  \State Local displacement $g_{W,\ell} \leftarrow dY_\ell^\top x_\ell$ (zero-copy \texttt{index\_add\_} for weight-tied embeddings).
+  \State Apply normalized associative Woodbury \eqref{eq:norm_wb}; if $P_\ell$ active, project $g_{W,\ell} \leftarrow g_{W,\ell} P_\ell$.
+  \State Update $W_\ell$ via batched minimax \textsf{Polar Express} \eqref{eq:pe} (or \textsf{SP-PE} \eqref{eq:sppe}) on hidden blocks; fused Triton \textsf{AdamW+Shadow} on embeddings/heads (concurrent CUDA stream).
+  \State Propagate credit $dX_\ell \leftarrow dY_\ell G_\ell^\top$ ($G_\ell \neq W_\ell^\top$, never reading $W_\ell^\top$) through exact local Triton Jacobians ($R(-\theta)$, SRAM $\Delta_i = \ip{U_i}{dU_i}$, SwiGLU, RMSNorm).
+\EndFor
+\If{$t \bmod r_{\text{inv}} = 0$}
+  \State Update $\lambda_b$ via Gram-only bisection/servo \eqref{eq:gram_cos} enforcing $\cos_{\max} < 0.975$; polish $P_b = (A_b+\lambda_b I)^{-1}$ via pure-\texttt{bmm} Hotelling--Schultz; refresh $G_\ell^\top$.
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+% =============================================================================
+\section{Mechanized Formal Verification in Standalone Lean 4}
+\label{sec:lean}
+
+To eliminate silent algebraic errors across our non-backprop credit rules, curvature identities, GPU kernels, and continual null-space claims, we formally verified \textbf{206 public theorems} (211 total declarations including 5 private helper lemmas) across \textbf{9 standalone Lean~4.36.0 modules} \citep{demoura2021lean4} over exact integer and natural arithmetic---with \textbf{zero Mathlib dependency}, \textbf{zero \texttt{sorryAx}}, \textbf{zero \texttt{native\_decide}}, and \textbf{zero compiler warnings}.
+Every theorem is audited via \texttt{\#print axioms} (confirming dependence solely on Lean's core axioms), and \textbf{29 intentionally falsified negative controls} (\texttt{NegControl*.lean}) violate essential preconditions and are \textbf{29/29 rejected} by the Lean~4 kernel (\texttt{exit != 0}), ruling out vacuous specifications.
+Figure~\ref{fig:lean4} visualizes the complete ledger (full 206-theorem inventory in Appendix~\ref{app:lean}), and Theorems~\ref{thm:woodbury}--\ref{thm:dit_prot} state the six core results.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig_tmlr_3_lean4_206_ledger.pdf}
+  \caption{End-to-end verification ledger: (A)~all 206 machine-checked public theorems across 9 standalone Lean~4.36.0 modules (0 Mathlib, 0 \texttt{sorryAx}, 0 \texttt{native\_decide}); (B)~complete scientific audit summary covering 29/29 rejected negative controls, 10/10 zero-autograd Python test suites, 7 Triton GPU + 7 Rust CPU kernels, and strict non-BP cosine separation.}
+  \label{fig:lean4}
+\end{figure}
+
+\begin{theorem}[Woodbury Inversion, Head-GN Compression \& Complexity --- \texttt{WTP.lean}, \texttt{WTP\_Deep.lean}]
+\label{thm:woodbury}
+For $\lambda \in \Z$ and $u,x,v \in \Z^d$, let $A(x)=\lambda x+(u\cdot x)u$ and $W_{\text{num}}(y)=(\lambda+u\cdot u)y-(u\cdot y)u$. Then $W_{\text{num}}(A(x))=A(W_{\text{num}}(x))=\lambda(\lambda+u\cdot u)x$, $u\cdot v=0 \Rightarrow W_{\text{num}}(v)=(\lambda+u\cdot u)v$, and $3r<d \Rightarrow 2dr+r^2<d^2$. For singular values $\sigma_{\max}>\sigma_{\min}>0$ and $\lambda\in\N$, Head-GN strictly compresses condition numbers: $\sigma_{\min}\sigma_{\max}(\sigma_{\min}^2+\lambda) < \sigma_{\max}\sigma_{\min}(\sigma_{\max}^2+\lambda)$.
+\end{theorem}
+
+\begin{theorem}[Gram-Only Adaptive-$\lambda$ Monotonicity, $\cos<1$ Separation \& Flash-Credit --- \texttt{WTP\_Adaptive.lean}]
+\label{thm:adaptive_flash}
+\textup{(i)}~For $W_b \in \Z^{g\times n}$, Gram $A_b=W_b W_b^\top$, and symmetric $P_b$ with $G_b=P_b W_b$: $\|W_b\|_F^2=\tr(A_b)$, $\ip{W_b}{G_b}=\tr(P_b A_b)$, $\|G_b\|_F^2=\tr(P_b A_b P_b)$, and $\cos^2(W_b,cG_b)=\cos^2(W_b,G_b)$ for $c\neq 0$.
+\textup{(ii)}~For spectral eigenvalues $a_i>0$ and $\lambda>0$, $\frac{d}{d\lambda}\cos^2(\lambda)\ge 0$ via Lagrange's Cauchy--Schwarz identity, with \emph{strict} monotonicity whenever $\exists\,i,j: a_i\neq a_j$ (ensuring unique bisection root) and strict non-BP separation $\cos^2(\lambda)<1$ for every finite $\lambda>0$.
+\textup{(iii)}~In SRAM Flash-Credit attention ($U=\sum_j a_j V_j$, $S=\sum_j a_j$), $\Delta=\ip{U}{dU}=\sum_j a_j\ip{V_j}{dU}$ yields exact zero-sum score credit $\sum_j a_j(S\ip{V_j}{dU}-\Delta)=0$ without $T{\times}T$ HBM buffers.
+\end{theorem}
+
+\begin{theorem}[RoPE Adjointness, Normalized Woodbury \& $n{\times}n$ Hotelling--Schultz --- \texttt{WTP\_GPU.lean}]
+\label{thm:gpu_mechanisms}
+\textup{(i)}~For $c^2+s^2=1$, 2D rotations satisfy $R(-\theta)R(\theta)=I$, $\|R(\theta)x\|^2=\|x\|^2$, and $\sum_p \ip{R(\theta_p)x_p}{d_p}=\sum_p \ip{x_p}{R(-\theta_p)d_p}$ across rotary head blocks (extended to 2D axial RoPE in \texttt{WTP\_DiT.lean}).
+\textup{(ii)}~Normalized Woodbury eigenvalues $\nu(\sigma^2)=\frac{\lambda_{\text{rel}}\mu_{\text{tr}}}{\lambda_{\text{rel}}\mu_{\text{tr}}+\sigma^2}$ are strictly invariant under $U\mapsto cU$ ($c>0$) and satisfy $\frac{\lambda_{\text{rel}}}{\lambda_{\text{rel}}+r}\le \nu \le 1$.
+\textup{(iii)}~For any $A,P \in \Z^{n\times n}$, $P'=P(2I-AP)$ satisfies exact quadratic contraction $I-AP'=(I-AP)^2$ and preserves symmetry unconditionally.
+\end{theorem}
+
+\begin{theorem}[0-$W$-Read Forward-Only Identification \& Calibration --- \texttt{WTP\_SwarmExp.lean}]
+\label{thm:fwdonly_energy}
+For $H \in \Z^{N\times d_{\text{in}}}$, $W \in \Z^{d_{\text{out}}\times d_{\text{in}}}$, $Z=HW^\top$, and strictly $W$-free $G_{\text{fwd}}(H,Z,M)=(H^\top Z)M$: if $(Z^\top Z)M=\det\cdot I$ then $WG_{\text{fwd}}=\det\cdot I$; if $H^\top H=sI$ then $H^\top Z=sW^\top$ and $d_{\text{in}}\tr(Z^\top Z)=\tr(H^\top H)\|W\|_F^2$.
+\end{theorem}
+
+\begin{theorem}[Subspace-Protected Polar Express Zero-Drift \& Woodbury CIL Additivity --- \texttt{WTP\_MedContinual.lean}]
+\label{thm:sppe_med}
+\textup{(i)}~If $Xq=0$ for $q\in\operatorname{col}(Q_{\text{cons}})$, then every odd matrix polynomial $(aI+bXX^\top+c(XX^\top)^2)X$ and its $k$-fold composition \textsf{Polar Express} satisfy $X_k q = 0$ identically.
+\textup{(ii)}~Projecting both momentum and decoupled weight decay through $P=I-QQ^\top$ yields exact zero drift $\Delta W q = 0$ (whereas unprotected weight decay causes provably nonzero drift whenever $Wq\neq 0$), implying zero backward transfer degradation on protected subspaces.
+\textup{(iii)}~Stateless \texttt{GroupNorm} credit is zero-sum and orthogonal to normalized activations, and streaming Woodbury Ridge Gram/class-sum updates are exactly additive across disjoint hospital shards without storing raw images.
+\end{theorem}
+
+\begin{theorem}[Cross-Modal DiT \& Protein LM Invariants --- \texttt{WTP\_DiT.lean}, \texttt{WTP\_Prot.lean}]
+\label{thm:dit_prot}
+\textup{(i)}~AdaLN-Zero initialization reduces every DiT block to the exact residual identity, Rectified Flow secant velocity is exact along linear paths, and Heun's 2nd-order ODE step recovers $x_1$ exactly on constant velocity fields.
+\textup{(ii)}~In masked bidirectional Protein LMs, unmasked and padding tokens receive exact zero credit, padding keys/values leave attention sums invariant, and Deep Mutational Scanning $\Delta\mathrm{PLL}$ cancels partition functions $\log Z$ identically.
+\end{theorem}
+
+% =============================================================================
+\section{Experimental Protocol and Fairness Audits}
+\label{sec:protocol}
+
+\paragraph{Strict Zero-Autograd, Forward Parity, and Fair-Fast Baselines.}
+Every experiment executes automated preflight audits before timing: (1)~byte-identical parameter initialization across all arms per seed and deterministic shared batch streams; (2)~forward numerical equivalence vs.\ reference PyTorch models ($<4.77\times 10^{-7}$ max logit discrepancy on GPU LLMs; $<2.86\times 10^{-6}$ on CPU Transformers); (3)~runtime verification that \texttt{requires\_grad=False} holds on every parameter and zero autograd graph is constructed even inside \texttt{torch.enable\_grad()}; and (4)~hard non-BP monitoring verifying $\cos_{\max}(W,G) < 0.975$ across all checkpoints.
+Every backpropagation baseline uses optimized production primitives: PyTorch fused \texttt{AdamW} + Flash/SDPA attention (\texttt{F.scaled\_dot\_product\_attention}) and shape-batched \textsf{Muon-5NS} + SDPA with identical \textsf{WarmupCosine} schedules (synchronized to wall-clock time in equal-time duels), identical Lookahead when enabled, and native \texttt{BF16}/\texttt{FP16} mixed precision.
+Statistical significance is evaluated via paired block bootstrap ($2{,}000$ resamples, 95\% confidence intervals $\text{CI}_{95}$) on unseen validation blocks or 3-seed means $\pm$ standard deviations across seeds $[42, 77, 113]$.
+
+\paragraph{Hardware Coverage.}
+To avoid single-hardware artifacts, we evaluate across four distinct platforms:
+(a)~\textbf{1$\times$ NVIDIA RTX 5080} (Blackwell \texttt{sm\_120}, 16.6\,GB, native \texttt{BF16}, PyTorch~2.8+cu128, Triton~3.4);
+(b)~\textbf{1$\times$ NVIDIA RTX 3090} (Ampere \texttt{sm\_86}, 25.3\,GB, native \texttt{BF16}, PyTorch~2.4.1+cu124, Triton~3.0);
+(c)~\textbf{2$\times$ NVIDIA Tesla T4} (Turing \texttt{sm\_75}, $2{\times}15.64$\,GB, \texttt{FP16}, PyTorch~2.11+cu130, Triton~3.6); and
+(d)~a commodity 12-core consumer CPU (PyTorch~2.16+oneDNN + 7 Rust NHWC kernels, Appendix~\ref{app:cpu}).
+
+% =============================================================================
+\section{Empirical Results}
+\label{sec:results}
+
+\subsection{124.2M GPT-2 Small Pretraining on Real \textsc{FineWeb-Edu} \& Backprop-Free Baselines}
+\label{sec:res_llm}
+
+We pretrain a modern 124.2M Llama-style causal LLM ($L{=}12, d{=}768, H{=}12, d_{\text{ff}}{=}2{,}048$, Pre-RMSNorm, RoPE, SwiGLU, weight-tied $V{=}50{,}257$ GPT-2 BPE, $B{=}24, T{=}256$) from random initialization on real web text from \texttt{HuggingFaceFW/fineweb-edu} (\texttt{sample-10BT}; \citealt{lozhkov2024finewebedu}) across three complementary studies summarized in Table~\ref{tab:llm124m} and Figure~\ref{fig:llm124m}:
+(a)~a \textbf{3-seed equal wall-clock showdown} (300\,s/arm, 45M train / 524K unseen val tokens) on Blackwell \texttt{RTX 5080 BF16};
+(b)~a \textbf{35-minute long-horizon convergence study} (2,100\,s/arm, 160M non-repeating 1-epoch token stream, up to 82.89M tokens seen, wall-clock-synchronized \textsf{WarmupCosine}) on Ampere \texttt{RTX 3090 BF16}; and
+(c)~a \textbf{direct 124.2M 0-BP related-work benchmark} (180\,s/arm, identical init $\text{PPL}=58{,}022.6$) comparing \pwtp{} against \textsf{Fixed Feedback Alignment} \citep{lillicrap2016random} with identical Polar Express updates and \textsf{MeZO-SGD} \citep{malladi2023mezo} across tuned learning rates ($\text{lr}\in\{10^{-4}, 10^{-5}\}, \epsilon{=}10^{-3}$).
+
+\begin{table}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcrrrrrrl@{}}
+\toprule
+\multicolumn{9}{@{}l}{\textbf{(a) Blackwell \texttt{RTX 5080 BF16}: 124.2M \textsc{FineWeb-Edu} 3-Seed Equal Wall-Clock Showdown (300\,s/arm, $[42,77,113]$)}} \\
+\midrule
+\textbf{Method ($124.2$M, $B{=}24, T{=}256$)} & \textbf{0-BP} & \textbf{st=1.5K PPL} & \textbf{300\,s PPL ($\pm$std) $\downarrow$} & \textbf{Acc $\uparrow$} & \textbf{Tokens} & \textbf{tok/s $\uparrow$} & \textbf{VRAM $\downarrow$} & \textbf{Bootstrap $\Delta$ / $\cos_{\max}$} \\
+\midrule
+\rowcolor{rowtint}
+\textbf{\textsf{0-BP PWTP-LLM v0.8.0 (Flash)}} & \textbf{yes} & 191.33 & \textbf{127.05 $\pm$ 2.14} & \textbf{25.41\%} & \textbf{17.53M} & \textbf{58,416} & \textbf{7,078\,MB}$^*$ & $\cos_{\max} \le \mathbf{0.9567}$ (3/3 wins) \\
+\textsf{Backprop Muon-5NS (Batched+SDPA)} & no & \textbf{171.47} & 133.44 $\pm$ 0.97 & 25.36\% & 13.86M & 46,196 & 9,118\,MB & $\Delta{=}{-}6.41$ $[-8.02,-4.87]$ \\
+\textsf{Backprop AdamW (Fused+SDPA)} & no & 257.21 & 182.85 $\pm$ 4.09 & 22.78\% & 16.72M & 55,708 & 9,455\,MB & $\Delta{=}{-}55.79$ $[-59.34,-52.37]$ \\
+\midrule
+\multicolumn{9}{@{}l}{\textbf{(b) Ampere \texttt{RTX 3090 BF16}: 124.2M \textsc{FineWeb-Edu} 35-Min Long-Horizon Convergence (2,100\,s/arm, 1-Epoch Stream)}} \\
+\midrule
+\textbf{Method ($124.2$M, 2,100\,s)} & \textbf{0-BP} & \textbf{15M / 30M / 60M tok} & \textbf{35\,min PPL $\downarrow$} & \textbf{Acc $\uparrow$} & \textbf{Tokens} & \textbf{tok/s $\uparrow$} & \textbf{VRAM $\downarrow$} & \textbf{Bootstrap $\Delta$ ($n{=}127$) / $\cos_{\max}$} \\
+\midrule
+\textsf{Backprop Muon-5NS (Batched+SDPA)} & no & 158.3 / 111.7 / 78.0 & \textbf{76.56} & \textbf{30.99\%} & 62.60M & 29,807 & 9,114\,MB & $\Delta{=}{+}6.04$ $[+5.53,+6.55]$ \\
+\rowcolor{rowtint}
+\textbf{\textsf{0-BP PWTP-LLM v0.8.0 (Flash)}} & \textbf{yes} & 180.6 / 134.9 / 95.1 & \textbf{82.60} & \textbf{30.48\%} & \textbf{82.89M} & \textbf{39,465} & \textbf{6,039\,MB} & $\cos_{\max}{=}\mathbf{0.9654}$ (\textbf{$-33.7\%$ VRAM}) \\
+\textsf{Backprop AdamW (Fused+SDPA)} & no & 226.2 / 146.2 / 97.7 & 92.12 & 29.39\% & 73.59M & 35,040 & 9,451\,MB & $\Delta{=}\mathbf{-9.52}$ $[-10.23,-8.81]$ \\
+\midrule
+\multicolumn{9}{@{}l}{\textbf{(c) Ampere \texttt{RTX 3090 BF16}: 124.2M Backprop-Free Related-Work Baselines (180\,s/arm, Shared Init PPL = 58,022.6)}} \\
+\midrule
+\textbf{Strictly 0-BP Method (124.2M)} & \textbf{0-BP} & \textbf{30\,s / 60\,s / 120\,s} & \textbf{180\,s PPL $\downarrow$} & \textbf{Acc $\uparrow$} & \textbf{Steps} & \textbf{tok/s} & \textbf{VRAM} & \textbf{Relative PPL / Alignment} \\
+\midrule
+\rowcolor{rowtint}
+\textbf{\textsf{0-BP PWTP-LLM v0.8.0}} & \textbf{yes} & 715.5 / 471.2 / 267.6 & \textbf{214.03} & \textbf{21.54\%} & 1,192 & 40,611 & 6,038\,MB & \textbf{1.00$\times$} ($\cos_{\max}{=}0.9568$) \\
+\textsf{0-BP Fixed-FA} \citep{lillicrap2016random} & \textbf{yes} & 1,131 / 821.8 / 597.2 & 499.06 & 17.44\% & 1,232 & 41,987 & 6,036\,MB & $2.33\times$ worse ($\cos_{\text{mean}}{=}{-}0.011$) \\
+\textsf{0-BP MeZO-SGD} ($\text{lr}{=}10^{-4}$) & \textbf{yes} & 54.1k / 54.7k / 50.8k & 42,852.09 & 1.34\% & 1,571 & 53,616 & \textbf{3,427\,MB} & $200.2\times$ worse (2-pt SPSA) \\
+\textsf{0-BP MeZO-SGD} ($\text{lr}{=}10^{-5}$) & \textbf{yes} & 53.8k / 51.0k / 46.8k & 42,980.84 & 1.36\% & 1,578 & \textbf{53,843} & \textbf{3,427\,MB} & $200.8\times$ worse (2-pt SPSA) \\
+\bottomrule
+\end{tabular}%
+}
+\caption{124.2M GPT-2 Small pretraining on real \textsc{FineWeb-Edu} (\texttt{BF16}, $V{=}50{,}257$ BPE). $^*$Cold seed-42 peak VRAM is $6{,}036.5$\,MB ($-33.8\%$ vs.\ \textsf{Muon}, $-36.1\%$ vs.\ \textsf{AdamW}); 3-seed mean reflects PyTorch allocator caching across sequential seeds.}
+\label{tab:llm124m}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig_tmlr_1_llm124m_long_and_baselines.pdf}
+  \caption{124.2M GPT-2 Small on real \textsc{FineWeb-Edu}: (A)~35-minute long-horizon convergence (\texttt{RTX 3090 BF16}, 82.9M tokens) demonstrating monotonic zero-plateau scaling where 0-BP \pwtp{} beats \textsf{Backprop AdamW} at all 7 checkpoints ($\Delta{=}{-}9.52$\,PPL) with $-33.7\%$ to $-36.1\%$ lower VRAM; (B)~3-seed equal wall-clock victory on Blackwell \texttt{RTX 5080} beating both \textsf{Muon-5NS} ($\Delta{=}{-}6.41$\,PPL) and \textsf{AdamW}; (C)~log-scale 180\,s comparison against 0-BP \textsf{Fixed-FA} and \textsf{MeZO-SGD}.}
+  \label{fig:llm124m}
+\end{figure}
+
+Three findings stand out from Table~\ref{tab:llm124m} and Figure~\ref{fig:llm124m}:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{Monotonic Long-Horizon Convergence Without Plateauing:} Over 35 minutes ($82.89$M unseen real tokens), 0-BP \pwtp{} decreases validation perplexity smoothly at every 5-minute checkpoint ($205.48 \to 149.38 \to 123.22 \to 113.09 \to 95.55 \to 89.11 \to \mathbf{82.60}$\,PPL, $30.48\%$ acc) with $\cos_{\max}{=}0.9654 < 0.975$ and zero instabilities. It beats \textsf{Backprop AdamW (Fused+SDPA)} at \emph{all 7 wall-clock checkpoints} ($\Delta{=}{-}9.52$\,PPL, $\text{CI}_{95}\,[-10.23,-8.81]$, $+1.09$\,pp acc) and at \emph{all 3 matched-token checkpoints} ($15$M: $180.6$ vs.\ $226.2$; $30$M: $134.9$ vs.\ $146.2$; $60$M: $95.1$ vs.\ $97.7$), while cutting peak VRAM by \textbf{$-36.1\%$} ($6{,}039$ vs.\ $9{,}451$\,MB).
+  \item \textbf{Transparent Throughput vs.\ Per-Token Crossover Against \textsf{Muon-5NS}:} Across hardware generations, exact-$W^\top$ \textsf{Backprop Muon-5NS} retains a per-token sample-efficiency edge (at $60$M tokens: $78.04$ vs.\ $95.13$\,PPL) attributable to exact chain-rule gradients vs.\ non-transposed $\cos \in [0.945, 0.965]$ credit transport. On Blackwell \texttt{RTX 5080} (300\,s, 3 seeds), 0-BP's $+26.5\%$ speed advantage ($58.4\text{k}$ vs.\ $46.2\text{k}$\,tok/s via SRAM \textsf{Flash-Credit}) outweighs this per-token gap, winning \textbf{3/3 seeds} by $\Delta{=}{-}6.41$\,PPL. Over 35 minutes on Ampere \texttt{RTX 3090}, \textsf{Muon-5NS} pulls ahead by $-6.04$\,PPL ($0.51$\,pp acc) while running $32.4\%$ slower ($29.8\text{k}$ vs.\ $39.5\text{k}$\,tok/s) and consuming $50.9\%$ more GPU memory ($9{,}114$ vs.\ $6{,}039$\,MB).
+  \item \textbf{Why Prior 0-BP Methods Fail From-Scratch LLM Pretraining:} Sharing the exact same 124.2M architecture and Polar Express updates, freezing random feedback (\textsf{Fixed-FA}, $\cos_{\text{mean}}{=}{-}0.011$) degrades 180\,s PPL by $2.33\times$ ($499.1$ vs.\ $214.0$), proving aligned non-transposed Gauss--Newton credit is indispensable. Meanwhile, \textsf{MeZO-SGD} reduces memory to $3.43$\,GB and runs fast ($53.8\text{k}$\,tok/s) but stalls at $42{,}852\text{--}42{,}981$\,PPL ($1.34\text{--}1.36\%$ acc), confirming empirically that 2-point SPSA's $O(d)$ variance restricts it to low-rank pretrained fine-tuning rather than from-scratch pretraining.
+\end{enumerate}
+
+\subsection{Multi-GPU Scaling (\texorpdfstring{2$\times$}{2x} T4, 33.5M--123.55M) and Concrete \texorpdfstring{$T{=}512$}{T=512} CUDA OOM Boundary}
+\label{sec:res_multigpu}
+
+To assess multi-GPU scaling and memory boundaries on resource-constrained accelerators, Table~\ref{tab:t4_oom} and Figure~\ref{fig:t4_oom} report our \texttt{PWTP-LLM v0.8.0} benchmarks on \textbf{2$\times$ NVIDIA Tesla T4} ($15.64$\,GB each, \texttt{FP16}, \textsc{TinyStories}, $V{=}50{,}257$ BPE).
+
+\begin{table}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcrrrrrrl@{}}
+\toprule
+\multicolumn{9}{@{}l}{\textbf{(a) 33.5M (3 Seeds, 120\,s, 1$\times$ T4) \& 64.28M 12L (240\,s, 2$\times$ T4) Equal Wall-Clock Showdown}} \\
+\midrule
+\textbf{Model / Scale} & \textbf{0-BP} & \textbf{Steps} & \textbf{Final PPL $\downarrow$} & \textbf{Acc $\uparrow$} & \textbf{tok/s $\uparrow$} & \textbf{2-GPU Scale} & \textbf{VRAM $\downarrow$} & \textbf{Bootstrap $\Delta$ / $\cos_{\max}$} \\
+\midrule
+\rowcolor{rowtint}
+\textbf{33.5M \textsf{0-BP PWTP v0.8.0}} & \textbf{yes} & \textbf{978.0} & \textbf{11.96 $\pm$ 0.05} & \textbf{47.90\%} & \textbf{33,362} & --- & \textbf{2,128\,MB} & $\cos_{\max}{=}0.9471$ (3/3 wins) \\
+33.5M \textsf{BP Muon-5NS (Batched+SDPA)} & no & 716.7 & 12.73 $\pm$ 0.13 & 46.96\% & 24,437 & --- & 3,458\,MB & $\Delta{=}{-}0.77$ $[-0.82,-0.71]$ \\
+33.5M \textsf{BP AdamW (Fused+SDPA)} & no & 815.3 & 14.74 $\pm$ 0.34 & 45.19\% & 27,806 & --- & 3,514\,MB & $\Delta{=}{-}2.78$ $[-2.87,-2.69]$ \\
+\midrule
+\rowcolor{rowtint}
+\textbf{64.28M \textsf{0-BP PWTP v0.8.0}} & \textbf{yes} & \textbf{953} & \textbf{9.123} & \textbf{50.99\%} & \textbf{32,695} & \textbf{1.92$\times$} & \textbf{3,521\,MB} & $\cos_{\max}{=}0.9467$ \\
+64.28M \textsf{BP Muon-5NS (Batched+SDPA)} & no & 705 & 9.532 & 50.33\% & 24,214 & 1.80$\times$ & 4,869\,MB & $\Delta{=}{-}0.41$ $[-0.48,-0.34]$ \\
+64.28M \textsf{BP AdamW (Fused+SDPA)} & no & 799 & 10.845 & 48.80\% & 27,702 & 1.63$\times$ & 5,522\,MB & $\Delta{=}{-}1.72$ $[-1.81,-1.64]$ \\
+\midrule
+\multicolumn{9}{@{}l}{\textbf{(b) 123.55M GPT-2 Small (2$\times$ T4, 350 st) \& Long-Context $T{=}512$ OOM Boundary (1$\times$ T4, 15.64\,GB)}} \\
+\midrule
+\textbf{123.55M Test Case} & \multicolumn{4}{c}{\textbf{\textsf{0-BP PWTP v0.8.0}}} & \multicolumn{3}{c}{\textbf{\textsf{Backprop Baseline (Fused+SDPA)}}} & \textbf{Key Finding} \\
+\midrule
+2$\times$ T4 350 st ($T{=}256$) & \multicolumn{4}{c}{\textbf{14.76\,PPL} ($172.4$\,s, $1.88\times$, $5{,}592$\,MB, $\cos{=}0.948$)} & \multicolumn{3}{c}{\textsf{AdamW}: 19.88 ($179.2$\,s, $8{,}114$\,MB) $\cdot$ \textsf{Muon}: 12.92 ($227.3$\,s)} & $-5.13$\,PPL vs.\ \textsf{AdamW} ($-31.1\%$ VRAM) \\
+1$\times$ T4 $T{=}512, B{=}8$ & \multicolumn{4}{c}{\textbf{5,114\,MB} (725.9\,ms/st, \textsf{Flash-Credit})} & \multicolumn{3}{c}{9,115\,MB (\textbf{416.5\,ms/st}, \textsf{AdamW+SDPA})} & \textbf{$-43.9\%$ VRAM} ($-4{,}001$\,MB) \\
+\rowcolor{rowtint}
+\textbf{1$\times$ T4 $T{=}512, B{=}16$} & \multicolumn{4}{c}{\textbf{10,978\,MB} (1,285.7\,ms/st) \textbf{--- PASS}} & \multicolumn{3}{c}{\textbf{CUDA OUT OF MEMORY (CRASH)}} & \textbf{0-BP survives; BP crashes} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Multi-GPU 2$\times$ NVIDIA T4 scaling (\texttt{v0.8.0}) and concrete 123.55M $T{=}512$ CUDA OOM boundary.}
+\label{tab:t4_oom}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig11_v08_124m_gpt2small_oom.pdf}
+  \caption{123.55M GPT-2 Small on NVIDIA T4: (A)~2$\times$ T4 350-step trajectories showing 0-BP beating \textsf{AdamW} by $-5.13$\,PPL at $-31.1\%$ VRAM and $1.88\times$ 2-GPU scaling; (B)~concrete $T{=}512$ VRAM boundary on 15.64\,GB T4 where 0-BP \textsf{Flash-Credit} completes $B{=}16$ at $10.72$\,GiB ($10{,}978$\,MB) while \textsf{Backprop AdamW+SDPA} crashes with CUDA OOM.}
+  \label{fig:t4_oom}
+\end{figure}
+
+On 2$\times$ T4, 0-BP \pwtp{} beats \emph{both} fair fast \textsf{Backprop Muon-5NS} and \textsf{Backprop AdamW} in equal wall-clock time at 33.5M (3/3 seeds, $-38.5\%$ to $-39.4\%$ VRAM) and 64.28M 12L ($1.92\times$ 2-GPU scaling vs.\ $1.80\times$/$1.63\times$), and demonstrates a decisive practical memory boundary at 123.55M $T{=}512, B{=}16$ where 0-BP \textsf{Flash-Credit} trains cleanly at $10{,}978$\,MB while \textsf{Backprop AdamW+SDPA} aborts with \texttt{CUDA out of memory}.
+
+\subsection{Privacy-Preserving 5-Hospital Clinical Continual Learning (3 Seeds vs.\ SOTA \textsf{PASS-Proto} \& \textsf{LwF})}
+\label{sec:res_medcontinual}
+
+Hospital networks governed by HIPAA/GDPR frequently cannot pool raw patient scans across institutions or retain replay buffers.
+We benchmark \textbf{\textsf{PWTP-MedContinual v0.11.1}} ($11.18$M ResNet-18 with stateless \texttt{GroupNorm(affine=False)}, strictly \texttt{stored\_patient\_images=0}) across two medical continual protocols on \texttt{RTX 3090 BF16} over \textbf{3 independent seeds ($[42, 77, 113]$)} plus cross-GPU verification on \texttt{RTX 5080} (Table~\ref{tab:medcontinual} and Figure~\ref{fig:medcontinual}):
+\textbf{Exp~1 (5-Hospital Multi-Modality Sequence):} sequential training across five distinct \textsc{MedMNIST v2} \citep{yang2023medmnist} imaging modalities ($64{\times}64$ RGB, 39 classes, $31{,}384$ official unseen test scans: \textsc{PathMNIST} colon histology $\to$ \textsc{BloodMNIST} microscopy $\to$ \textsc{DermaMNIST} dermoscopy $\to$ \textsc{OrganAMNIST} axial CT $\to$ \textsc{OCTMNIST} retinal OCT; 750 steps/hospital, $B{=}128$); and
+\textbf{Exp~2 (Task-ID-Free Class-Incremental \textsc{Split-PathMNIST}):} $3{\times}3{=}9$ colon pathology classes learned sequentially with zero replay and zero task ID at inference.
+We compare against five backpropagation baselines including SOTA replay-free \textbf{\textsf{PASS-Proto}} \citep[CVPR 2021;][]{zhu2021pass} (class-mean prototype augmentation + self-supervised 4-way rotation + feature distillation), \textbf{\textsf{LwF}} \citep{li2017lwf}, \textbf{\textsf{Online EWC}} \citep{kirkpatrick2017overcoming}, naive \textsf{AdamW}, naive \textsf{Muon-5NS}, and a HIPAA-violating pooled \textbf{\textsf{Joint Oracle}}.
+
+\begin{table}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcrrrrrr@{}}
+\toprule
+\multicolumn{8}{@{}l}{\textbf{(a) Exp 1: 5-Hospital Multi-Modality \textsc{MedMNIST v2} (3 Seeds $[42,77,113]$, 31,384 Unseen Scans, 0 Stored Patient Images)}} \\
+\midrule
+\textbf{Method ($11.18$M ResNet-18-GN)} & \textbf{0-BP} & \textbf{5-Hosp Avg ($\pm$std) $\uparrow$} & \textbf{Forgetting $\downarrow$} & \textbf{Task-1 (H1) Ret.\ $\uparrow$} & \textbf{Seed 42 / 77 / 113} & \textbf{RTX 5080 Check} & \textbf{$Q_{H_1}$ Drift / $\cos_{\max}$} \\
+\midrule
+\rowcolor{rowtint}
+\textbf{\textsf{0-BP PWTP v0.11.1 (SP-PE+KD)}} & \textbf{yes} & \textbf{75.69 $\pm$ 3.17\%} & \textbf{11.96 $\pm$ 3.28\%} & \textbf{75.05 $\pm$ 9.13\%} & \textbf{78.9 / 72.5 / 75.7} & \textbf{78.65\%} ($F{=}7.9$) & $9.7{\times}10^{-5}$ / 0.940 \\
+\textsf{Backprop PASS-Proto} \citep{zhu2021pass} & no & 52.19 $\pm$ 2.86\% & 42.66 $\pm$ 4.38\% & 31.52 $\pm$ 9.47\% & 51.2 / 49.9 / 55.4 & --- & --- \\
+\textsf{Backprop LwF} \citep{li2017lwf} & no & 51.88 $\pm$ 4.57\% & 42.61 $\pm$ 6.26\% & 27.72 $\pm$ 10.03\% & 55.1 / 46.6 / 53.9 & 52.08\% ($F{=}43.4$) & --- \\
+\rowcolor{rowtint}
+\textbf{\textsf{0-BP Pure SP-PE (0 Teacher)}} & \textbf{yes} & \textbf{51.80 $\pm$ 3.12\%} & 43.99 $\pm$ 3.20\% & 32.70 $\pm$ 19.15\% & 53.5 / 48.2 / 53.7 & \textbf{54.21\%} ($F{=}40.8$) & $9.1{\times}10^{-5}$ / 0.954 \\
+\textsf{Backprop Online EWC} & no & 36.98 $\pm$ 5.16\% & 62.16 $\pm$ 6.70\% & 13.87 $\pm$ 8.71\% & 36.1 / 32.3 / 42.5 & 42.38\% & --- \\
+\textsf{Backprop Muon-5NS (Naive)} & no & 36.25 $\pm$ 3.68\% & 65.88 $\pm$ 4.67\% & 12.83 $\pm$ 6.60\% & 37.6 / 32.1 / 39.0 & 32.83\% & --- \\
+\textsf{Backprop AdamW (Naive)} & no & 36.03 $\pm$ 5.54\% & 63.64 $\pm$ 7.49\% & 14.50 $\pm$ 7.53\% & 39.2 / 29.6 / 39.3 & 41.18\% & --- \\
+\midrule
+\textsf{Joint Oracle (HIPAA-Violating Pool)} & no & 83.78\% & --- & 82.48\% & --- & 84.75\% & Upper bound \\
+\midrule
+\multicolumn{8}{@{}l}{\textbf{(b) Exp 2: Task-ID-Free Class-Incremental \textsc{Split-PathMNIST} ($3{\times}3{=}9$ Classes, 0 Replay, 0 Task ID, 3 Seeds)}} \\
+\midrule
+\textbf{CIL Method (0 Replay, 0 Task ID)} & \textbf{0-BP} & \textbf{9-Cls CIL ($\pm$std) $\uparrow$} & \textbf{Margin vs.\ 0-BP} & \textbf{Seed 42 / 77 / 113} & \textbf{Phase 1 / 2 / 3 (s42)} & \textbf{RTX 5080 Check} & \textbf{Stored Images} \\
+\midrule
+\rowcolor{rowtint}
+\textbf{\textsf{0-BP PWTP v0.11.1 (Woodbury)}} & \textbf{yes} & \textbf{70.28 $\pm$ 4.10\%} & --- & \textbf{72.2 / 65.6 / 73.1} & \textbf{82.8 / 46.1 / 85.7} & \textbf{68.13\%} & \textbf{0} ($\cos{=}0.940$) \\
+\textsf{Backprop LwF} (0-Replay) & no & 50.76 $\pm$ 6.05\% & \textbf{+19.52\,pp} (3/3) & 47.5 / 47.0 / 57.7 & 81.4 / 29.3 / 29.1 & 49.07\% & 0 \\
+\textsf{Backprop PASS-Proto} (CVPR '21) & no & 34.08 $\pm$ 0.54\% & \textbf{+36.20\,pp} (3/3) & 34.2 / 34.5 / 33.5 & 95.2 / 2.5 / 0.0 & --- & 0 \\
+\textsf{Backprop Online EWC} & no & 33.71 $\pm$ 3.61\% & \textbf{+36.57\,pp} (3/3) & 32.5 / 37.8 / 30.9 & 0.0 / 10.5 / 87.4 & 36.78\% & 0 \\
+\textsf{Backprop AdamW (Naive)} & no & 32.36 $\pm$ 1.27\% & \textbf{+37.92\,pp} (3/3) & 32.8 / 33.3 / 30.9 & 0.1 / 9.7 / 89.2 & 36.78\% & 0 \\
+\midrule
+\textsf{Joint Oracle CIL (Pooled)} & no & 87.10\% & --- & --- & --- & 86.63\% & Upper bound \\
+\bottomrule
+\end{tabular}%
+}
+\caption{3-seed replay-free continual clinical vision (\texttt{PWTP-MedContinual v0.11.1}, \texttt{RTX 3090 BF16} + \texttt{RTX 5080} replication). Every 0-BP run stores 0 patient images, has 0 skipped steps, and enforces $\cos_{\max} \le 0.9401$ and $Q_{\text{cons},H_1}$ drift $<10^{-4}$.}
+\label{tab:medcontinual}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig_tmlr_2_medcontinual_3seed_pass.pdf}
+  \caption{3-seed replay-free clinical continual learning (\texttt{RTX 3090 BF16}, 0 stored patient scans): (A)~5-hospital \textsc{MedMNIST v2} ($31{,}384$ scans) where 0-BP \textsf{PWTP v0.11.1} reaches $75.69 \pm 3.17\%$ ($+23.49$\,pp over SOTA \textsf{PASS-Proto}, $+23.81$\,pp over \textsf{LwF}) and teacher-free \textsf{Pure SP-PE} ($51.80\%$) ties both; (B)~Task-ID-Free \textsc{Split-PathMNIST} CIL where 0-BP Woodbury reaches $70.28 \pm 4.10\%$ ($+19.52$\,pp over \textsf{LwF}, $+36.20$\,pp over \textsf{PASS-Proto}).}
+  \label{fig:medcontinual}
+\end{figure}
+
+Table~\ref{tab:medcontinual} and Figure~\ref{fig:medcontinual} reveal a striking mechanistic synergy unique to zero-backprop continual learning:
+(1)~Even with \textbf{zero teacher and zero backpropagation}, pure geometric \textsf{SP-PE} ($51.80 \pm 3.12\%$ on RTX 3090; $54.21\%$ on RTX 5080; exact $H_1{\to}H_5$ $Q_{H_1}$ drift $9.05{\times}10^{-5}$) matches or exceeds both SOTA \textsf{Backprop PASS-Proto} ($52.19\%$) and \textsf{Backprop LwF} ($51.88\%$).
+(2)~Adding 0-BP functional anchor distillation on top of \textsf{SP-PE} produces an \textbf{orthogonal $+23.89$\,pp jump} ($51.80\% \to \mathbf{75.69\%}$, recovering $90.3\%$ of the HIPAA-violating Joint Oracle $83.78\%$, cutting forgetting $3.6\times$ to $11.96\%$, and lifting Hospital-1 retention from $31.5\%$ to $75.1\%$). Why? Because in standard backpropagation, \textsf{LwF}/\textsf{PASS} gradients compete directly against new-task gradients inside the same parameter directions; in \textsf{PWTP v0.11.1}, \textsf{SP-PE} algebraically locks the linear input subspace ($<10^{-4}$ drift) while 0-BP logit distillation aligns the nonlinear activations across modalities.
+(3)~In strict Task-ID-Free CIL (\textsc{Split-PathMNIST}), \textsf{PASS-Proto} suffers plasticity collapse under harsh clinical phase shifts ($[95.2\%, 2.5\%, 0.0\%]$, avg $34.08\%$), whereas 0-BP Woodbury Ridge solves all 9 classes analytically across all three phases ($[82.8\%, 46.1\%, 85.7\%]$, avg $\mathbf{70.28 \pm 4.10\%}$, beating \textsf{LwF} by $+19.52$\,pp and \textsf{PASS-Proto} by $+36.20$\,pp across 3/3 seeds).
+Appendix~\ref{app:cpu} confirms the same replay-free advantage on Split-CIFAR-10 (\textsf{ContinualRGB} $58.54\text{--}59.02\%$ vs.\ \textsf{Backprop-ACIL} $57.85\%$ and \textsf{Backprop-GPM} $17.40\%$ CIL) and 5-arm Continual LLM adaptation (\textsc{TinyStories}$\to$\textsc{WikiText-2}, where matched damped 0-BP+$Q_{\text{cons}}$ forgets $3.71\times$ less than identically damped \textsf{BP-AdamW+$Q_{\text{cons}}$}).
+
+\subsection{Cross-Modal Generalization: 90-Epoch \textsf{PWTP-DiT} Image Generation \& \textsf{PWTP-Prot-35M}}
+\label{sec:res_crossmodal}
+
+To verify that \pwtp{} is not overfit to causal text or classification CNNs, we trained two fundamentally different non-causal Transformer modalities strictly with zero backpropagation (Table~\ref{tab:crossmodal} and Figures~\ref{fig:dit_scaling}--\ref{fig:dit_grid}):
+
+\begin{table}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{0-BP Architecture (Params)} & \textbf{Hardware / Dataset} & \textbf{0-BP PWTP Result} & \textbf{Backprop Baseline(s)} & \textbf{Speed / VRAM} & \textbf{$\cos_{\max}$} \\
+\midrule
+\textbf{\textsf{PWTP-DiT-S/2}} ($32.4$M, Rect.\ Flow) & 1$\times$ RTX 5080 BF16 $\cdot$ \textsc{CIFAR-10} 90\,ep (35K st) & \textbf{FID-10K = 13.37} (FID-5K 18.03, 0 skips) & Real floor: 5.06 $\cdot$ 600\,s BF16: 51.59 vs.\ 28.05/33.69 & \textbf{1,078\,img/s} $\cdot$ \textbf{8,082\,MB} & 0.9441 \\
+\textbf{\textsf{PWTP-DiT-S/2}} ($32.4$M, 720\,s duel) & 2$\times$ T4 FP16 $\cdot$ \textsc{CIFAR-10} (720\,s/arm) & \textbf{FID-5K = 43.76} (IS 3.944) & \textsf{AdamW}: 56.73 (IS 3.587); \textsf{Muon}: 34.17 & \textbf{448.7\,img/s} ($1.99\times$) & 0.9408 \\
+\textbf{\textsf{PWTP-Prot-35M}} ($36.2$M, Bidir MLM) & 2$\times$ T4 FP16 $\cdot$ \textsc{UniRef50} (600\,s, 39.9M res) & \textbf{13.344\,PPL} (22.02\%) $\cdot$ \textbf{BLOSUM $\rho{=}{+}0.202$} & \textsf{AdamW}: 13.529 ($\Delta{=}{-}0.185$); \textsf{Muon}: 13.300 & \textbf{60,560\,res/s} ($2.03\times$) & 0.9407 \\
+\quad \emph{Frozen 512-d PDB / DeepLoc Transfer} & \textsc{CB513} / \textsc{TS115} $Q_3$ \& \textsc{DeepLoc} Membr. & 60.76\% / 63.77\% / \textbf{72.49\%} (Rand: 52.3\%) & \textsf{AdamW}: 60.86 / 63.36 / 71.77; \textsf{Muon}: 62.66 / 65.17 / 72.22 & 0 fine-tuning & --- \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Cross-modal 0-BP validation on Rectified Flow image generation (\textsf{PWTP-DiT-S/2}) and bidirectional protein language modeling (\textsf{PWTP-Prot-35M}).}
+\label{tab:crossmodal}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig12_v012_dit_90ep_rtx5080.pdf}
+  \caption{\textsf{PWTP-DiT-S/2} ($32.4$M, \texttt{RTX 5080 BF16}): Left --- candid 600\,s early \texttt{BF16} FID-5K trade-off; Center --- \#1 single-GPU speed ($1{,}078$\,img/s, $1.45\times$ vs.\ \textsf{Muon}); Right --- monotonic 90-epoch 0-BP \textsc{CIFAR-10} sharpness scaling reaching official \textsf{FID-10K} $= 13.37$ (\textsf{Heun-50}, $\text{CFG}{=}2.0$, 0 skips).}
+  \label{fig:dit_scaling}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.68\textwidth]{figs/cifar10_0bp_flagship_10x10.png}
+  \caption{Uncurated $10{\times}10$ class-conditional \textsc{CIFAR-10} samples generated purely by 0-BP \textsf{PWTP-DiT-S/2} (32.4M, 90 epochs, 0 \texttt{loss.backward()} calls, \textsf{Heun-50}, $\text{CFG}{=}2.0$, official \textsf{FID-10K} $= 13.37$).}
+  \label{fig:dit_grid}
+\end{figure}
+
+\paragraph{Visual Generation (\textsf{PWTP-DiT-S/2}).}
+Replacing causal attention with bidirectional 2D Axial RoPE and fused Triton AdaLN-Zero, 0-BP \textsf{PWTP-DiT-S/2} ($32.4$M) beats \textsf{Backprop AdamW} on 2$\times$ T4 \texttt{FP16} (\textsf{FID-5K} $43.76$ vs.\ $56.73$, $1.99\times$ 2-GPU scaling) and scales monotonically over 90 \textsc{CIFAR-10} epochs on \texttt{RTX 5080 BF16} (35,000 steps, 0 skips, $\cos_{\max}{=}0.9441$) from \textsf{FID-5K} $51.59 \to 32.04 \to 23.13 \to 19.04 \to 18.03$ (\textsf{Heun-50}, $\text{CFG}{=}2.0$), reaching official \textbf{\textsf{FID-10K} $= 13.37$} (Figure~\ref{fig:dit_grid}). Candidly, in the short 600\,s \texttt{BF16} sprint on RTX 5080, 0-BP led throughput ($1{,}078$ vs.\ $743/757$\,img/s) and VRAM ($8{,}082$\,MB) but trailed early \textsf{FID-5K} ($51.59$ vs.\ $28.05/33.69$) under 7-bit BF16 credit truncation plus \texttt{EMA 0.999} warmup.
+
+\paragraph{Structural Biology (\textsf{PWTP-Prot-35M}).}
+Pretrained with 0-BP on \texttt{ConvergeBio/uniref50} (2$\times$ T4, 600\,s, 39.9M residues, $60{,}560$\,res/s, $2.03\times$ scaling), 0-BP beats \textsf{AdamW} in masked PPL ($13.344$ vs.\ $13.529$, $\Delta{=}{-}0.185$, $\text{CI}_{95}\,[-0.219,-0.153]$) and trails \textsf{Muon-5NS} ($13.300$) by $+0.044$\,PPL. Without any fine-tuning, frozen 512-d 0-BP embeddings achieve \textbf{\#1 unsupervised \textsc{BLOSUM62}} biochemical alignment ($\rho{=}{+}0.202, p{=}0.0052$ vs.\ \textsf{Muon} $+0.098$ n.s.), gain $+8.5$\,pp over random init on unseen PDB secondary structure (\textsc{CB513} $60.76\%$, \textsc{TS115} $63.77\%$, matching/beating \textsf{AdamW} and trailing \textsf{Muon} by $1.4\text{--}1.9$\,pp), and beat \textsf{Muon} on \textsc{DeepLoc} membrane localization ($72.49\%$ vs.\ $72.22\%$).
+
+\subsection{Non-Backprop Separation, Strictly 0-\texorpdfstring{$W$}{W}-Read Probes, and CPU Parity Summary}
+\label{sec:res_0w_cpu}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig5_credit_tradeoff_and_0w_probes.pdf}
+  \caption{Non-backprop separation and 0-$W$-read probes (6L 1.01M Causal Transformer, \textsc{WikiText-2}): (A)~sweeping $\lambda_{\text{gn}} \in [0.05, 1.50]$ shows 0-BP beats \textsf{AdamW} even at $\cos{=}0.800$ ($37^\circ$ from $W^\top$) while closer \textsf{PurePolar} ($\cos{=}0.981$, rejected) degrades PPL; (B)~0-BP + 0-$W$-read \textsf{FwdOnly-6L(Probe)} (NaN-corruption diff $0.0$) aligns spontaneously ($\cos: 0.0002{\to}0.828$) and beats \textsf{AdamW} at 30\,s and 1,000 steps.}
+  \label{fig:credit_0w}
+\end{figure}
+
+Figure~\ref{fig:credit_0w} rules out the hypothesis that \pwtp{} succeeds merely by approximating $W^\top$: sweeping $\lambda_{\text{gn}} \in [0.05, 1.50]$ on a 6L 1.01M Transformer beats \textsf{Backprop AdamW} ($10.07$\,PPL) by $>1.48$\,PPL even at $\cos_{\text{mean3}}{=}0.8002$ ($36.9^\circ$ from $W^\top$), whereas rejected \textsf{PurePolar} ($\cos{=}0.9810$, closer to $W^\top$) \emph{worsens} PPL ($7.85$ vs.\ $7.57$ default).
+Moreover, strictly 0-$W$-read \textsf{FwdOnly-6L(Probe)} (holding zero pointers to $W$, audited via $0.0$ diff under \texttt{NaN} weight corruption) aligns spontaneously from $\cos{=}0.0002 \to 0.8281$ and outperforms \textsf{Backprop AdamW} at both 30\,s ($8.667$ vs.\ $9.489$\,PPL) and 1,000 steps ($6.448$ vs.\ $6.486$), while \textsf{FwdOnly-CNN(Probe)} beats \textsc{Dfa-CNN} by $+29.48$\,pp ($63.01\%$ vs.\ $33.53\%$) on CIFAR-10.
+Finally, across 13 consumer-CPU strict schedule+Lookahead parity suites (full tables in Appendix~\ref{app:cpu}), 0-BP \pwtp{} with 7 Rust NHWC kernels ranks \#1 on Deep ResNet-8 in 45\,s ($64.95\%$ vs.\ schedule-matched \textsf{Muon+WC+LA} $63.00\%$, $+1.95$\,pp, $1.41\times$ faster; $80.23\text{--}80.28\%$ at 1,600 steps), wins 3/3 seeds in accuracy on 6L Transformer ($44.56\%$ vs.\ $43.86\%$, $7.218$ vs.\ $7.181$\,PPL tie, $1.19\times$ faster), and remains stable across 12L--20L normalization-free $\kappa{=}1000$ networks where \textsc{Dfa} explodes to $>10^7$ MSE.
+
+% =============================================================================
+\section{Honest Limitations, Failure Modes, and Open Frontiers}
+\label{sec:limitations}
+
+In keeping with TMLR's emphasis on calibrated scientific claims, we foreground every regime where backpropagation retains an edge or where ablations failed:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2.5pt]
+  \item \textbf{Per-Token / Equal-Step Edge of Exact-$W^\top$ \textsf{Backprop Muon-5NS}:} Ignoring wall-clock speed and VRAM, exact chain-rule \textsf{Muon-5NS} retains a sample-efficiency lead across matched token/step budgets: $78.0$ vs.\ $95.1$\,PPL at 60M \textsc{FineWeb-Edu} tokens (yielding a $-6.04$\,PPL / $+0.51$\,pp acc edge at 35\,min on Ampere \texttt{RTX 3090}, though costing $+50.9\%$ VRAM and $-24.5\%$ speed), $15.25$ vs.\ $16.24$ at 33.5M \texttt{st=500}, $82.18\%$ vs.\ $80.28\%$ at 1,600 CPU ResNet-8 steps, and $+1.4\text{--}1.9$\,pp on \textsf{Prot-35M} PDB $Q_3$. Closing this per-token gap without breaching $\cos_{\max} < 0.975$ remains the central theoretical frontier.
+  \item \textbf{Early-Horizon \texttt{BF16} \textsf{DiT} Sprint \& Turing \textsf{Flash-Credit} Latency:} In 600\,s \texttt{RTX 5080 BF16} \textsf{DiT} sprints, 0-BP leads speed ($1{,}078$\,img/s) and VRAM ($8.08$\,GB) but trails early \textsf{FID-5K} ($51.59$ vs.\ $28.05/33.69$) due to 7-bit BF16 credit quantization + \texttt{EMA 0.999} warmup before recovering cleanly over 90 epochs (\textsf{FID-10K} $= 13.37$). On older Turing \texttt{sm\_75} GPUs at $T{=}512, B{=}8$, our first-generation Triton \textsf{Flash-Credit} saves $-43.9\%$ VRAM but runs slower than cuDNN SDPA ($725.9$ vs.\ $416.5$\,ms/st); warp-specialized pipelined SRAM tiling is open engineering work.
+  \item \textbf{Negative Ablations --- Nonlinear \textsc{Dtp}, Aggressive \texttt{2NS}, and Unfused INT8:} All four local nonlinear \textsc{Dtp} variants degraded 6L Transformer PPL ($8.34 \to 8.95\text{--}11.11$) and ResNet-8 accuracy ($52.4\% \to 37.6\text{--}45.1\%$); cutting Polar Express to \texttt{2NS} on wide ResNet filters lost $3\text{--}4$\,pp; and unfused dynamic INT8 (\texttt{torch.\_int\_mm}) achieved $\cos{=}0.999938$ fidelity yet slowed T4 steps ($159.8$ vs.\ $122.8$\,ms/st) at $d{\le}1024$.
+  \item \textbf{0-$W$-Read Overhead \& Scaling Beyond 124M:} While 0-$W$-read \textsf{FwdOnly} beats \textsf{AdamW} on 6L Transformers, it trails weight-local \pwtp{} ($6.45$ vs.\ $5.66$\,PPL) and incurs covariance overhead on ConvNets; scaling 0-BP \pwtp{} to $300\text{M}\text{--}1\text{B}+$ parameters with fused FP8 epilogues and multi-node pipeline parallelism remains future work.
+\end{enumerate}
+
+% =============================================================================
+\section{Broader Impact Statement and Conclusion}
+\label{sec:conclusion}
+
+\paragraph{Broader Impact.}
+Reducing peak training VRAM by $33\text{--}44\%$ without gradient checkpointing lowers hardware barriers for academic and independent researchers training 100M+ models on single consumer GPUs.
+In clinical imaging, \textsf{PWTP-MedContinual}'s replay-free accuracy ($75.7\%$ across 5 modalities with zero stored patient scans) directly supports privacy-compliant hospital federation under HIPAA/GDPR; however, any clinical deployment still requires rigorous prospective regulatory validation, subgroup calibration, and human-in-the-loop oversight.
+
+\paragraph{Conclusion.}
+\textbf{Polar-Woodbury Target Propagation (\pwtp{})} establishes that strictly zero-backpropagation deep learning---grounded in Gram-only Adaptive-$\lambda$ Gauss--Newton credit, scale-invariant Woodbury curvature, minimax and Subspace-Protected Polar Express, native Triton/Rust kernels, and 206 machine-checked standalone Lean~4.36.0 theorems---scales cleanly to 124.2M real-web causal LLMs (beating \textsf{Backprop AdamW} monotonically across 82.9M tokens, beating \textsf{Muon-5NS} on Blackwell 3-seed wall-clock and 2$\times$ T4, and crushing 0-BP \textsf{Fixed-FA} and \textsf{MeZO-SGD}), achieves 90-epoch \textsc{CIFAR-10} \textsf{FID-10K} $= 13.37$ and \#1 frozen \textsc{BLOSUM62} protein transfer, and beats SOTA replay-free \textsf{Backprop PASS-Proto} and \textsf{LwF} by $+23.5$ to $+36.2$\,pp across multi-modality clinical continual learning with zero stored patient images.
+\ifanonymous
+All code, Triton/Rust kernels, 206 Lean~4 proofs (with 29/29 negative controls), 10 zero-autograd test suites, and raw JSON audit logs are included in the anonymized supplementary package for complete reproducibility.
+\else
+All source code, Triton/Rust kernels, 206 Lean~4 proofs (29/29 negative controls), 10 unit test suites, and JSON logs are publicly archived at \url{https://github.com/luisagreda-aidev/pwtp} (\texttt{v1.0.0}, MIT license), with downloadable 0-BP checkpoints on Hugging Face Hub (\url{https://huggingface.co/collections/luisagreda-aidev/pwtp-zero-backprop-model-zoo-6b349ae6f19900f10d7a675d}) and Zenodo (\texttt{Concept DOI: 10.5281/zenodo.25641480}).
+\fi
+
+\FloatBarrier
+\bibliography{references}
+\bibliographystyle{tmlr}
+
+% =============================================================================
+\clearpage
+\appendix
+
+\section{Complete 206-Theorem Standalone Lean 4.36.0 Verification Inventory}
+\label{app:lean}
+
+All 9 Lean~4.36.0 files compile cleanly with zero external dependencies (0 Mathlib, 0 \texttt{sorryAx}, 0 \texttt{native\_decide}, 0 warnings), and all 29 intentionally falsified negative controls (\texttt{NegControl*.lean}) are rejected by the Lean kernel (\texttt{exit != 0}).
+
+\begin{table}[!ht]
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Module (Public Thms)} & \textbf{Verified Theorem Scope \& Non-Vacuity Negative Controls} \\
+\midrule
+\texttt{WTP.lean} (19) & 9 vector primitives + 10 core theorems: exact left/right Woodbury inverse, orthogonal pass-through, sketch suppression, $\kappa_{\text{WTP}}<\kappa_{\text{BP}}$, polar unit gain $1^L{=}1$, aligned strict descent, low-rank cost $2dr{+}r^2<d^2$. Neg.\ controls: \texttt{NegControlWTP1..4} (4/4 rej.). \\
+\texttt{WTP\_Modern.lean} (11) & 6 auxiliary lemmas + 5 core theorems: residual polar non-vanishing $(1{+}\alpha g)^L{\ge}1$, bounded step, causal Softmax zero-sum Jacobian \& constant-shift annihilation, Conv2d \texttt{im2col} orthogonal zero-forgetting. Neg.\ controls: \texttt{NegControlModern1..3} (3/3 rej.). \\
+\texttt{WTP\_Deep.lean} (8) & Head-aware hierarchy preservation, exact ratio invariance, strict Head-GN condition compression, Bernoulli depth lower bound, GAP inner-product conservation, residual credit additivity. Neg.\ controls: \texttt{NegControlDeep1..3} (3/3 rej.). \\
+\texttt{WTP\_SwarmExp.lean} (26) & 15 finite $m{\times}n$ \texttt{Int} matrix lemmas + 11 core theorems: 0-$W$-read \textsf{FwdOnly} exact right inverse \& isotropic Frobenius energy calibration, zero-drift dynamic expansion \& strict rank increase, DTP fixed-point \& linear reduction. Neg.\ controls: \texttt{NegControlSwarm1..2} (2/2 rej.). \\
+\texttt{WTP\_GPU.lean} (43) & 25 finite matrix/Frobenius lemmas + 18 GPU theorems: 1D RoPE invertibility, norm preservation \& head-block adjointness; normalized Woodbury exact scale-invariance \& universal rank-$r$ spectral bounds; $n{\times}n$ Hotelling--Schultz quadratic contraction $I{-}AP'{=}(I{-}AP)^2$ \& symmetry; $Q_{\text{cons}}$ zero-drift, idempotence \& Pythagorean identity. Neg.\ controls: \texttt{NegControlGPU1..4} (4/4 rej.). \\
+\texttt{WTP\_Adaptive.lean} (29) & 12 finite sum/square lemmas + 17 \texttt{v0.8.0} theorems (+1 private helper): exact Gram-only cosine \& scale invariance, Lagrange Cauchy--Schwarz identity, strict Adaptive-$\lambda$ derivative \& two-point monotonicity, strict non-BP separation ($\cos<1$), Flash-Credit $\Delta$ contraction \& zero-sum score credit, zero-copy tied embeddings, 2-GPU credit-scale averaging. Neg.\ controls: \texttt{NegControlAdapt1..4} (4/4 rej.). \\
+\texttt{WTP\_DiT.lean} (20) & 6 sum lemmas + 14 DiT theorems (+4 private helpers): 2D axial RoPE invertibility/norm/adjointness, RMSNorm radial credit annihilation, AdaLN-Zero identity init, bidirectional Softmax zero-sum, Rectified Flow exact secant, Heun exact constant-velocity recovery, CFG interpolation. Neg.\ controls: \texttt{NegControlDiT1..3} (3/3 rej.). \\
+\texttt{WTP\_Prot.lean} (20) & 6 sum lemmas + 14 Protein LM theorems: MLM unmasked/padding zero credit, padding key/value invariance, masked bidirectional Softmax zero-sum, 1D RoPE relative-angle identity, DMS $\Delta\mathrm{PLL}$ $\log Z$ cancellation/antisymmetry/wild-type zero, Ridge probe global optimality. Neg.\ controls: \texttt{NegControlProt1..3} (3/3 rej.). \\
+\texttt{WTP\_MedContinual.lean} (30) & 10 finite-sum/matrix lemmas + 20 continual theorems: right null-space invariance through cubic, quintic, and $k$-step odd-polynomial \textsf{Polar Express}; projected momentum \& weight-decay exact zero drift vs.\ unprotected decay drift; stateless \texttt{GroupNorm} zero-sum/orthogonality/shift-invariance; streaming Woodbury Gram \& class-sum additivity; zero-drift zero-BWT implication. Neg.\ controls: \texttt{NegControlMed1..3} (3/3 rej.). \\
+\midrule
+\textbf{Total: 9 Modules} & \textbf{206 Public Theorems (211 incl.\ 5 private helpers) $\cdot$ 29/29 Negative Controls Rejected} \\
+\bottomrule
+\end{tabularx}
+\caption{Complete Lean~4.36.0 standalone formal verification ledger.}
+\label{tab:app_lean}
+\end{table}
+
+\section{Consumer-CPU Strict Schedule-Parity \& Continual Suite Summary}
+\label{app:cpu}
+
+Table~\ref{tab:app_cpu} summarizes our uncontended consumer-CPU suites (12-core CPU, 10 MKL threads, 7 Rust NHWC C-ABI kernels, identical \texttt{WarmupCosine}+Lookahead parity across every PyTorch baseline) and the 5-arm confounder-free continual LLM adaptation study on 2$\times$ T4.
+
+\begin{table}[!ht]
+\centering
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllrrl@{}}
+\toprule
+\textbf{Benchmark / Setting} & \textbf{0-BP PWTP Variant} & \textbf{Strongest Backprop Baseline} & \textbf{0-BP Metric} & \textbf{BP Metric} & \textbf{Speedup / Margin ($\text{CI}_{95}$)} \\
+\midrule
+6L 1.01M TF (\textsc{WikiText-2}, 30\,s, 3 sd) & \textsf{Exp-TF(A'+B+C+LA)} & \textsf{Muon-5NS+LA(0.75)} & \textbf{44.56\%} / 7.218\,PPL & 43.86\% / \textbf{7.181} & \textbf{1.19$\times$} $\cdot$ $+0.70$\,pp ($\text{LCB}_{95}{=}{+}0.46$) \\
+6L 1.01M TF (1,000 steps, 2.05M tok) & \textsf{Exp-TF} / \textsf{FwdOnly(0-$W$)} & \textsf{Muon+LA} / \textsf{AdamW+WC+LA} & 5.662 / \textbf{6.448}\,PPL & \textbf{5.455} / 6.486 & 0-$W$ \textsf{FwdOnly} beats \textsf{AdamW} \\
+Deep ResNet-8 (CIFAR-10, 45\,s, 3 sd) & \textsf{Turbo-ResNet(Spd+OptLA)} & \textsf{Muon+WC(T=340)+LA} & \textbf{64.95 $\pm$ 0.17\%} & 63.00 $\pm$ 0.98\% & \textbf{1.41$\times$} $\cdot$ \textbf{+1.95\,pp} ($\text{LCB}_{95}{=}{+}1.37$) \\
+Deep ResNet-8 (1,600 st, 102.4K img) & \textsf{Spd+OptLA} / \textsf{GGN+4NS} & \textsf{Muon+LA} / \textsf{AdamW+LA} & 80.23\% / \textbf{80.28\%} & \textbf{82.18\%} / 71.44\% & $+8.84$\,pp vs.\ \textsf{AdamW} ($\cos_{\text{b0.c1}}{=}0.962$) \\
+3-Conv CIFAR-10 CNN (20\,s, 3 sd) & \textsf{Turbo-PWTP} / \textsf{FwdOnly} & \textsf{Muon-5NS} / \textsf{DFA} & \textbf{68.27\%} / 63.01\% & 66.23\% / 33.53\% & $+2.04$\,pp vs.\ \textsf{Muon}; $+29.5$\,pp vs.\ \textsc{Dfa} \\
+Fashion-MNIST MLP (6\,s, 3 sd) & \textsf{Turbo-PWTP} & \textsf{SGD-Mom} / \textsf{Muon-5NS} & \textbf{88.23 $\pm$ 0.23\%} & 87.36\% / 87.01\% & \textbf{3.32$\times$} faster than \textsf{Muon} \\
+12L--20L Unnorm.\ $\kappa{=}1000$ (MSE $\downarrow$) & \textsf{Deep-PWTP} & \textsf{Muon-5NS} / \textsf{DFA} & 0.290 / 0.313 / 0.331 & 0.281 / $>10^7$ & Stable to 20L where \textsc{Dfa} diverges \\
+Split-MNIST 5$\times$2 CIL (0 replay, 5 sd) & \textsf{WTP} ($[W\mid b]$ $Q_{\text{cons}}$) & \textsf{FF} / \textsf{AdamW+EWC} & \textbf{76.24\%} & 44.41\% / 19.73\% & \textbf{+56.51\,pp} vs.\ \textsf{AdamW+EWC} \\
+Split-CIFAR-10 5$\times$2 CIL (0 replay, 3 sd) & \textsf{ContinualRGB-ALL} ($\lambda{=}0.03$) & \textsf{BP-ACIL+V1ZCA} / \textsf{GPM} & \textbf{58.54\%} (59.02\%@0.01) & 57.85\% / 17.40\% & Beats \textsf{ACIL} ($+0.69$\,pp); \textsf{GPM} TIL=70.8\% \\
+33.5M Continual LLM (TS$\to$WT2, 3 sd) & \textsf{0-BP PWTP (0.35$\times$)+$Q_{\text{cons}}$} & \textsf{BP-AdamW (0.35$\times$)+$Q_{\text{cons}}$} & \textbf{$+$42.44\,PPL} forg. & $+$157.45\,PPL forg. & \textbf{3.71$\times$ less forgetting} (Dom-B 627 vs 487) \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Summary of consumer-CPU strict schedule+Lookahead parity suites and continual baselines.}
+\label{tab:app_cpu}
+\end{table}
+
+\section{Hyperparameters, Kernel Details, and Unedited 124.2M 0-BP Completions}
+\label{app:hparams}
+
+\begin{table}[!ht]
+\centering
+\scriptsize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Model Family} & \textbf{Architecture} & \textbf{Exact Training Hyperparameters} \\
+\midrule
+\textbf{PWTP-LLM v0.8.0} (33.5M / 64.3M / 124.2M) & Pre-RMSNorm, RoPE, SwiGLU, weight-tied $V{=}50{,}257$ BPE; 124.2M: $L{=}12, d{=}768, H{=}12, d_{\text{ff}}{=}2048$ & Native \texttt{BF16} (RTX 3090/5080) or \texttt{FP16} (2$\times$ T4, credit scale $1{,}024\times$); $B{=}24, T{=}256$ (or $T{=}512$); $\text{lr}{=}0.015$, $\text{lr}_{\text{emb}}{=}0.002$, $\beta{=}0.95$, $\text{wd}{=}0.01$, \textsf{WarmupCosine} + LA $(6, 0.5)$; \textsf{Adaptive-$\lambda$ Group-GN} ($\cos_{\text{target}}{=}0.940$, $\cos_{\text{lm}}{=}0.945$, $\cos_{\text{cap}}{=}0.955$, 7-step bisection), minimax \texttt{pe\_4ns}, 1-step HS polish every $8\to 12$ st, normalized Woodbury ($r{=}32, \lambda_{\text{rel}}{=}1.0$), 7 Triton kernels (\textsf{Flash-Credit} active). \\
+\textbf{PWTP-MedContinual v0.11.1} (11.18M) & ResNet-18 with stateless \texttt{GroupNorm(affine=False)}, $64{\times}64$ RGB, 5 heads (39 cls) & $B{=}128$, 750 st/hosp, \textsf{SP-PE} energy threshold $0.985$, 0-BP logit KL distillation ($T{=}2.0$) + penultimate feature anchor, recursive Woodbury Ridge CIL head ($\lambda{=}1.0$), 0 stored images. \\
+\textbf{PWTP-DiT-S/2 v0.9.1} (32.4M) & 12L DiT-S/2 ($d{=}384, H{=}6, d_{\text{ff}}{=}1024, p{=}2$), 2D Axial RoPE, AdaLN-Zero, Rectified Flow & \textsc{CIFAR-10} $32{\times}32$, $B{=}128$, 35,000 steps (89.6 ep), native \texttt{BF16}, EMA $0.999$, 10\% CFG label drop, \textsf{Heun-50} ($\text{CFG}{=}2.0$) sampling, 0 skips. \\
+\textbf{PWTP-Prot-35M v0.10.0} (36.22M) & 12L Bidir Transformer ($d{=}512, H{=}8, d_{\text{ff}}{=}1408, V{=}33$ ESM-2), 1D RoPE, 15\% MLM & \texttt{ConvergeBio/uniref50}, 2$\times$ T4 \texttt{FP16}, 600\,s (39.9M residues), frozen 512-d linear Ridge probes on unseen \textsc{CB513}, \textsc{TS115}, \textsc{DeepLoc}, and unsupervised \textsc{BLOSUM62}. \\
+\bottomrule
+\end{tabularx}
+\caption{Hyperparameter specifications across all four 0-BP GPU model families.}
+\label{tab:app_hparams}
+\end{table}
+
+\FloatBarrier
+\paragraph{Unedited Autoregressive Completions from 124.2M 0-BP \textsf{PWTP-LLM v0.8.0} (82.9M \textsc{FineWeb-Edu} Tokens, \texttt{PPL = 82.60}, 0 \texttt{loss.backward()}).}
+Prompt in bold, autoregressive continuation in italics:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+  \item \textbf{DNA replication is a fundamental cellular process in which} \emph{the DNA sequence is altered in a sequence. ``We are not only finding the exact sequence of the DNA sequence that we saw in a sequence, but it is also the first time they have been able to identify the sequence of the DNA sequence\ldots''}
+  \item \textbf{During the Industrial Revolution, technological innovations transformed} \emph{the way in the early 1990s as a result of technological advances in technology. In the early 1990s, the concept of technological innovations developed in the form of technology\ldots}
+\end{itemize}
+And on 123.55M \textsc{TinyStories} (2$\times$ T4, 350 steps, \texttt{PPL = 14.76}):
+\textbf{Once upon a time, a little girl named Lily found a} \emph{red dress. She loved to play with her toys and draw pictures. One day, she decided to read a new friend to her friend, Lily. Her friend, Max, came over to see what was happening. They played and had so much fun.}

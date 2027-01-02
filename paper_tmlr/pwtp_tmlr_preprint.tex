@@ -1,0 +1,53 @@
+\documentclass[10pt]{article}
+\PassOptionsToPackage{table}{xcolor}
+\usepackage[preprint]{tmlr}
+
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+
+\newif\ifanonymous
+\anonymousfalse
+
+\definecolor{accent}{HTML}{0D5C5C}
+\definecolor{rowtint}{HTML}{F2F7F7}
+\newcommand{\pwtp}{\textsc{Pwtp}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Polar}{\operatorname{Polar}}
+\newcommand{\RMSNorm}{\operatorname{RMSNorm}}
+\newcommand{\LeakyReLU}{\operatorname{LeakyReLU}}
+\newcommand{\MaxPool}{\operatorname{MaxPool2d}}
+\newcommand{\GAP}{\operatorname{GAP}}
+\newcommand{\ip}[2]{\left\langle #1, #2 \right\rangle}
+
+\let\oldunderscore\_
+\renewcommand{\_}{\oldunderscore\allowbreak}
+\emergencystretch=1.8em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+
+\title{Polar-Woodbury Target Propagation: Scalable Zero-Backpropagation Training Across Language, Diffusion, Proteins, and Replay-Free Continual Vision}
+
+\author{\name Luis Eduardo Agreda Gonzalez \email luisagreda.ai@gmail.com \\
+      \addr Independent Researcher, Caracas, Venezuela \\
+      \addr \normalfont\footnotesize ORCID: \href{https://orcid.org/0009-0005-0761-9337}{0009-0005-0761-9337} $\;\cdot\;$ Code: \href{https://github.com/luisagreda-aidev/pwtp}{github.com/luisagreda-aidev/pwtp} $\;\cdot\;$ Concept DOI: \href{https://doi.org/10.5281/zenodo.25641480}{10.5281/zenodo.25641480}}
+
+\begin{document}
+\maketitle
+\input{pwtp_tmlr_body}
+\end{document}

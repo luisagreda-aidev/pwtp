@@ -1,9 +1,9 @@
 {
-  "title": "Polar-Woodbury Target Propagation: Competitive Deep Training Without Backpropagation — 196 Lean 4 Proofs, 124.2M FineWeb-Edu LLMs, 90-Epoch CIFAR-10 DiT, Protein LMs, and Replay-Free 5-Hospital Medical Vision",
+  "title": "Polar-Woodbury Target Propagation: Scalable Zero-Backpropagation Training Across Language, Diffusion, Proteins, and Replay-Free Continual Vision (TMLR v1.0.0 · 206 Lean 4 Proofs)",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "publication_date": "2026-12-31",
-  "version": "0.12.0",
+  "publication_date": "2027-01-02",
+  "version": "1.0.0",
   "creators": [
     {
       "name": "Agreda Gonzalez, Luis Eduardo",
@@ -39,7 +39,7 @@
       "resource_type": "software"
     }
   ],
-  "notes": "Version 0.8.0 (Concept DOI: 10.5281/zenodo.25641480, Version DOI: 10.5281/zenodo.25706322, Official Open-Source Framework: https://github.com/luisagreda-aidev/pwtp). Complete reproducible scientific monograph and software bundle: English (pwtp_paper_en.pdf) and Spanish (pwtp_paper_es.pdf) compiled PDFs, LaTeX sources, 22 verified BibTeX entries, 11 vector PDF + 300-DPI PNG publication figures, deterministic figure generator (paper/generate_figures.py), installable Python package (`pwtp` + `wtp` + CLI + CI + MIT license + CITATION.cff + examples + docs), 136 standalone Lean 4.36.0 formal proofs across 6 modules (0 Mathlib, 0 sorryAx, 0 native_decide, 20/20 negative controls rejected — adding 29 new proofs in WTP_Adaptive.lean), 7 zero-dependency multi-threaded Rust NHWC C-ABI CPU kernels (resnet_ops.rs), 7 zero-autograd Triton GPU kernels (including O(T) VRAM Flash-Credit causal attention and 3.07x fused AdamW+FP16), GPU-native 0-BP PWTP-LLM engines (v0.6.2, v0.7.0 Turbo-GPU, and v0.8.0 Apex-GPU), 41 passing unit tests across 7 suites, 13 CPU benchmark suites, and self-contained Kaggle 2x NVIDIA T4 notebooks + JSON logs establishing equal wall-clock victory over BOTH fair fast Backprop Muon-5NS (Batched+SDPA) and Backprop AdamW (Fused+SDPA) at 33.5M (3 seeds, 120s: 11.96 vs 12.73 / 14.74 PPL, -38.5%/-39.4% VRAM) and 64.28M 12L on 2x T4 (240s: 9.12 vs 9.53 / 10.85 PPL, 1.92x scaling, cos_max=0.9467<=0.975), scaling to 123.55M GPT-2 Small on 2x T4 (-5.13 PPL vs AdamW, -31.1% VRAM, cos_max=0.9477), and surviving 123.55M T=512 B=16 (10,978 MB) where Backprop AdamW+SDPA crashes with CUDA OOM.",
+  "notes": "Version 1.0.0 TMLR Edition (Concept DOI: 10.5281/zenodo.25641480, Official Open-Source Framework: https://github.com/luisagreda-aidev/pwtp, 4-Model HF Zoo: https://huggingface.co/collections/luisagreda-aidev/pwtp-zero-backprop-model-zoo-6b349ae6f19900f10d7a675d). Complete reproducible scientific package: official TMLR preprint (paper_tmlr/pwtp_tmlr_preprint.pdf), verified double-blind submission (paper_tmlr/pwtp_tmlr_anonymous.pdf), Spanish v1.0.0 monograph (paper/pwtp_paper_es.pdf), 206 standalone Lean 4.36.0 public theorems across 9 modules (0 Mathlib, 0 sorryAx, 0 native_decide, 29/29 negative controls rejected), 7 zero-autograd Triton FP16/BF16 GPU kernels + 7 multi-threaded Rust NHWC CPU kernels, 10 passing unit test suites, and complete JSON audit logs spanning 124.2M FineWeb-Edu LLMs (3-seed RTX 5080 victory over Muon-5NS & AdamW, 35-min 82.9M-token RTX 3090 convergence beating AdamW at 7/7 checkpoints with -36.1% VRAM, and 2.33x/200x victories over 0-BP Fixed-FA & MeZO-SGD), 3-seed 5-hospital MedMNIST v2 & Split-PathMNIST CIL beating SOTA Backprop PASS-Proto by +23.49 pp / +36.20 pp with 0 stored patient images, 90-epoch CIFAR-10 DiT FID-10K=13.37, and 36.2M UniRef50 Protein LM (#1 frozen BLOSUM62).",
   "prereserve_doi": {
     "doi": "10.5281/zenodo.25706322"
   }

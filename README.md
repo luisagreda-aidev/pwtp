@@ -1,4 +1,4 @@
-# Polar-Woodbury Target Propagation (**PWTP**, `v0.12.0`)
+# Polar-Woodbury Target Propagation (**PWTP**, `v1.0.0` — TMLR Edition)
 
 <p align="center">
   <a href="https://doi.org/10.5281/zenodo.25641480"><img src="https://img.shields.io/badge/Concept%20DOI-10.5281%2Fzenodo.25641480-0D5C5C.svg" alt="Concept DOI"></a>
@@ -6,21 +6,47 @@
   <a href="https://huggingface.co/collections/luisagreda-aidev/pwtp-zero-backprop-model-zoo-6b349ae6f19900f10d7a675d"><img src="https://img.shields.io/badge/Hugging%20Face-4%20Zero--BP%20Models-FFD21E.svg" alt="Hugging Face Models"></a>
   <a href="https://github.com/luisagreda-aidev/pwtp/actions/workflows/ci.yml"><img src="https://github.com/luisagreda-aidev/pwtp/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Autograd-0%20loss.backward()-2E7D32.svg" alt="Zero Backpropagation">
-  <img src="https://img.shields.io/badge/Lean%204.36.0-196%20Proofs%20%7C%2029%2F29%20Neg%20Ctrl-4A148C.svg" alt="196 Lean 4 Proofs">
+  <img src="https://img.shields.io/badge/Lean%204.36.0-206%20Proofs%20%7C%2029%2F29%20Neg%20Ctrl-4A148C.svg" alt="206 Lean 4 Proofs">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License"></a>
 </p>
 
-**Polar-Woodbury Target Propagation (PWTP)** is a strictly zero-backpropagation deep learning framework and formally verified research suite. Every parameter tensor is allocated with `requires_grad=False`, every training step executes globally inside `@torch.no_grad()` (`loss.backward()` is never invoked; verified zero autograd even inside `torch.enable_grad()`), and every hidden and output layer enforces strict non-backprop credit separation ($\cos_{\max}(W, G) \le 0.9567 < 0.975$).
+**Polar-Woodbury Target Propagation (PWTP)** is a strictly zero-backpropagation deep learning framework and formally verified research suite. Every parameter tensor is allocated with `requires_grad=False`, every training step executes globally inside `@torch.no_grad()` (`loss.backward()` is never invoked; verified zero autograd even inside `torch.enable_grad()`), and every hidden and output layer enforces strict non-backprop credit separation ($\cos_{\max}(W, G) \le 0.9654 < 0.975$).
 
-Across **13 consumer-CPU suites**, **native `BF16` Blackwell `NVIDIA RTX 5080` (`sm_120`) validations** (including a **3-seed `124.2M` GPT-2 Small LLM on real `FineWeb-Edu` beating BOTH `Backprop Muon-5NS` and `Backprop AdamW`**, a **90-epoch `0-BP` `CIFAR-10` Diffusion Transformer achieving `FID-10K = 13.37`**, and **replay-free 5-hospital medical continual learning beating `Backprop + LwF` by `+26.57 pp` and `+19.06 pp` CIL**), **multi-GPU `2× NVIDIA Tesla T4` suites**, **custom zero-autograd Triton `FP16/BF16` GPU & Rust NHWC CPU kernels**, and **196 standalone Lean 4.36.0 theorems** (`0 Mathlib`, `0 sorryAx`, `0 native_decide`, `29/29` falsified negative controls rejected), **PWTP** demonstrates practical zero-backprop training across real-world text, visual generation, structural biology, and privacy-preserving medical continual learning.
+Across **13 consumer-CPU suites**, **three GPU generations (`2× Tesla T4`, `RTX 3090`, and `RTX 5080`)** spanning **124.2M GPT-2 Small pretraining on real `FineWeb-Edu`** (3-seed Blackwell wall-clock victory over BOTH `Muon-5NS` and `AdamW`, 35-min `82.9M`-token monotonic convergence beating `AdamW` at 7/7 checkpoints with `-36.1%` VRAM, and `2.33×` / `200×` victories over 0-BP `Fixed-FA` & `MeZO-SGD`), **3-seed replay-free 5-hospital medical continual learning beating SOTA `Backprop PASS-Proto` by `+23.49 pp` (`+36.20 pp` CIL)**, **90-epoch `0-BP` `CIFAR-10` Diffusion Transformer (`FID-10K = 13.37`)**, **36.2M Protein LM (`#1` frozen `BLOSUM62`)**, **7 Triton `FP16/BF16` GPU + 7 Rust NHWC CPU kernels**, and **206 standalone Lean 4.36.0 public theorems** (`0 Mathlib`, `0 sorryAx`, `0 native_decide`, `29/29` falsified negative controls rejected), **PWTP** establishes scalable zero-backprop training across four major ML modalities.
 
-> **Bilingual Scientific Monograph (Zenodo v0.8.0 · DOI `10.5281/zenodo.25706322` · Concept DOI `10.5281/zenodo.25641480`):**
-> - **English PDF:** [`paper/pwtp_paper_en.pdf`](paper/pwtp_paper_en.pdf) · LaTeX: [`paper/pwtp_paper_en.tex`](paper/pwtp_paper_en.tex)
-> - **Spanish PDF:** [`paper/pwtp_paper_es.pdf`](paper/pwtp_paper_es.pdf) · LaTeX: [`paper/pwtp_paper_es.tex`](paper/pwtp_paper_es.tex)
+> **Official TMLR Journal Manuscript (`v1.0.0`) & Bilingual Monographs (`Concept DOI: 10.5281/zenodo.25641480`):**
+> - **TMLR Preprint (Camera-Ready / arXiv / Zenodo):** [`paper_tmlr/pwtp_tmlr_preprint.pdf`](paper_tmlr/pwtp_tmlr_preprint.pdf) · LaTeX: [`paper_tmlr/`](paper_tmlr/)
+> - **TMLR Double-Blind Submission (0 Identity Leaks Verified):** [`paper_tmlr/pwtp_tmlr_anonymous.pdf`](paper_tmlr/pwtp_tmlr_anonymous.pdf)
+> - **Spanish Monograph (`v1.0.0`):** [`paper/pwtp_paper_es.pdf`](paper/pwtp_paper_es.pdf) · English Full Monograph: [`paper/pwtp_paper_en.pdf`](paper/pwtp_paper_en.pdf)
 > - **Author:** Luis Eduardo Agreda Gonzalez (Independent Researcher, Caracas, Venezuela · ORCID [`0009-0005-0761-9337`](https://orcid.org/0009-0005-0761-9337))
 
+---
+
+## Headline TMLR `v1.0.0` Hardening Results (`RTX 3090` + `RTX 5080` Native `BF16`, `0 loss.backward()`)
+
+### 1. `124.2M` GPT-2 Small on Real `FineWeb-Edu` (`82.9M`-Token Long Horizon + 3-Seed Blackwell Duel + `MeZO`/`Fixed-FA`)
+
 <p align="center">
-  <img src="paper/figs/fig1_architecture_overview.png" width="98%" alt="PWTP Unified Architecture Overview">
+  <img src="paper_tmlr/figs/fig_tmlr_1_llm124m_long_and_baselines.png" width="98%" alt="PWTP-LLM 124.2M FineWeb-Edu 35-min Long-Horizon, 3-Seed RTX 5080, and 0-BP Baselines">
+</p>
+
+- **35-Min Long-Horizon (`RTX 3090 BF16`, `2,100 s/arm`, 1-Epoch Stream, [`tmlr_expC`](results/tmlr_v100/expC_124m_long_finewebedu/tmlr_expC_124m_long_finewebedu.json)):** `0-BP PWTP-LLM v0.8.0` processes **`82.89M` real tokens** at **`39,465 tok/s`** (`#1` fastest: `+32.4%` vs `Muon`, `+12.6%` vs `AdamW`) and **`6,039 MB` VRAM** (`−33.7%` vs `Muon`, `−36.1%` vs `AdamW`), converging monotonically without plateau to **`82.60` PPL (`30.48%`, `cos_max = 0.9654`)** — beating `Backprop AdamW` (`92.12`) at **7/7 wall-clock checkpoints** (`Δ = −9.52` PPL, `CI95 [−10.23, −8.81]`) and **3/3 equal-token checkpoints** (`15M/30M/60M`), while trailing `Backprop Muon-5NS` (`76.56`, `30.99%`) by `+6.04` PPL (`0.51 pp` acc) at `+50.9%` higher VRAM and `−24.5%` slower speed.
+- **3-Seed Equal Wall-Clock Victory (`RTX 5080 BF16`, `300 s/arm`, `[42, 77, 113]`):** `0-BP` wins **3/3 seeds** at **`127.05 ± 2.14` PPL (`25.41%`)**, `58,416 tok/s`, beating **BOTH** `Backprop Muon-5NS` (`133.44 ± 0.97`, `Δ = −6.41` PPL, `CI95 [−8.02, −4.87]`) and `Backprop AdamW` (`182.85 ± 4.09`, `Δ = −55.79` PPL).
+- **`124.2M` Backprop-Free Related Work (`180 s/arm`, init `58,022.6` PPL, [`tmlr_expB`](results/tmlr_v100/expB_0bp_baselines/tmlr_expB_0bp_baselines_124m.json)):** `0-BP PWTP` (**`214.03` PPL, `21.54%`**) crushes `Fixed-FA` (`499.06` PPL, `2.33×` worse) and `MeZO-SGD` (`42,852` / `42,981` PPL, `200×` worse).
+
+### 2. 3-Seed Replay-Free 5-Hospital Medical Continual Learning vs. SOTA `PASS-Proto` & `LwF` (`0` Stored Patient Scans)
+
+<p align="center">
+  <img src="paper_tmlr/figs/fig_tmlr_2_medcontinual_3seed_pass.png" width="98%" alt="PWTP-MedContinual v1.0.0 3-Seed Victory over SOTA PASS-Proto and LwF">
+</p>
+
+- **5-Hospital `MedMNIST v2` (`3` Seeds `[42, 77, 113]`, `31,384` Unseen Scans, [`tmlr_expA`](results/tmlr_v100/expA_medcontinual_3seed/tmlr_expA_medcontinual_3seed_pass.json)):** **`0-BP PWTP v0.11.1` (`SP-PE 0.985 + 0-BP KD`)** reaches **`75.69 ± 3.17%`** (`F = 11.96 ± 3.28%`, `H1 = 75.05%`, `Q_H1 drift < 1e-4`, `cos_max <= 0.9401`; `78.65%` on `RTX 5080`), crushing SOTA replay-free **`Backprop PASS-Proto` (CVPR '21, `52.19 ± 2.86%`) by `+23.49 pp`** and **`Backprop LwF` (`51.88 ± 4.57%`) by `+23.81 pp`** across **3/3 seeds** (and recovering `90.3%` of the HIPAA-violating Joint Oracle `83.78%`). Even teacher-free **`0-BP Pure SP-PE`** (`51.80 ± 3.12%` / `54.21%` RTX 5080) statistically ties both!
+- **Task-ID-Free `Split-PathMNIST` CIL (`3×3 = 9` Classes, `0` Replay, `0` Task ID, `3` Seeds):** **`0-BP PWTP v0.11.1` (Woodbury Ridge)** achieves **`70.28 ± 4.10%`** (`68.13%` RTX 5080), crushing `Backprop LwF` (`50.76 ± 6.05%`) by **`+19.52 pp`** and **`Backprop PASS-Proto` (`34.08 ± 0.54%`) by `+36.20 pp`** across **3/3 seeds**!
+
+### 3. Machine-Checked Formal Verification Ledger (`206` Public Lean 4.36.0 Theorems, `29/29` Negative Controls Rejected)
+
+<p align="center">
+  <img src="paper_tmlr/figs/fig_tmlr_3_lean4_206_ledger.png" width="96%" alt="206 Standalone Lean 4.36.0 Theorems Verification Ledger">
 </p>
 
 ---
@@ -129,7 +155,7 @@ Every model in the **4-Model Zero-Backprop Zoo** executes strictly with `0 loss.
 - **Deep ResNet-8 (45 s Uncontended CPU + 7 Rust NHWC Kernels, Bench 13b, 3 seeds, 10K test):** 0-BP `Turbo-ResNet(Spd+OptLA)` (`gn 0.75`, `cos_b0.c1 = 0.9737 <= 0.975`) ranks **#1 at `64.95% ± 0.17%`** (`144.8 ms/st`, `1.41×` faster), beating schedule-matched `Muon+WC(T=340)+LA` (`63.00%`, **`+1.95 pp`, `LCB95 +1.37 pp`**) and reaching **`80.23%–80.28%`** at 1,600 steps (`+8.8 pp` over `AdamW`).
 - **Pure Forward-Only Deep (0-BP AND 0 $W$-Reads):** Structurally isolated `FwdOnly-6L(Probe)` (verified `0.0` diff under `NaN` weight corruption) beats `Backprop AdamW` at 30 s (`8.667` vs `9.489` PPL) and 1,000 steps (`6.448` vs `6.486` PPL), and beats `DFA-CNN` by **`+29.48 pp`** (`63.01%` vs `33.53%`) on CIFAR-10.
 - **Zero-Replay Continual Learning:** Joint `[W|b]` null-space projection (`Q_cons`) hits **`76.24%`** on Split-MNIST vs `19.73%` for `AdamW+EWC`; `ContinualRGB-ALL` achieves **`58.54%`** (`λ=0.03`) / **`59.02%`** (`λ=0.01`) on Split-CIFAR-10 CIL (`0` replay, no task ID), matching/exceeding `Backprop-ACIL` (`57.85%`) while `Backprop-GPM` collapses to `17.40%` CIL. On `33.5M` LLM domain transfer (`TinyStories → WikiText-2`, 5-arm confounder-free), matched `0-BP PWTP + Q_cons` forgets **`3.71×` less** than identically damped `BP-AdamW + Q_cons` (`+42.44` vs `+157.45` PPL).
-- **196 Standalone Lean 4.36.0 Formal Proofs (`lean/`):** `WTP.lean` (19) + `WTP_Modern.lean` (11) + `WTP_Deep.lean` (8) + `WTP_SwarmExp.lean` (26) + `WTP_GPU.lean` (43) + `WTP_Adaptive.lean` (29) + `WTP_DiT.lean` (20) + `WTP_Prot.lean` (20) + `WTP_MedContinual.lean` (20) = **196 verified declarations**, `0 Mathlib`, `0 sorryAx`, `0 native_decide`, **`29/29` negative controls rejected**.
+- **206 Standalone Lean 4.36.0 Public Theorems (`lean/`):** `WTP.lean` (19) + `WTP_Modern.lean` (11) + `WTP_Deep.lean` (8) + `WTP_SwarmExp.lean` (26) + `WTP_GPU.lean` (43) + `WTP_Adaptive.lean` (29) + `WTP_DiT.lean` (20) + `WTP_Prot.lean` (20) + `WTP_MedContinual.lean` (30) = **206 public theorems** (211 incl. 5 private helpers), `0 Mathlib`, `0 sorryAx`, `0 native_decide`, **`29/29` negative controls rejected**.
 
 ---
 
@@ -149,7 +175,7 @@ pwtp info
 # Train a zero-backpropagation RoPE+SwiGLU causal LLM live with zero-autograd audit
 pwtp quickstart --steps 12
 
-# Run the complete scientific verification suite (all 10 unit suites + 196 Lean 4 proofs)
+# Run the complete scientific verification suite (all 10 unit suites + 206 Lean 4 proofs)
 python -B scripts/verify_all.py
 
 # Model Zoo zero-backprop inference CLIs (works on CPU or CUDA with downloaded .pt checkpoints)

@@ -1,0 +1,794 @@
+{
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "bf16": true
+  },
+  "seeds": [
+    42,
+    77,
+    113
+  ],
+  "exp1_per_seed": {
+    "42": {
+      "0bp_pwtp_v0111_sppe_kd": {
+        "avg_acc": 78.859,
+        "forgetting": 8.377,
+        "bwt": -8.377,
+        "task1_retention": 76.727,
+        "final_per_hospital": [
+          76.727,
+          87.051,
+          74.364,
+          82.653,
+          73.5
+        ],
+        "task1_final": 76.727,
+        "q_h1_drift": 9.648727020164108e-05,
+        "cos_max": 0.9401,
+        "skips": 0,
+        "img_s": 1373.9,
+        "vram_mb": 2883.4,
+        "stored_patient_images": 0,
+        "zero_autograd": true
+      },
+      "0bp_pwtp_sppe_0985_only": {
+        "avg_acc": 53.543,
+        "forgetting": 42.028,
+        "bwt": -42.028,
+        "task1_retention": 46.825,
+        "final_per_hospital": [
+          46.825,
+          50.453,
+          62.743,
+          28.293,
+          79.4
+        ],
+        "task1_final": 46.825,
+        "q_h1_drift": 9.047082729191026e-05,
+        "cos_max": 0.9508,
+        "skips": 0,
+        "img_s": 1555.3,
+        "vram_mb": 2699.6,
+        "stored_patient_images": 0,
+        "zero_autograd": true
+      },
+      "bp_pass_proto": {
+        "avg_acc": 51.228,
+        "forgetting": 43.08,
+        "bwt": -43.08,
+        "task1_retention": 35.474,
+        "final_per_hospital": [
+          35.474,
+          21.31,
+          67.182,
+          52.374,
+          79.8
+        ],
+        "task1_final": 35.474,
+        "img_s": 1835.4,
+        "vram_mb": 2734.6
+      },
+      "bp_lwf": {
+        "avg_acc": 55.101,
+        "forgetting": 38.625,
+        "bwt": -38.625,
+        "task1_retention": 31.379,
+        "final_per_hospital": [
+          31.379,
+          37.65,
+          66.983,
+          57.695,
+          81.8
+        ],
+        "task1_final": 31.379,
+        "img_s": 1992.9,
+        "vram_mb": 2693.5
+      },
+      "bp_ewc": {
+        "avg_acc": 36.108,
+        "forgetting": 62.996,
+        "bwt": -62.996,
+        "task1_retention": 18.802,
+        "final_per_hospital": [
+          18.802,
+          20.316,
+          38.504,
+          20.216,
+          82.7
+        ],
+        "task1_final": 18.802,
+        "img_s": 3382.5,
+        "vram_mb": 1483.5
+      },
+      "bp_adamw": {
+        "avg_acc": 39.155,
+        "forgetting": 59.24,
+        "bwt": -59.24,
+        "task1_retention": 20.738,
+        "final_per_hospital": [
+          20.738,
+          11.4,
+          61.845,
+          18.894,
+          82.9
+        ],
+        "task1_final": 20.738,
+        "img_s": 3872.1,
+        "vram_mb": 1271.2
+      },
+      "bp_muon": {
+        "avg_acc": 37.632,
+        "forgetting": 64.19,
+        "bwt": -64.19,
+        "task1_retention": 16.63,
+        "final_per_hospital": [
+          16.63,
+          16.983,
+          52.269,
+          15.98,
+          86.3
+        ],
+        "task1_final": 16.63,
+        "img_s": 3362.6,
+        "vram_mb": 1258.5
+      }
+    },
+    "77": {
+      "0bp_pwtp_v0111_sppe_kd": {
+        "avg_acc": 72.53,
+        "forgetting": 14.81,
+        "bwt": -14.81,
+        "task1_retention": 65.195,
+        "final_per_hospital": [
+          65.195,
+          66.384,
+          73.566,
+          86.804,
+          70.7
+        ],
+        "task1_final": 65.195,
+        "q_h1_drift": 9.720235084069914e-05,
+        "cos_max": 0.9401,
+        "skips": 0,
+        "img_s": 1390.1,
+        "vram_mb": 3537.8,
+        "stored_patient_images": 0,
+        "zero_autograd": true
+      },
+      "0bp_pwtp_sppe_0985_only": {
+        "avg_acc": 48.204,
+        "forgetting": 47.686,
+        "bwt": -47.686,
+        "task1_retention": 10.905,
+        "final_per_hospital": [
+          10.905,
+          75.68,
+          35.661,
+          42.176,
+          76.6
+        ],
+        "task1_final": 10.905,
+        "q_h1_drift": 9.08947635660738e-05,
+        "cos_max": 0.94,
+        "skips": 0,
+        "img_s": 1518.9,
+        "vram_mb": 3350.7,
+        "stored_patient_images": 0,
+        "zero_autograd": true
+      },
+      "bp_pass_proto": {
+        "avg_acc": 49.947,
+        "forgetting": 46.815,
+        "bwt": -46.815,
+        "task1_retention": 20.71,
+        "final_per_hospital": [
+          20.71,
+          10.669,
+          67.032,
+          66.526,
+          84.8
+        ],
+        "task1_final": 20.71,
+        "img_s": 1829.6,
+        "vram_mb": 3378.9
+      },
+      "bp_lwf": {
+        "avg_acc": 46.642,
+        "forgetting": 49.823,
+        "bwt": -49.823,
+        "task1_retention": 16.379,
+        "final_per_hospital": [
+          16.379,
+          11.166,
+          67.032,
+          57.431,
+          81.2
+        ],
+        "task1_final": 16.379,
+        "img_s": 2173.6,
+        "vram_mb": 3332.1
+      },
+      "bp_ewc": {
+        "avg_acc": 32.315,
+        "forgetting": 68.404,
+        "bwt": -68.404,
+        "task1_retention": 3.816,
+        "final_per_hospital": [
+          3.816,
+          19.526,
+          43.342,
+          12.69,
+          82.2
+        ],
+        "task1_final": 3.816,
+        "img_s": 3384.8,
+        "vram_mb": 2124.4
+      },
+      "bp_adamw": {
+        "avg_acc": 29.633,
+        "forgetting": 72.282,
+        "bwt": -72.282,
+        "task1_retention": 6.142,
+        "final_per_hospital": [
+          6.142,
+          8.302,
+          34.813,
+          15.907,
+          83.0
+        ],
+        "task1_final": 6.142,
+        "img_s": 3367.9,
+        "vram_mb": 1912.4
+      },
+      "bp_muon": {
+        "avg_acc": 32.071,
+        "forgetting": 71.164,
+        "bwt": -71.164,
+        "task1_retention": 5.209,
+        "final_per_hospital": [
+          5.209,
+          25.197,
+          24.838,
+          20.61,
+          84.5
+        ],
+        "task1_final": 5.209,
+        "img_s": 3377.8,
+        "vram_mb": 1896.3
+      }
+    },
+    "113": {
+      "0bp_pwtp_v0111_sppe_kd": {
+        "avg_acc": 75.668,
+        "forgetting": 12.678,
+        "bwt": -12.678,
+        "task1_retention": 83.217,
+        "final_per_hospital": [
+          83.217,
+          65.303,
+          69.626,
+          83.896,
+          76.3
+        ],
+        "task1_final": 83.217,
+        "q_h1_drift": 9.697292834311585e-05,
+        "cos_max": 0.94,
+        "skips": 0,
+        "img_s": 1404.9,
+        "vram_mb": 3533.2,
+        "stored_patient_images": 0,
+        "zero_autograd": true
+      },
+      "0bp_pwtp_sppe_0985_only": {
+        "avg_acc": 53.655,
+        "forgetting": 42.262,
+        "bwt": -42.262,
+        "task1_retention": 40.362,
+        "final_per_hospital": [
+          40.362,
+          68.576,
+          50.274,
+          27.365,
+          81.7
+        ],
+        "task1_final": 40.362,
+        "q_h1_drift": 9.057530170960879e-05,
+        "cos_max": 0.9541,
+        "skips": 0,
+        "img_s": 1567.9,
+        "vram_mb": 3350.2,
+        "stored_patient_images": 0,
+        "zero_autograd": true
+      },
+      "bp_pass_proto": {
+        "avg_acc": 55.407,
+        "forgetting": 38.089,
+        "bwt": -38.089,
+        "task1_retention": 38.37,
+        "final_per_hospital": [
+          38.37,
+          28.822,
+          53.416,
+          73.028,
+          83.4
+        ],
+        "task1_final": 38.37,
+        "img_s": 1845.7,
+        "vram_mb": 3381.0
+      },
+      "bp_lwf": {
+        "avg_acc": 53.887,
+        "forgetting": 39.387,
+        "bwt": -39.387,
+        "task1_retention": 35.404,
+        "final_per_hospital": [
+          35.404,
+          31.862,
+          51.072,
+          68.399,
+          82.7
+        ],
+        "task1_final": 35.404,
+        "img_s": 1907.3,
+        "vram_mb": 3333.6
+      },
+      "bp_ewc": {
+        "avg_acc": 42.521,
+        "forgetting": 55.078,
+        "bwt": -55.078,
+        "task1_retention": 18.983,
+        "final_per_hospital": [
+          18.983,
+          16.837,
+          67.581,
+          23.006,
+          86.2
+        ],
+        "task1_final": 18.983,
+        "img_s": 3474.3,
+        "vram_mb": 2128.3
+      },
+      "bp_adamw": {
+        "avg_acc": 39.306,
+        "forgetting": 59.391,
+        "bwt": -59.391,
+        "task1_retention": 16.63,
+        "final_per_hospital": [
+          16.63,
+          13.739,
+          64.489,
+          14.974,
+          86.7
+        ],
+        "task1_final": 16.63,
+        "img_s": 3931.2,
+        "vram_mb": 1915.9
+      },
+      "bp_muon": {
+        "avg_acc": 39.037,
+        "forgetting": 62.285,
+        "bwt": -62.285,
+        "task1_retention": 16.643,
+        "final_per_hospital": [
+          16.643,
+          17.363,
+          49.825,
+          25.852,
+          85.5
+        ],
+        "task1_final": 16.643,
+        "img_s": 3538.3,
+        "vram_mb": 1900.8
+      }
+    }
+  },
+  "exp1_summary": {
+    "0bp_pwtp_v0111_sppe_kd": {
+      "avg_acc": {
+        "mean": 75.686,
+        "std": 3.165,
+        "per_seed": [
+          78.859,
+          72.53,
+          75.668
+        ]
+      },
+      "forgetting": {
+        "mean": 11.955,
+        "std": 3.277,
+        "per_seed": [
+          8.377,
+          14.81,
+          12.678
+        ]
+      },
+      "task1_final": {
+        "mean": 75.046,
+        "std": 9.128,
+        "per_seed": [
+          76.727,
+          65.195,
+          83.217
+        ]
+      }
+    },
+    "0bp_pwtp_sppe_0985_only": {
+      "avg_acc": {
+        "mean": 51.801,
+        "std": 3.115,
+        "per_seed": [
+          53.543,
+          48.204,
+          53.655
+        ]
+      },
+      "forgetting": {
+        "mean": 43.992,
+        "std": 3.201,
+        "per_seed": [
+          42.028,
+          47.686,
+          42.262
+        ]
+      },
+      "task1_final": {
+        "mean": 32.697,
+        "std": 19.147,
+        "per_seed": [
+          46.825,
+          10.905,
+          40.362
+        ]
+      }
+    },
+    "bp_pass_proto": {
+      "avg_acc": {
+        "mean": 52.194,
+        "std": 2.855,
+        "per_seed": [
+          51.228,
+          49.947,
+          55.407
+        ]
+      },
+      "forgetting": {
+        "mean": 42.661,
+        "std": 4.378,
+        "per_seed": [
+          43.08,
+          46.815,
+          38.089
+        ]
+      },
+      "task1_final": {
+        "mean": 31.518,
+        "std": 9.471,
+        "per_seed": [
+          35.474,
+          20.71,
+          38.37
+        ]
+      }
+    },
+    "bp_lwf": {
+      "avg_acc": {
+        "mean": 51.877,
+        "std": 4.574,
+        "per_seed": [
+          55.101,
+          46.642,
+          53.887
+        ]
+      },
+      "forgetting": {
+        "mean": 42.612,
+        "std": 6.257,
+        "per_seed": [
+          38.625,
+          49.823,
+          39.387
+        ]
+      },
+      "task1_final": {
+        "mean": 27.721,
+        "std": 10.026,
+        "per_seed": [
+          31.379,
+          16.379,
+          35.404
+        ]
+      }
+    },
+    "bp_ewc": {
+      "avg_acc": {
+        "mean": 36.981,
+        "std": 5.159,
+        "per_seed": [
+          36.108,
+          32.315,
+          42.521
+        ]
+      },
+      "forgetting": {
+        "mean": 62.159,
+        "std": 6.702,
+        "per_seed": [
+          62.996,
+          68.404,
+          55.078
+        ]
+      },
+      "task1_final": {
+        "mean": 13.867,
+        "std": 8.705,
+        "per_seed": [
+          18.802,
+          3.816,
+          18.983
+        ]
+      }
+    },
+    "bp_adamw": {
+      "avg_acc": {
+        "mean": 36.031,
+        "std": 5.542,
+        "per_seed": [
+          39.155,
+          29.633,
+          39.306
+        ]
+      },
+      "forgetting": {
+        "mean": 63.638,
+        "std": 7.487,
+        "per_seed": [
+          59.24,
+          72.282,
+          59.391
+        ]
+      },
+      "task1_final": {
+        "mean": 14.503,
+        "std": 7.527,
+        "per_seed": [
+          20.738,
+          6.142,
+          16.63
+        ]
+      }
+    },
+    "bp_muon": {
+      "avg_acc": {
+        "mean": 36.247,
+        "std": 3.684,
+        "per_seed": [
+          37.632,
+          32.071,
+          39.037
+        ]
+      },
+      "forgetting": {
+        "mean": 65.88,
+        "std": 4.674,
+        "per_seed": [
+          64.19,
+          71.164,
+          62.285
+        ]
+      },
+      "task1_final": {
+        "mean": 12.827,
+        "std": 6.598,
+        "per_seed": [
+          16.63,
+          5.209,
+          16.643
+        ]
+      }
+    }
+  },
+  "exp1_joint_oracle": {
+    "avg_acc": 83.78,
+    "per_hospital": [
+      82.479,
+      97.135,
+      76.06,
+      89.931,
+      73.3
+    ]
+  },
+  "exp2_per_seed": {
+    "42": {
+      "0bp_pwtp_woodbury": {
+        "final_9cls": 72.187,
+        "phases": [
+          82.765,
+          46.086,
+          85.678
+        ],
+        "unified_9cls": 41.476,
+        "cos_max": 0.9401
+      },
+      "bp_pass_proto": {
+        "final_9cls": 34.234,
+        "phases": [
+          95.166,
+          2.477,
+          0.0
+        ]
+      },
+      "bp_lwf": {
+        "final_9cls": 47.535,
+        "phases": [
+          81.418,
+          29.279,
+          29.061
+        ]
+      },
+      "bp_ewc": {
+        "final_9cls": 32.465,
+        "phases": [
+          0.0,
+          10.482,
+          87.432
+        ]
+      },
+      "bp_adamw": {
+        "final_9cls": 32.841,
+        "phases": [
+          0.119,
+          9.686,
+          89.186
+        ]
+      }
+    },
+    "77": {
+      "0bp_pwtp_woodbury": {
+        "final_9cls": 65.571,
+        "phases": [
+          78.13,
+          30.473,
+          85.47
+        ],
+        "unified_9cls": 43.928,
+        "cos_max": 0.94
+      },
+      "bp_pass_proto": {
+        "final_9cls": 34.526,
+        "phases": [
+          93.344,
+          5.263,
+          0.167
+        ]
+      },
+      "bp_lwf": {
+        "final_9cls": 47.006,
+        "phases": [
+          82.765,
+          27.023,
+          28.184
+        ]
+      },
+      "bp_ewc": {
+        "final_9cls": 37.772,
+        "phases": [
+          10.935,
+          9.421,
+          92.818
+        ]
+      },
+      "bp_adamw": {
+        "final_9cls": 33.329,
+        "phases": [
+          2.06,
+          5.573,
+          92.484
+        ]
+      }
+    },
+    "113": {
+      "0bp_pwtp_woodbury": {
+        "final_9cls": 73.078,
+        "phases": [
+          91.006,
+          37.771,
+          87.516
+        ],
+        "unified_9cls": 46.086,
+        "cos_max": 0.9401
+      },
+      "bp_pass_proto": {
+        "final_9cls": 33.482,
+        "phases": [
+          92.314,
+          2.654,
+          0.585
+        ]
+      },
+      "bp_lwf": {
+        "final_9cls": 57.73,
+        "phases": [
+          74.485,
+          59.752,
+          38.163
+        ]
+      },
+      "bp_ewc": {
+        "final_9cls": 30.877,
+        "phases": [
+          0.911,
+          6.28,
+          85.678
+        ]
+      },
+      "bp_adamw": {
+        "final_9cls": 30.919,
+        "phases": [
+          0.357,
+          4.6,
+          87.975
+        ]
+      }
+    }
+  },
+  "exp2_summary": {
+    "0bp_pwtp_woodbury": {
+      "final_9cls": {
+        "mean": 70.279,
+        "std": 4.101,
+        "per_seed": [
+          72.187,
+          65.571,
+          73.078
+        ]
+      }
+    },
+    "bp_pass_proto": {
+      "final_9cls": {
+        "mean": 34.081,
+        "std": 0.539,
+        "per_seed": [
+          34.234,
+          34.526,
+          33.482
+        ]
+      }
+    },
+    "bp_lwf": {
+      "final_9cls": {
+        "mean": 50.757,
+        "std": 6.045,
+        "per_seed": [
+          47.535,
+          47.006,
+          57.73
+        ]
+      }
+    },
+    "bp_ewc": {
+      "final_9cls": {
+        "mean": 33.705,
+        "std": 3.611,
+        "per_seed": [
+          32.465,
+          37.772,
+          30.877
+        ]
+      }
+    },
+    "bp_adamw": {
+      "final_9cls": {
+        "mean": 32.363,
+        "std": 1.274,
+        "per_seed": [
+          32.841,
+          33.329,
+          30.919
+        ]
+      }
+    }
+  },
+  "exp2_joint_oracle": {
+    "final_9cls": 87.103
+  }
+}

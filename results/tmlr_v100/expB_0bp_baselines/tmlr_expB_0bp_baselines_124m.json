@@ -1,0 +1,176 @@
+{
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 3090",
+    "bf16": true
+  },
+  "corpus": "HuggingFaceFW/fineweb-edu (sample-10BT)",
+  "sec_per_arm": 180.0,
+  "arms": {
+    "0bp_pwtp_v08": {
+      "steps": 1192,
+      "tok_s": 40611.3,
+      "vram_mb": 6037.9,
+      "final_ppl": 214.03,
+      "final_acc": 21.54,
+      "cos_max": 0.9568,
+      "curve": [
+        {
+          "sec": 0.0,
+          "step": 0,
+          "ppl": 58022.57,
+          "acc": 0.02
+        },
+        {
+          "sec": 30.0,
+          "step": 187,
+          "ppl": 715.51,
+          "acc": 14.46
+        },
+        {
+          "sec": 60.0,
+          "step": 386,
+          "ppl": 471.24,
+          "acc": 16.7
+        },
+        {
+          "sec": 120.0,
+          "step": 788,
+          "ppl": 267.55,
+          "acc": 19.64
+        },
+        {
+          "sec": 180.0,
+          "step": 1192,
+          "ppl": 214.03,
+          "acc": 21.54
+        }
+      ],
+      "zero_autograd": true
+    },
+    "0bp_fixed_fa": {
+      "steps": 1232,
+      "tok_s": 41987.2,
+      "vram_mb": 6035.9,
+      "final_ppl": 499.06,
+      "final_acc": 17.44,
+      "cos_mean": -0.0114,
+      "curve": [
+        {
+          "sec": 0.0,
+          "step": 0,
+          "ppl": 58022.57,
+          "acc": 0.02
+        },
+        {
+          "sec": 30.0,
+          "step": 207,
+          "ppl": 1131.05,
+          "acc": 12.02
+        },
+        {
+          "sec": 60.0,
+          "step": 412,
+          "ppl": 821.78,
+          "acc": 14.59
+        },
+        {
+          "sec": 120.0,
+          "step": 822,
+          "ppl": 597.2,
+          "acc": 16.28
+        },
+        {
+          "sec": 180.0,
+          "step": 1232,
+          "ppl": 499.06,
+          "acc": 17.44
+        }
+      ],
+      "zero_autograd": true
+    },
+    "0bp_mezo_lr1e4": {
+      "lr": 0.0001,
+      "eps": 0.001,
+      "steps": 1571,
+      "tok_s": 53615.7,
+      "vram_mb": 3427.3,
+      "final_ppl": 42852.09,
+      "final_acc": 1.34,
+      "curve": [
+        {
+          "sec": 0.0,
+          "step": 0,
+          "ppl": 58022.57,
+          "acc": 0.02
+        },
+        {
+          "sec": 30.0,
+          "step": 262,
+          "ppl": 54090.2,
+          "acc": 0.02
+        },
+        {
+          "sec": 60.0,
+          "step": 524,
+          "ppl": 54740.33,
+          "acc": 0.04
+        },
+        {
+          "sec": 120.0,
+          "step": 1047,
+          "ppl": 50795.96,
+          "acc": 0.3
+        },
+        {
+          "sec": 180.0,
+          "step": 1571,
+          "ppl": 42852.09,
+          "acc": 1.34
+        }
+      ],
+      "zero_autograd": true
+    },
+    "0bp_mezo_lr1e5": {
+      "lr": 1e-05,
+      "eps": 0.001,
+      "steps": 1578,
+      "tok_s": 53842.5,
+      "vram_mb": 3427.1,
+      "final_ppl": 42980.84,
+      "final_acc": 1.36,
+      "curve": [
+        {
+          "sec": 0.0,
+          "step": 0,
+          "ppl": 58022.57,
+          "acc": 0.02
+        },
+        {
+          "sec": 30.0,
+          "step": 263,
+          "ppl": 53790.77,
+          "acc": 0.04
+        },
+        {
+          "sec": 60.0,
+          "step": 526,
+          "ppl": 51035.72,
+          "acc": 0.14
+        },
+        {
+          "sec": 120.0,
+          "step": 1052,
+          "ppl": 46755.7,
+          "acc": 0.65
+        },
+        {
+          "sec": 180.0,
+          "step": 1578,
+          "ppl": 42980.84,
+          "acc": 1.36
+        }
+      ],
+      "zero_autograd": true
+    }
+  }
+}
