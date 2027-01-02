@@ -370,7 +370,7 @@ def main() -> None:
                         if ewc is not None and tid > 0:
                             loss = loss + ewc.penalty(bm)
                         if lwf is not None and tid > 0:
-                            loss = loss + lwf.penalty(bm, xb_d, prev_task_ids=list(range(tid)))
+                            loss = loss + lwf.distillation_loss(bm, xb_d)
                         if mode == "pass_proto" and tid > 0:
                             # Feature KD (PASS) + Gaussian Prototype Replay on old heads (0 raw images!)
                             with torch.no_grad():
@@ -406,7 +406,7 @@ def main() -> None:
                 if ewc is not None:
                     ewc.consolidate(bm, iter_cons(ds["x_train"], ds["y_train"], max_n=1024, bs=128, seed=sd + tid), task_id=tid, device=device)
                 if lwf is not None:
-                    lwf.update_teacher(bm)
+                    lwf.snapshot(bm, task_id=tid)
                 if mode == "pass_proto":
                     protos, rad = extract_class_prototypes(bm, ds["x_train"], ds["y_train"], device, amp_dt, list(range(ds["n_classes"])), seed=sd + tid)
                     pass_protos[tid] = (protos, rad)
